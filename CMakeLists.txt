@@ -22,7 +22,7 @@
 #
 # Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
-cmake_minimum_required(VERSION 3.0)
+cmake_minimum_required(VERSION 3.16)
 
 project(wsjcpp-yaml)
 
