@@ -29,34 +29,41 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 #include <string>
 #include <fstream>
+#include <iostream>
 
-#if defined(_WIN32)
-#include <direct.h>
-#define GetCurrentDir _getcwd
-#else
-#include <unistd.h>
-#define GetCurrentDir getcwd
-#endif
-
-static std::string find_test_data_file(const std::string &sFilePath) {
-    char buff[FILENAME_MAX];
-    char *path = GetCurrentDir(buff, FILENAME_MAX);
-    if (path == NULL) {
-        std::cerr << "ERROR: Could not get current directory path" << std::endl;
-        return "did_not_found_file: " + sFilePath;
+// The directory of the sources of the tests (this file lies in it): the tests find their
+// data files through it, so they do not depend on the current directory and on where the
+// build directory is
+static std::string get_tests_source_dir() {
+    std::string sThisFile = __FILE__;
+    for (size_t i = 0; i < sThisFile.length(); i++) {
+        if (sThisFile[i] == '\\') {
+            sThisFile[i] = '/';
+        }
     }
-    std::cout << "Current path: " << buff << std::endl;
+    size_t nPos = sThisFile.find_last_of('/');
+    return nPos == std::string::npos ? std::string(".") : sThisFile.substr(0, nPos);
+}
 
-    std::string sRet = "../../src/tests/" + sFilePath;
-
-    // find path
+// sFilePath is relative to src/tests, for example "data/read-file/example.yml"
+static std::string find_test_data_file(const std::string &sFilePath) {
+    std::string sRet = get_tests_source_dir() + "/" + sFilePath;
+    std::ifstream file_(sRet.c_str());
+    if (file_) {
+        return sRet;
+    }
+    // the compiler was started with a relative path to the sources: the old way — from the
+    // current directory, for a build directory inside the repository
+    sRet = "../../src/tests/" + sFilePath;
     for (int i = 0; i < 5; i++) {
-        std::ifstream file_(sRet.c_str());
-        if (!file_) {
+        std::ifstream file2_(sRet.c_str());
+        if (!file2_) {
             sRet = "../" + sRet;
         } else {
             return sRet;
         }
     }
-    return sFilePath;
+    std::cerr << "ERROR: Could not find the test data file '" << sFilePath
+        << "' (looked in '" << get_tests_source_dir() << "')" << std::endl;
+    return "did_not_found_file: " + sFilePath;
 }

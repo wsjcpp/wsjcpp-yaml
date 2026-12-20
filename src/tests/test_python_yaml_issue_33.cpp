@@ -28,12 +28,13 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <iostream>
 #include <cmath>
 #include <wsjcpp_yaml.h>
+#include "helpers.h"
 
 int main() {
     // TODO
     return 0;
     WsjcppYaml yaml;
-    std::string sFilepath = "../../../../src/tests/data/python_yaml_issue_33/example.yaml";
+    std::string sFilepath = find_test_data_file("data/python_yaml_issue_33/example.yaml");
     std::string sError;
     if (!yaml.loadFromFile(sFilepath, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;
