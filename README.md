@@ -317,3 +317,15 @@ return node by index if current node is map
 
 example: `yaml["some_map"]["el1"]`
 
+## Tests
+
+The tests are in `src/tests` — every file `test_*.cpp` is a test of ctest:
+
+```sh
+$ ./build_simple.sh
+```
+
+`test_corpus` runs the library over the corpus of YAML files (`src/tests/data/corpus`: what
+PyYAML writes, handwritten files, the parts of a config.yml) and `oracle.py` compares the
+results with what PyYAML reads in the same files; the score of the corpus may only grow. See
+`src/tests/data/corpus/README.md`.

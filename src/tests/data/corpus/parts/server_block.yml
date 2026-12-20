@@ -1,0 +1,6 @@
+workdirs:
+  "/home/user/develop/some_some.git":
+    servers:
+      base:
+        cache_path: /home/x/.bo/9dd4e461268c8034f5c8564e155c67a6.sqlite
+        tls_fingerprint: 2e61d2f2fa1ca187798fdc85662a02b3d5cb33345588b7158e1a1d840d46fe94

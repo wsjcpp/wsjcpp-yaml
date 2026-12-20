@@ -1,0 +1,11 @@
+dq: "a \"quoted\" value, a tab\there, a back\\slash"
+uni: "\u043F\u0440\u043E\u0431\u0430 Gr\xFC\xDFe"
+ctrl: "\x01\x7F"
+nl: "line1\nline2"
+slash_end: "value\\"
+u2028: "a\u2028b"
+sq: 'it''s'
+sq_backslash: 'C:\dir\file.txt'
+sq_doubled: 'it''''s a ''quoted'' value'
+plain_backslash: C:\dir\file.txt
+plain_tab: "a\tb"

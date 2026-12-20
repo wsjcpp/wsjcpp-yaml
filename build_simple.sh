@@ -27,3 +27,15 @@ check_ret $? "build"
 
 cd ./tmp/linux_release && ctest --output-on-failure --build-config Release
 check_ret $? "tests"
+
+# The corpus of YAML files against PyYAML (src/tests/data/corpus): what the library reads and
+# writes back must be what PyYAML reads in the same files; the score of the corpus
+# (src/tests/data/corpus/score.txt) may only grow. Needs python3 with PyYAML — without it the
+# step is skipped with a hint
+if python3 -c "import yaml" 2>/dev/null; then
+    python3 ./src/tests/data/corpus/oracle.py --results ./tmp/linux_release/src/tests/corpus-results
+    check_ret $? "the corpus against PyYAML"
+else
+    echo ""
+    echo "SKIPPED: the corpus against PyYAML - python3 with PyYAML is not installed (pip install pyyaml)"
+fi

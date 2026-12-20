@@ -1,0 +1,3 @@
+commands:
+- make -j8
+- echo "hello world"

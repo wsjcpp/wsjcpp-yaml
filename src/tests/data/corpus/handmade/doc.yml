@@ -1,0 +1,15 @@
+---
+# a comment
+bo_version: v0.2.2   # a trailing comment
+empty:
+nullval: null
+tilde: ~
+list:
+- a
+- b
+flow: [a, b]
+mapflow: {x: 1}
+block: |
+  l1
+  l2
+...

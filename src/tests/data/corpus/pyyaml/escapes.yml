@@ -1,0 +1,7 @@
+backslash_end: value\
+ctrl: "line1\nline2\x01end"
+dq: "a \"quoted\" value, a tab\there, a back\\slash"
+key with space: 1
+path_win: C:\dir\file.txt
+uni: "\u043F\u0440\u043E\u0431\u0430probe Gr\xFC\xDFe \u65E5\u672C"
+"\u043A\u043B\u044E\u0447": "\u0437\u043D\u0430\u0447\u0435\u043D\u0438\u0435"

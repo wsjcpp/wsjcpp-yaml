@@ -1,0 +1,13 @@
+colon: 'a: b'
+dash: '- item'
+empty: ''
+hash: a#b
+looks_bool: 'true'
+looks_null: 'null'
+looks_num: '123'
+many: it's a ''quoted'' value
+'on': 'on'
+one: it's
+tab: "a\tb"
+tilde: '~'
+'yes': 'yes'

@@ -1,0 +1,3 @@
+commands:
+- 'cd build && ./run: debug #x'
+- C:\Windows\System32

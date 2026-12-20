@@ -1,0 +1,24 @@
+"src/dir0/file_0.cpp":
+  "last_modify": 1700000000.000000000
+  "last_modify_formatted": "2023-11-14 22:13:00"
+  "md5": "00000000000000000000000000000000"
+  "required_sync": "UPDATE"
+  "size": 0
+  "version": 1
+  "mode": 420
+"src/dir1/file_1.cpp":
+  "last_modify": 1700000001.000000001
+  "last_modify_formatted": "2023-11-14 22:13:01"
+  "md5": "00000000000000000000000000000001"
+  "required_sync": "UPDATE"
+  "size": 1
+  "version": 1
+  "mode": 420
+"src/dir2/file_2.cpp":
+  "last_modify": 1700000002.000000002
+  "last_modify_formatted": "2023-11-14 22:13:02"
+  "md5": "00000000000000000000000000000002"
+  "required_sync": "UPDATE"
+  "size": 2
+  "version": 1
+  "mode": 420

@@ -1,0 +1,8 @@
+// Made by cmake (src/tests/CMakeLists.txt): the files of the corpus, relative to data/corpus
+
+#pragma once
+
+static const char *CORPUS_FILES[] = {
+@CORPUS_FILES@
+    NULL
+};

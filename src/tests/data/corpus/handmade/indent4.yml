@@ -1,0 +1,12 @@
+items:
+  - name: one
+    x: 1
+  - name: two
+    x: 2
+deep:
+    a:
+        b:
+            c: 1
+list0:
+-   a
+-   b

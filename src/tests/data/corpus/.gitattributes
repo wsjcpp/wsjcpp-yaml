@@ -1,0 +1,3 @@
+# The files of the corpus are data: they must keep their bytes on every system (crlf.yml has
+# CRLF, bom.yml a BOM, some have tabs) — no conversion of the ends of lines
+*.yml -text

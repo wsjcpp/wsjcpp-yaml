@@ -1,0 +1,27 @@
+bo_version: v0.2.2
+workdirs:
+  "/home/user/develop/bo":
+    commands:
+    - make -j8
+    - echo "hello world"
+    - 'cd build && ./run: debug #x'
+    - C:\Windows\System32
+    ignore:
+    - '*.o'
+    - '*.tmp'
+    - build/
+    - '!keep.txt'
+    - '[abc]*.log'
+    - a\*b
+    - it's*
+    servers:
+      base:
+        cache_path: /home/user/.bo-by-sea5kg/9dd4e461268c8034f5c8564e155c67a6.sqlite
+        host: 127.0.0.1
+        port: 4319
+        target_dir: /var/bo-projects/bo
+        tls_fingerprint: 2e61d2f2fa1ca187798fdc85662a02b3d5cb33345588b7158e1a1d840d46fe94
+        tls_impl: openssl
+  "C:\\Users\\sea\\proj":
+    ignore: []
+    servers: {}

@@ -1,0 +1,6 @@
+ignore:
+- '*.o'
+- '!keep.txt'
+- '[abc]*.log'
+- a\*b
+- it's*

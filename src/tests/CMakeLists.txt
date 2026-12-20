@@ -45,3 +45,25 @@ foreach(_TEST ${ALL_TESTS})
     message(${CMAKE_CURRENT_BINARY_DIR}/tests)
     set_target_properties (${TESTNAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY tests)
 endforeach()
+
+# The corpus of YAML files (data/corpus): test_corpus reads every file of it and writes the
+# results into a directory of the build, where oracle.py compares them with what PyYAML reads
+# in the originals (see data/corpus/README.md). The list of the files goes into a header of the
+# build directory; CONFIGURE_DEPENDS makes cmake look again when a file is added
+file(GLOB_RECURSE WSJCPP_YAML_CORPUS_FILES CONFIGURE_DEPENDS
+    RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data/corpus"
+    "${CMAKE_CURRENT_SOURCE_DIR}/data/corpus/*/*.yml"
+)
+list(SORT WSJCPP_YAML_CORPUS_FILES)
+set(CORPUS_FILES "")
+foreach(_CORPUS_FILE ${WSJCPP_YAML_CORPUS_FILES})
+    set(CORPUS_FILES "${CORPUS_FILES}    \"${_CORPUS_FILE}\",\n")
+endforeach()
+configure_file("${CMAKE_CURRENT_SOURCE_DIR}/test_corpus_files.h.in" "${CMAKE_CURRENT_BINARY_DIR}/test_corpus_files.h" @ONLY)
+
+set(WSJCPP_YAML_CORPUS_RESULTS_DIR "${CMAKE_CURRENT_BINARY_DIR}/corpus-results")
+file(MAKE_DIRECTORY "${WSJCPP_YAML_CORPUS_RESULTS_DIR}")
+target_include_directories(test_corpus PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+target_compile_definitions(test_corpus PRIVATE
+    WSJCPP_YAML_CORPUS_RESULTS_DIR="${WSJCPP_YAML_CORPUS_RESULTS_DIR}"
+)

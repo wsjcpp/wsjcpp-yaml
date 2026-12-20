@@ -73,3 +73,12 @@ jobs:
       # Execute tests defined by the CMake configuration. Note that --build-config is needed because the default Windows generator is a multi-config generator (Visual Studio generator).
       # See https://cmake.org/cmake/help/latest/manual/ctest.1.html for more detail
       run: ctest --output-on-failure --build-config ${{ matrix.build_type }}
+
+    - name: The corpus against PyYAML
+      # What the library reads and writes back must be what PyYAML reads in the same files;
+      # the score of the corpus (src/tests/data/corpus/score.txt) may only grow
+      if: runner.os == 'Linux'
+      working-directory: ${{ github.workspace }}
+      run: |
+        python3 -m pip install pyyaml
+        python3 src/tests/data/corpus/oracle.py --results ${{ steps.strings.outputs.build-output-dir }}/src/tests/corpus-results

@@ -8,6 +8,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [v0.1.11] - 2025-12-?? (2027 Dec ??)
 
 - Fixed relative paths in tests
+- The corpus of YAML files (`src/tests/data/corpus`): what PyYAML writes, handwritten files and
+  the parts of a config.yml; `test_corpus` reads every file and writes the results, `oracle.py`
+  compares them with what PyYAML reads and keeps the score (`score.txt`), which may only grow.
+  The score of today: parsed 13/25, round-trip 9/25, identical 2/7, refused 1/2 — the library
+  does not read what PyYAML writes to it (plain keys, wrapped scalars, escapes)
 
 ## [v0.1.10] - 2025-12-30 (2025 Dec 30)
 
