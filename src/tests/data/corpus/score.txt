@@ -9,5 +9,5 @@
 
 parsed 13/25
 round-trip 9/25
-identical 2/7
+identical 3/7
 refused 1/2

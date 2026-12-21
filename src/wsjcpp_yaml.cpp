@@ -319,19 +319,11 @@ bool WsjcppYamlNode::setElement(const std::string &sName, WsjcppYamlNode *pItem)
             "already has element with this name: '" + sName + "'");
     }
 
-    if (m_vObjects.size() == 0 || getParent() == WSJCPP_NULL) {
-        m_vObjects.push_back(pItem); // TODO create clone
-        return true;
-    }
-
-    // fix issue 30
-    WsjcppYamlNode *prevNode = m_vObjects[m_vObjects.size()-1];
-    if (prevNode != WSJCPP_NULL && prevNode->isEmpty() && prevNode->getComment() == "") {
-        m_vObjects[m_vObjects.size()-1] = pItem; // TODO create clone
-        m_vObjects.push_back(prevNode); // TODO create clone
-    } else {
-        m_vObjects.push_back(pItem); // TODO create clone
-    }
+    // The empty line that was here before (issue 30: a new element went after it) is placed
+    // right by the parser now: an empty line belongs to the element the next line of the file
+    // belongs to, not to the inside of the block before it. So a new element simply goes
+    // to the end, and an empty line inside a map stays where it is
+    m_vObjects.push_back(pItem); // TODO create clone
     return true;
 }
 
@@ -1473,6 +1465,7 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
     m_vStackDiffNodeIndents.push_back(0);
     m_nParseCurrentIndent = 0;
     m_pRoot->setPlaceInFile(m_parsePlaceInFile);
+    m_vPendingEmptyLines.clear();
 
     for (unsigned int nLine = 0; nLine < vLines.size(); nLine++) {
         m_parsePlaceInFile.setLine(vLines[nLine]);
@@ -1494,34 +1487,10 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
         }
 
         if (m_parseLine.isEmptyLine()) {
-            if (m_pParseCurrentParentNode != WSJCPP_NULL) {
-                // WsjcppLog::warn(TAG, "here empty line and parent exists " + m_parsePlaceInFile.getForLogFormat());
-                if (m_pParseCurrentParentNode->isArray() || m_pParseCurrentParentNode->isMap() || m_pParseCurrentParentNode->isUndefined()) {
-                    // WsjcppLog::warn(TAG, "array, map or undefined");
-                    WsjcppYamlNode *pNode = new WsjcppYamlNode(
-                        m_pParseCurrentParentNode,
-                        this,
-                        m_parsePlaceInFile,
-                        WSJCPP_YAML_NODE_EMPTY
-                    );
-                    pNode->setNodeIndents(m_vStackDiffNodeIndents);
-                    m_pParseCurrentParentNode->appendElement(pNode);
-                } else if (m_pParseCurrentParentNode->getParent() != WSJCPP_NULL && (m_pParseCurrentParentNode->getParent()->isArray() || m_pParseCurrentParentNode->getParent()->isMap())) {
-                    // WsjcppLog::warn(TAG, "parent exists and parent map or array");
-                    WsjcppYamlNode *pNode = new WsjcppYamlNode(
-                        m_pParseCurrentParentNode->getParent(),
-                        this,
-                        m_parsePlaceInFile,
-                        WSJCPP_YAML_NODE_EMPTY
-                    );
-                    pNode->setNodeIndents(m_vStackDiffNodeIndents);
-                    m_pParseCurrentParentNode->getParent()->appendElement(pNode);
-                } else {
-                    throw std::runtime_error(TAG + ": Empty element can be added only to map or to array");
-                }
-            } else {
-                this->warn(TAG, "here empty line" );
-            }
+            // The empty line is kept aside: it goes to the element the next line belongs to.
+            // An empty line after a nested block separates the block from what follows at the
+            // level of that line — so it must not land inside the block (issue 30)
+            m_vPendingEmptyLines.push_back(m_parsePlaceInFile);
             continue;
         }
 
@@ -1560,6 +1529,13 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
             }
         }
 
+        if (!m_vPendingEmptyLines.empty()) {
+            for (unsigned int i = 0; i < m_vPendingEmptyLines.size(); i++) {
+                this->appendEmptyLine(m_vPendingEmptyLines[i]);
+            }
+            m_vPendingEmptyLines.clear();
+        }
+
         if (m_parseLine.isEmptyName()) {
             if ( ! isEmptyValue && isArrayItem) {
                 process_emptyName_hasValue_arrayItem();
@@ -1588,7 +1564,33 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
             logUnknownParseLine();
         }
     }
+    // the empty lines at the end of the file
+    for (unsigned int i = 0; i < m_vPendingEmptyLines.size(); i++) {
+        this->appendEmptyLine(m_vPendingEmptyLines[i]);
+    }
+    m_vPendingEmptyLines.clear();
     return true;
+}
+
+void WsjcppYaml::appendEmptyLine(const WsjcppYamlPlaceInFile &placeInFile) {
+    if (m_pParseCurrentParentNode == WSJCPP_NULL) {
+        this->warn(TAG, "here empty line");
+        return;
+    }
+    // an empty line is an element of the current map/array; when the current node is a value
+    // (a line 'name: value'), it is an element of what contains that value
+    WsjcppYamlNode *pParent = WSJCPP_NULL;
+    if (m_pParseCurrentParentNode->isArray() || m_pParseCurrentParentNode->isMap() || m_pParseCurrentParentNode->isUndefined()) {
+        pParent = m_pParseCurrentParentNode;
+    } else if (m_pParseCurrentParentNode->getParent() != WSJCPP_NULL &&
+        (m_pParseCurrentParentNode->getParent()->isArray() || m_pParseCurrentParentNode->getParent()->isMap())) {
+        pParent = m_pParseCurrentParentNode->getParent();
+    } else {
+        throw std::runtime_error(TAG + ": Empty element can be added only to map or to array");
+    }
+    WsjcppYamlNode *pNode = new WsjcppYamlNode(pParent, this, placeInFile, WSJCPP_YAML_NODE_EMPTY);
+    pNode->setNodeIndents(m_vStackDiffNodeIndents);
+    pParent->appendElement(pNode);
 }
 
 void WsjcppYaml::process_hasName_emptyValue_arrayItem() {

@@ -361,6 +361,9 @@ class WsjcppYaml : public IWsjcppYamlLog {
         void process_emptyName_emptyValue_arrayItem();
         void process_emptyName_emptyValue_noArrayItem();
 
+        // an empty line of the file as an empty node of the current map/array
+        void appendEmptyLine(const WsjcppYamlPlaceInFile &placeInFile);
+
         std::vector<std::string> m_sLines;
         WsjcppYamlNode *m_pRoot;
 
@@ -371,6 +374,7 @@ class WsjcppYaml : public IWsjcppYamlLog {
         WsjcppYamlPlaceInFile m_parsePlaceInFile;
         WsjcppYamlParsebleLine m_parseLine;
         std::vector<int> m_vStackDiffNodeIndents;
+        std::vector<WsjcppYamlPlaceInFile> m_vPendingEmptyLines; // kept aside until the next line
 };
 
 #endif // WSJCPP_YAML_H
