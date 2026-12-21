@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   empty line inside a map and an empty line before a nested block stay where they are. The
   workaround of issue 30 in `setElement` is not needed anymore. The score of the corpus:
   identical 3/7 (was 2/7)
+- The test for memory leaks allows a growth of the memory up to a megabyte: it compared the
+  numbers of kilobytes exactly, and the resident set moves a page or two from run to run, so the
+  test failed now and then without a leak
 - The corpus of YAML files (`src/tests/data/corpus`): what PyYAML writes, handwritten files and
   the parts of a config.yml; `test_corpus` reads every file and writes the results, `oracle.py`
   compares them with what PyYAML reads and keeps the score (`score.txt`), which may only grow.

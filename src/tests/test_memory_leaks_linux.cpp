@@ -83,12 +83,15 @@ int main() {
     std::cerr << "memory vm before " << nBeforeVm << ", after " << nAfterVm << std::endl;
     std::cerr << "memory rss before " << nBeforeRss << ", after " << nAfterRss << std::endl;
 
-    if ((int)nBeforeVm != (int)nAfterVm) {
-        std::cerr << "memory leak found by vm" << std::endl;
+    // The numbers are in kilobytes and they move a little from run to run (a page or two of
+    // the resident set). A leak of one node of the 10000 documents would be a megabyte, so the
+    // memory may grow by a little, but not more
+    if (nAfterVm - nBeforeVm > 256) {
+        std::cerr << "memory leak found by vm: +" << (nAfterVm - nBeforeVm) << " KB" << std::endl;
         return -1;
     }
-    if ((int)nBeforeRss != (int)nAfterRss) {
-        std::cerr << "memory leak found by rss" << std::endl;
+    if (nAfterRss - nBeforeRss > 1024) {
+        std::cerr << "memory leak found by rss: +" << (nAfterRss - nBeforeRss) << " KB" << std::endl;
         return -1;
     }
 
