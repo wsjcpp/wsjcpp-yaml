@@ -5,7 +5,7 @@ All notable changes to wsjcpp-yaml project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [v0.1.11] - 2025-12-?? (2027 Dec ??)
+## [v0.1.11] - 2027-12-?? (2027 Dec ??)
 
 - Fixed relative paths in tests
 - The corpus of YAML files (`src/tests/data/corpus`): what PyYAML writes, handwritten files and
