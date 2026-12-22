@@ -170,6 +170,7 @@ class WsjcppYamlNode {
         void throw_error(const std::string &sError);
         void removeLastCharNewLine(std::string &sLine);
         std::string escapingString(const std::string &sVal);
+        std::string singleQuotedString(const std::string &sVal);
         bool hasContent(const std::string &sVal);
         bool hasObjects();
         std::string TAG;
@@ -228,7 +229,7 @@ class WsjcppYamlParsebleLine {
         bool m_bEmptyLine;
 
         bool canTagName(const std::string &sVal);
-        std::string removeStringDoubleQuotes(const std::string &sValue);
+        bool removeStringDoubleQuotes(const std::string &sValue, std::string &sRet, std::string &sError);
         std::string removeStringSingleQuotes(const std::string &sValue);
 };
 

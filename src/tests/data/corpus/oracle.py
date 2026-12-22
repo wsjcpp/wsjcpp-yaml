@@ -32,7 +32,7 @@ except ImportError:
     sys.exit(2)
 
 DATA_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # src/tests/data
-GROUPS = ("pyyaml", "handmade", "parts")
+GROUPS = ("pyyaml", "scalars", "handmade", "parts")
 LEVELS = ["nothing", "parsed", "round-trip", "identical"]
 ORDER = {"nothing": 0, "parsed": 1, "round-trip": 2, "identical": 3, "refused": 4}
 

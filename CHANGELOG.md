@@ -10,11 +10,11 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Fixed relative paths in tests
 - Fixed issue #30. Problems with empty lines.
 - Fixed test with memory leak.
-- The corpus of YAML files (`src/tests/data/corpus`): what PyYAML writes, handwritten files and
-  the parts of a config.yml; `test_corpus` reads every file and writes the results, `oracle.py`
-  compares them with what PyYAML reads and keeps the score (`score.txt`), which may only grow.
-  The score of today: parsed 13/25, round-trip 9/25, identical 2/7, refused 1/2 — the library
-  does not read what PyYAML writes to it (plain keys, wrapped scalars, escapes)
+- The corpus of YAML files (`src/tests/data/corpus`) is what does not work yet; a file that
+  works moves to `src/tests/data/fixed`, where the test `test_fixed` checks it without any python
+- Fixed scalars: all the escapes of a double quoted scalar, single quotes, a quote inside a
+  plain value, '#' after a space only, the byte order mark; what is written is escaped the
+  same way
 
 ## [v0.1.10] - 2025-12-30 (2025 Dec 30)
 

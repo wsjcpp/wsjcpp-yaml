@@ -109,6 +109,157 @@ std::string WSJCPP_DOUBLE_TO_STR(double number) {
     return ret;
 }
 
+namespace {
+
+// true when the string is empty or consists of spaces and tabs only
+bool wsjcpp_yaml_onlySpaces(const std::string &sValue) {
+    for (size_t i = 0; i < sValue.length(); i++) {
+        if (sValue[i] != ' ' && sValue[i] != '\t') {
+            return false;
+        }
+    }
+    return true;
+}
+
+int wsjcpp_yaml_hexValue(char c) {
+    if (c >= '0' && c <= '9') {
+        return c - '0';
+    }
+    if (c >= 'a' && c <= 'f') {
+        return c - 'a' + 10;
+    }
+    if (c >= 'A' && c <= 'F') {
+        return c - 'A' + 10;
+    }
+    return -1;
+}
+
+std::string wsjcpp_yaml_hex(unsigned int nValue, int nDigits) {
+    char sBuffer[16];
+    snprintf(sBuffer, sizeof(sBuffer), "%0*X", nDigits, nValue); // the capital letters, like PyYAML writes
+    return std::string(sBuffer);
+}
+
+// one utf-8 encoded character for the code point
+std::string wsjcpp_yaml_utf8(unsigned int nCodePoint) {
+    std::string sRet;
+    if (nCodePoint <= 0x7F) {
+        sRet += static_cast<char>(nCodePoint);
+    } else if (nCodePoint <= 0x7FF) {
+        sRet += static_cast<char>(0xC0 | (nCodePoint >> 6));
+        sRet += static_cast<char>(0x80 | (nCodePoint & 0x3F));
+    } else if (nCodePoint <= 0xFFFF) {
+        sRet += static_cast<char>(0xE0 | (nCodePoint >> 12));
+        sRet += static_cast<char>(0x80 | ((nCodePoint >> 6) & 0x3F));
+        sRet += static_cast<char>(0x80 | (nCodePoint & 0x3F));
+    } else if (nCodePoint <= 0x10FFFF) {
+        sRet += static_cast<char>(0xF0 | (nCodePoint >> 18));
+        sRet += static_cast<char>(0x80 | ((nCodePoint >> 12) & 0x3F));
+        sRet += static_cast<char>(0x80 | ((nCodePoint >> 6) & 0x3F));
+        sRet += static_cast<char>(0x80 | (nCodePoint & 0x3F));
+    }
+    return sRet;
+}
+
+// nDigits of hex digits at nPos as a code point; nPos is left after them
+bool wsjcpp_yaml_readHex(const std::string &sValue, size_t &nPos, int nDigits, unsigned int &nCodePoint) {
+    if (nPos + nDigits > sValue.length()) {
+        return false;
+    }
+    unsigned int nValue = 0;
+    for (int i = 0; i < nDigits; i++) {
+        int nHex = wsjcpp_yaml_hexValue(sValue[nPos + i]);
+        if (nHex < 0) {
+            return false;
+        }
+        nValue = (nValue << 4) | static_cast<unsigned int>(nHex);
+    }
+    nPos += nDigits;
+    nCodePoint = nValue;
+    return true;
+}
+
+// The escape after the backslash of a double quoted scalar, the way the YAML specification
+// says (nPos is after the backslash). nPos is left after the escape
+bool wsjcpp_yaml_readEscape(const std::string &sValue, size_t &nPos, std::string &sRet, std::string &sError) {
+    char c = sValue[nPos];
+    nPos++;
+    switch (c) {
+        case '0': sRet += '\0'; break;
+        case 'a': sRet += '\a'; break;
+        case 'b': sRet += '\b'; break;
+        case 't': case '\t': sRet += '\t'; break;
+        case 'n': sRet += '\n'; break;
+        case 'v': sRet += '\v'; break;
+        case 'f': sRet += '\f'; break;
+        case 'r': sRet += '\r'; break;
+        case 'e': sRet += '\x1B'; break;
+        case ' ': sRet += ' '; break;
+        case '"': sRet += '"'; break;
+        case '/': sRet += '/'; break;
+        case '\\': sRet += '\\'; break;
+        case 'N': sRet += wsjcpp_yaml_utf8(0x85); break; // next line
+        case '_': sRet += wsjcpp_yaml_utf8(0xA0); break; // non-breaking space
+        case 'L': sRet += wsjcpp_yaml_utf8(0x2028); break; // line separator
+        case 'P': sRet += wsjcpp_yaml_utf8(0x2029); break; // paragraph separator
+        case 'x': case 'u': case 'U': {
+            int nDigits = c == 'x' ? 2 : (c == 'u' ? 4 : 8);
+            unsigned int nCodePoint = 0;
+            if (!wsjcpp_yaml_readHex(sValue, nPos, nDigits, nCodePoint)) {
+                sError = std::string("'\\") + c + "' is not followed by " + WSJCPP_INT_TO_STR(nDigits) + " hex digits";
+                return false;
+            }
+            // a code point above 0xFFFF may be written as a pair of surrogates
+            if (c == 'u' && nCodePoint >= 0xD800 && nCodePoint <= 0xDBFF
+                && nPos + 1 < sValue.length() && sValue[nPos] == '\\' && sValue[nPos + 1] == 'u') {
+                size_t nSaved = nPos;
+                nPos += 2;
+                unsigned int nLow = 0;
+                if (wsjcpp_yaml_readHex(sValue, nPos, 4, nLow) && nLow >= 0xDC00 && nLow <= 0xDFFF) {
+                    nCodePoint = 0x10000 + ((nCodePoint - 0xD800) << 10) + (nLow - 0xDC00);
+                } else {
+                    nPos = nSaved;
+                }
+            }
+            if (nCodePoint > 0x10FFFF) {
+                sError = "'\\U" + wsjcpp_yaml_hex(nCodePoint, 8) + "' is above 0x10FFFF";
+                return false;
+            }
+            sRet += wsjcpp_yaml_utf8(nCodePoint);
+            break;
+        }
+        default:
+            sError = std::string("unknown escape sequence '\\") + c + "'";
+            return false;
+    }
+    return true;
+}
+
+// one character of a double quoted scalar as it has to be written (for escapingString)
+void wsjcpp_yaml_escapeChar(unsigned char c, std::string &sRet) {
+    switch (c) {
+        case '"': sRet += "\\\""; break;
+        case '\\': sRet += "\\\\"; break;
+        case '\0': sRet += "\\0"; break;
+        case '\a': sRet += "\\a"; break;
+        case '\b': sRet += "\\b"; break;
+        case '\t': sRet += "\\t"; break;
+        case '\n': sRet += "\\n"; break;
+        case '\v': sRet += "\\v"; break;
+        case '\f': sRet += "\\f"; break;
+        case '\r': sRet += "\\r"; break;
+        case '\x1B': sRet += "\\e"; break;
+        default:
+            if (c < 0x20 || c == 0x7F) {
+                sRet += "\\x" + wsjcpp_yaml_hex(c, 2);
+            } else {
+                sRet += static_cast<char>(c);
+            }
+    }
+}
+
+} // namespace
+
 // ---------------------------------------------------------------------
 // WsjcppYamlPlaceInFile
 
@@ -550,7 +701,7 @@ std::string WsjcppYamlNode::getSerializedName() {
     if (this->getNameQuotes() == WSJCPP_YAML_QUOTES_DOUBLE) {
         sRet += "\"" + escapingString(this->getName()) + "\"";
     } else if (this->getNameQuotes() == WSJCPP_YAML_QUOTES_SINGLE) {
-        sRet += "\'" + this->getName() + "\'";
+        sRet += singleQuotedString(this->getName());
     } else {
         sRet += this->getName();
     }
@@ -563,7 +714,7 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
         if (m_nValueQuotes == WSJCPP_YAML_QUOTES_DOUBLE) {
             sRet = "\"" + escapingString(m_sValue) + "\"";
         } else if (m_nValueQuotes == WSJCPP_YAML_QUOTES_SINGLE) {
-            sRet = "\'" + m_sValue + "\'";
+            sRet = singleQuotedString(m_sValue);
         } else {
             sRet = m_sValue;
         }
@@ -734,17 +885,57 @@ void WsjcppYamlNode::removeLastCharNewLine(std::string &sLine) {
     }
 }
 
+// The value for a double quoted scalar: every character that can not stand there as it is
+// is escaped — the quote, the backslash and the control characters, the way the YAML
+// specification says, and the characters YAML counts as a line or a special space
 std::string WsjcppYamlNode::escapingString(const std::string &sVal) {
-    size_t nLen = sVal.length();
-    std::string res;
-    for (int i = 0; i < nLen; i++) {
-        if (sVal[i] == '\n') {
-            res += "\\n";
-        } else {
-            res += sVal[i];
+    std::string sRet;
+    for (size_t i = 0; i < sVal.length(); i++) {
+        unsigned char c = static_cast<unsigned char>(sVal[i]);
+        if (c == 0xC2 && i + 1 < sVal.length()) {
+            // U+0085 (next line) and U+00A0 (non-breaking space) in utf-8
+            unsigned char c2 = static_cast<unsigned char>(sVal[i + 1]);
+            if (c2 == 0x85) {
+                sRet += "\\N";
+                i++;
+                continue;
+            }
+            if (c2 == 0xA0) {
+                sRet += "\\_";
+                i++;
+                continue;
+            }
         }
+        if (c == 0xE2 && i + 2 < sVal.length() && static_cast<unsigned char>(sVal[i + 1]) == 0x80) {
+            // U+2028 (line separator) and U+2029 (paragraph separator) in utf-8
+            unsigned char c3 = static_cast<unsigned char>(sVal[i + 2]);
+            if (c3 == 0xA8) {
+                sRet += "\\L";
+                i += 2;
+                continue;
+            }
+            if (c3 == 0xA9) {
+                sRet += "\\P";
+                i += 2;
+                continue;
+            }
+        }
+        wsjcpp_yaml_escapeChar(c, sRet);
     }
-    return res;
+    return sRet;
+}
+
+// The value for a single quoted scalar: a quote is written twice, nothing else is escaped
+std::string WsjcppYamlNode::singleQuotedString(const std::string &sVal) {
+    std::string sRet = "'";
+    for (size_t i = 0; i < sVal.length(); i++) {
+        if (sVal[i] == '\'') {
+            sRet += '\'';
+        }
+        sRet += sVal[i];
+    }
+    sRet += '\'';
+    return sRet;
 }
 
 bool WsjcppYamlNode::hasContent(const std::string &sVal) {
@@ -863,11 +1054,20 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
     }
 
     WsjcppYamlParserLineStates state = WSJCPP_YAML_PARSER_LINE_STATE_NO;
+    char cPrev = ' ';
+    bool bQuotedClosed = false; // a quoted scalar of the line is over: only ' ', ':' or a comment may follow
     for (unsigned int i = 0; i < sLine.length(); i++) {
         char c = sLine[i];
+        if (bQuotedClosed && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE && c != ' ' && c != '\t' && c != ':' && c != '#') {
+            sError = "Line has wrong format: a text after a quoted string (line: " + sLine + ")";
+            return false;
+        }
         if ((c == ' ' || c == '\t') && state == WSJCPP_YAML_PARSER_LINE_STATE_NO) {
             m_sPrefix += c;
-        } else if (c == '#' && (state == WSJCPP_YAML_PARSER_LINE_STATE_NO || state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE)) {
+        } else if (c == '#' && (state == WSJCPP_YAML_PARSER_LINE_STATE_NO
+            || (state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE && (cPrev == ' ' || cPrev == '\t')))) {
+            // a comment starts with '#' at the beginning of the line or after a space;
+            // 'abc#def' is a value with the '#' in it
             state = WSJCPP_YAML_PARSER_LINE_STATE_COMMENT;
             m_bHasComment = true;
         } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_COMMENT) {
@@ -887,33 +1087,43 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
                 state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
             }
         } else if (c == '"' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
-            state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
+            // a quote opens a quoted string only where the value starts; inside a plain value
+            // it is a character of it ('echo "hello"', "it's")
+            if (wsjcpp_yaml_onlySpaces(m_sValue)) {
+                state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
+            }
             m_sValue += c;
         } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
-            state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
+            if (wsjcpp_yaml_onlySpaces(m_sValue)) {
+                state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
+            }
             m_sValue += c;
         } else if (c == '\\' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
             state = WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES;
             m_sValue += c;
-        } else if (c == '\\' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
-            state = WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES;
-            m_sValue += c;
         } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES) {
             state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
             m_sValue += c;
-        } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES) {
-            state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
-            m_sValue += c;
         } else if (c == '"' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
             state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
+            bQuotedClosed = true;
             m_sValue += c;
+        } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES
+            && i + 1 < sLine.length() && sLine[i + 1] == '\'') {
+            // '' is a quote inside a single quoted string, not the end of it: both are taken
+            m_sValue += c;
+            i++;
+            m_sValue += sLine[i];
+            cPrev = sLine[i];
         } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
             state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
+            bQuotedClosed = true;
             m_sValue += c;
         } else if (c == ':' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
             if (m_sTagName.length() == 0 && this->canTagName(m_sValue)) {
                 m_sTagName = m_sValue;
                 m_sValue = ""; // reset value it was param name
+                bQuotedClosed = false; // the value of the name starts
             } else {
                 m_sValue += c;
             }
@@ -927,6 +1137,7 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
         } else {
             // skip
         }
+        cPrev = c;
     }
 
     if (
@@ -953,7 +1164,12 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
     m_sTagName = WsjcppYaml::trim(m_sTagName);
     if (m_sTagName.length() > 0 && m_sTagName[0] == '"') {
         m_nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
-        m_sTagName = removeStringDoubleQuotes(m_sTagName);
+        std::string sName;
+        if (!this->removeStringDoubleQuotes(m_sTagName, sName, sError)) {
+            sError += " (line: " + sLine + ")";
+            return false;
+        }
+        m_sTagName = sName;
     }
     if (m_sTagName.length() > 0 && m_sTagName[0] == '\'') {
         m_nNameQuotes = WSJCPP_YAML_QUOTES_SINGLE;
@@ -963,7 +1179,12 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
     m_sValue = WsjcppYaml::trim(m_sValue);
     if (m_sValue.length() > 0 && m_sValue[0] == '"') {
         m_nValueQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
-        m_sValue = removeStringDoubleQuotes(m_sValue);
+        std::string sValue;
+        if (!this->removeStringDoubleQuotes(m_sValue, sValue, sError)) {
+            sError += " (line: " + sLine + ")";
+            return false;
+        }
+        m_sValue = sValue;
     }
     if (m_sValue.length() > 0 && m_sValue[0] == '\'') {
         m_nValueQuotes = WSJCPP_YAML_QUOTES_SINGLE;
@@ -1007,56 +1228,48 @@ bool WsjcppYamlParsebleLine::canTagName(const std::string &sVal) {
     return true;
 }
 
-std::string WsjcppYamlParsebleLine::removeStringDoubleQuotes(const std::string &sValue) {
-    if (sValue.size() > 0 && sValue[0] != '"') {
-        return sValue;
+
+// The content of a double quoted scalar: the quotes are not a part of it, the escapes are
+// decoded the way the YAML specification says (\\ \" \t \n \r \xXX \uXXXX \UXXXXXXXX and the
+// rest). An unknown escape is an error
+bool WsjcppYamlParsebleLine::removeStringDoubleQuotes(const std::string &sValue, std::string &sRet, std::string &sError) {
+    sRet = "";
+    sError = "";
+    if (sValue.length() < 2 || sValue[0] != '"' || sValue[sValue.length() - 1] != '"') {
+        sError = "A double quoted string begins and ends with a quote";
+        return false;
     }
-    int nStartPos = 1;
-    size_t nEndPos = sValue.size() - 1;
-    std::string sRet = "";
-    bool bEscape = false;
-    for (int i = nStartPos; i < nEndPos; i++) {
+    for (size_t i = 1; i < sValue.length() - 1; i++) {
         char c = sValue[i];
-        if (bEscape) {
-            if (c == 'n') {
-                sRet += '\n';
-            } else if (c == 'r') {
-                sRet += '\r';
-            } else {
-                sRet += c;
-            }
-        } else if (c == '\\') {
-            bEscape = true;
-        } else {
+        if (c != '\\') {
             sRet += c;
+            continue;
         }
+        i++;
+        if (i >= sValue.length() - 1) {
+            sError = "unknown escape sequence at the end of the string";
+            return false;
+        }
+        if (!wsjcpp_yaml_readEscape(sValue, i, sRet, sError)) {
+            return false;
+        }
+        i--; // the loop adds one: the position is after the escape already
     }
-    return sRet;
+    return true;
 }
 
+// The content of a single quoted scalar: there are no escapes in it, only a quote is written
+// twice ('' is a quote); a backslash is a character like any other
 std::string WsjcppYamlParsebleLine::removeStringSingleQuotes(const std::string &sValue) {
-    if (sValue.size() > 0 && sValue[0] != '\'') {
+    if (sValue.length() < 2 || sValue[0] != '\'' || sValue[sValue.length() - 1] != '\'') {
         return sValue;
     }
-    int nStartPos = 1;
-    size_t nEndPos = sValue.size() - 1;
     std::string sRet = "";
-    bool bEscape = false;
-    for (int i = nStartPos; i < nEndPos; i++) {
-        char c = sValue[i];
-        if (bEscape) {
-            if (c == 'n') {
-                sRet += '\n';
-            } else if (c == 'r') {
-                sRet += '\r';
-            } else {
-                sRet += c;
-            }
-        } else if (c == '\\') {
-            bEscape = true;
-        } else {
-            sRet += c;
+    for (size_t i = 1; i < sValue.length() - 1; i++) {
+        if (sValue[i] == '\'' && i + 1 < sValue.length() - 1 && sValue[i + 1] == '\'') {
+            i++; // '' is one quote
         }
+        sRet += sValue[i];
     }
     return sRet;
 }
@@ -1458,7 +1671,13 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
         m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_MAP);
     }
 
-    std::vector<std::string> vLines = this->splitToLines(sBuffer);
+    // the byte order mark at the beginning of the file (editors on windows add it) is not
+    // a part of the first name
+    std::string sText = sBuffer;
+    if (sText.length() >= 3 && sText[0] == '\xEF' && sText[1] == '\xBB' && sText[2] == '\xBF') {
+        sText = sText.substr(3);
+    }
+    std::vector<std::string> vLines = this->splitToLines(sText);
     m_pParseCurrentParentNode = m_pRoot;
     m_parsePlaceInFile.setFilename(sFileName);
     m_vStackDiffNodeIndents.clear();

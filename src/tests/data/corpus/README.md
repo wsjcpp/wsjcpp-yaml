@@ -6,7 +6,9 @@ as soon as it does, the file leaves for `../fixed/` and becomes a test of ctest.
 - `pyyaml/` — what PyYAML writes with the defaults of `yaml.dump`: this is what a program gets
   from python, and the library has to read it. `gen.py` rewrites the files (`python3 gen.py`
   here; the ones that already work and lie in `../fixed/pyyaml/` are not made again).
-- `handmade/` — written by hand: the markers of a document, tabs, CRLF, a duplicate key, escapes,
+- `scalars/` — escapes and quotes, written by hand too, but what matters here is what is read
+  and written back, not the bytes of the file.
+- `handmade/` — written by hand: the markers of a document, tabs, CRLF, a duplicate key,
   a sequence of mappings, a root sequence. Two files are not valid YAML on purpose:
   `broken.yml` and `tabs.yml`.
 - `parts/` — the parts of a `config.yml` of `bo` one by one.
