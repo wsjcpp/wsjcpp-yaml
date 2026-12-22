@@ -8,14 +8,8 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ## [v0.1.11] - 2027-12-?? (2027 Dec ??)
 
 - Fixed relative paths in tests
-- An empty line of a file belongs to the element the next line belongs to, not to the inside
-  of the block before it (issue 30): a new element of that block goes where it is expected, an
-  empty line inside a map and an empty line before a nested block stay where they are. The
-  workaround of issue 30 in `setElement` is not needed anymore. The score of the corpus:
-  identical 3/7 (was 2/7)
-- The test for memory leaks allows a growth of the memory up to a megabyte: it compared the
-  numbers of kilobytes exactly, and the resident set moves a page or two from run to run, so the
-  test failed now and then without a leak
+- Fixed issue #30. Problems with empty lines.
+- Fixed test with memory leak.
 - The corpus of YAML files (`src/tests/data/corpus`): what PyYAML writes, handwritten files and
   the parts of a config.yml; `test_corpus` reads every file and writes the results, `oracle.py`
   compares them with what PyYAML reads and keeps the score (`score.txt`), which may only grow.

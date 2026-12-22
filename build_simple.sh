@@ -1,5 +1,9 @@
 #!/bin/bash
 
+# The directory of the repository (the script works with paths relative to it). The step of the
+# corpus runs after a cd into the build directory, so it goes by absolute paths
+REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
 check_ret() {
     if [ $1 -ne 0 ]; then
         echo ""
@@ -33,7 +37,7 @@ check_ret $? "tests"
 # (src/tests/data/corpus/score.txt) may only grow. Needs python3 with PyYAML — without it the
 # step is skipped with a hint
 if python3 -c "import yaml" 2>/dev/null; then
-    python3 ./src/tests/data/corpus/oracle.py --results ./tmp/linux_release/src/tests/corpus-results
+    python3 "$REPO_DIR/src/tests/data/corpus/oracle.py" --results "$REPO_DIR/tmp/linux_release/src/tests/corpus-results"
     check_ret $? "the corpus against PyYAML"
 else
     echo ""
