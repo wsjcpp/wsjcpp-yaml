@@ -1,13 +1,27 @@
-# The score of the corpus for oracle.py: what wsjcpp-yaml manages today. The numbers
-# may only grow; when they grew, the new ones are written with
-#     python3 src/tests/data/corpus/oracle.py --results <build>/src/tests/corpus-results --update
-#
-# parsed     the valid files the library reads
-# round-trip  ... and writes back so that PyYAML reads the same as in the original
-# identical   the handwritten files that come back byte for byte (the formatting is kept)
-# refused     the files that are not YAML: the library must refuse them too
+# What every file of the corpus manages today (written by oracle.py). A level may only
+# go up:
+#     nothing < parsed < round-trip < identical   (identical is for handmade/ only)
+#     nothing < refused                            (a file that is not YAML)
+# A file at its top level (round-trip; identical in handmade/) leaves the corpus:
+#     python3 oracle.py --results <build>/src/tests/corpus-results --promote
+# The files that are not YAML stay: they must go on being refused
 
-parsed 13/25
-round-trip 9/25
-identical 3/7
-refused 1/2
+handmade/broken.yml refused
+handmade/doc.yml nothing
+handmade/dup.yml nothing
+handmade/hash.yml parsed
+handmade/hq_escapes.yml parsed
+handmade/indent4.yml round-trip
+handmade/rootseq.yml nothing
+handmade/tabs.yml nothing
+parts/commands_quoted_and_windows.yml parsed
+parts/ignore_patterns.yml nothing
+parts/windows_key_in_quotes.yml parsed
+pyyaml/bom.yml nothing
+pyyaml/config.yml nothing
+pyyaml/config_quoted.yml nothing
+pyyaml/escapes.yml nothing
+pyyaml/issue_33_sequences_at_parent_indent.yml nothing
+pyyaml/longkey.yml nothing
+pyyaml/singlequote.yml nothing
+pyyaml/wrapped.yml nothing

@@ -11,7 +11,13 @@ import yaml
 out = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'pyyaml')
 
 
+fixed = os.path.join(os.path.dirname(os.path.dirname(out)), 'fixed', 'pyyaml')  # src/tests/data/fixed
+
+
 def dump(name, data):
+    """the file is written to pyyaml/ — unless it already works and lies in ../fixed/pyyaml"""
+    if os.path.exists(os.path.join(fixed, name)):
+        return
     with open(os.path.join(out, name), 'w', encoding='utf-8') as f:
         f.write(yaml.dump(data))
 
@@ -74,10 +80,10 @@ for line in text.split('\n'):
         key = '"' + key.replace('\\', '\\\\') + '"' if '\\' in key else '"' + key + '"'
         line = '  ' + key + ':'
     lines.append(line)
-with open(os.path.join(out, 'config_quoted.yml'), 'w', encoding='utf-8') as f:
-    f.write('\n'.join(lines))
-with open(os.path.join(out, 'bom.yml'), 'w', encoding='utf-8') as f:
-    f.write('\ufeff' + yaml.dump(config))
+for _name, _text in (('config_quoted.yml', '\n'.join(lines)), ('bom.yml', '\ufeff' + yaml.dump(config))):
+    if not os.path.exists(os.path.join(fixed, _name)):
+        with open(os.path.join(out, _name), 'w', encoding='utf-8') as f:
+            f.write(_text)
 
 # the same with a BOM in front (what some editors on windows add)
 with open(os.path.join(out, 'bom.yml'), 'w', encoding='utf-8') as f:
@@ -113,9 +119,10 @@ def snapshot(n, name):
         lines.append('  "size": %d\n' % i)
         lines.append('  "version": 1\n')
         lines.append('  "mode": 420\n')
-    with open(os.path.join(out, name), 'w') as f:
-        f.write(''.join(lines))
+    if not os.path.exists(os.path.join(fixed, name)):
+        with open(os.path.join(out, name), 'w') as f:
+            f.write(''.join(lines))
 
 
 snapshot(3, 'snapshot_small.yml')
-print('written to', out, ':', len(os.listdir(out)), 'files')
+print('the files of', out, '(the ones that are not in ../fixed/pyyaml) are rewritten')

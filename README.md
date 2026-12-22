@@ -325,7 +325,8 @@ The tests are in `src/tests` — every file `test_*.cpp` is a test of ctest:
 $ ./build_simple.sh
 ```
 
-`test_corpus` runs the library over the corpus of YAML files (`src/tests/data/corpus`: what
-PyYAML writes, handwritten files, the parts of a config.yml) and `oracle.py` compares the
-results with what PyYAML reads in the same files; the score of the corpus may only grow. See
+`src/tests/data` holds the YAML files the library is measured on. `corpus/` is what does not
+work yet: `test_corpus` reads every file of it and `oracle.py` compares the results with what
+PyYAML reads in the same files (the level of every file may only go up). A file that works moves
+to `fixed/`, where the test `test_fixed` of ctest checks it without any python. See
 `src/tests/data/corpus/README.md`.

@@ -46,24 +46,39 @@ foreach(_TEST ${ALL_TESTS})
     set_target_properties (${TESTNAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY tests)
 endforeach()
 
-# The corpus of YAML files (data/corpus): test_corpus reads every file of it and writes the
-# results into a directory of the build, where oracle.py compares them with what PyYAML reads
-# in the originals (see data/corpus/README.md). The list of the files goes into a header of the
-# build directory; CONFIGURE_DEPENDS makes cmake look again when a file is added
-file(GLOB_RECURSE WSJCPP_YAML_CORPUS_FILES CONFIGURE_DEPENDS
-    RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data/corpus"
-    "${CMAKE_CURRENT_SOURCE_DIR}/data/corpus/*/*.yml"
-)
-list(SORT WSJCPP_YAML_CORPUS_FILES)
-set(CORPUS_FILES "")
-foreach(_CORPUS_FILE ${WSJCPP_YAML_CORPUS_FILES})
-    set(CORPUS_FILES "${CORPUS_FILES}    \"${_CORPUS_FILE}\",\n")
-endforeach()
-configure_file("${CMAKE_CURRENT_SOURCE_DIR}/test_corpus_files.h.in" "${CMAKE_CURRENT_BINARY_DIR}/test_corpus_files.h" @ONLY)
+# A header of the build directory with the list of the files of a directory of data: an array
+# of the paths relative to src/tests/data/<dir>, for the tests that walk a whole directory.
+# *.expected.yml are not listed (they are what the library must write back for a file of fixed),
+# and CONFIGURE_DEPENDS makes cmake look again when a file is added or moved
+function(wsjcpp_yaml_list_files dir what array header)
+    file(GLOB_RECURSE _files CONFIGURE_DEPENDS
+        RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data/${dir}"
+        "${CMAKE_CURRENT_SOURCE_DIR}/data/${dir}/*/*.yml"
+    )
+    list(FILTER _files EXCLUDE REGEX "\\.expected\\.yml$")
+    list(SORT _files)
+    set(FILES "")
+    foreach(_file ${_files})
+        set(FILES "${FILES}    \"${_file}\",\n")
+    endforeach()
+    set(DIR "${dir}")
+    set(WHAT "${what}")
+    set(ARRAY "${array}")
+    configure_file("${CMAKE_CURRENT_SOURCE_DIR}/test_files_list.h.in" "${CMAKE_CURRENT_BINARY_DIR}/${header}" @ONLY)
+endfunction()
 
+# The corpus of YAML files (data/corpus): what does not work yet. test_corpus reads every file
+# of it and writes the results into a directory of the build, where oracle.py compares them
+# with what PyYAML reads in the originals (see data/corpus/README.md)
+wsjcpp_yaml_list_files(corpus "the files of the corpus" CORPUS_FILES test_corpus_files.h)
 set(WSJCPP_YAML_CORPUS_RESULTS_DIR "${CMAKE_CURRENT_BINARY_DIR}/corpus-results")
 file(MAKE_DIRECTORY "${WSJCPP_YAML_CORPUS_RESULTS_DIR}")
 target_include_directories(test_corpus PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(test_corpus PRIVATE
     WSJCPP_YAML_CORPUS_RESULTS_DIR="${WSJCPP_YAML_CORPUS_RESULTS_DIR}"
 )
+
+# The files that work (data/fixed): test_fixed reads every one and compares what the library
+# writes back with the expected text
+wsjcpp_yaml_list_files(fixed "the files that work" FIXED_FILES test_fixed_files.h)
+target_include_directories(test_fixed PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

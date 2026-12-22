@@ -1,51 +1,65 @@
 # The corpus of YAML files
 
-What the library is measured on. Every `*.yml` file of the three directories is read by
-`test_corpus` and written back; `oracle.py` compares the result with what PyYAML reads in the
-same file. So it is seen at once what the library can not read yet — and whether a change made
-it worse.
+What the library is measured on. A file here is one the library does **not** handle right yet;
+as soon as it does, the file leaves for `../fixed/` and becomes a test of ctest.
 
 - `pyyaml/` — what PyYAML writes with the defaults of `yaml.dump`: this is what a program gets
-  from python, and the library has to read it. `gen.py` makes the files (`python3 gen.py` here).
-  `snapshot_small.yml` is the snapshot of the client of `bo` as it writes it.
+  from python, and the library has to read it. `gen.py` rewrites the files (`python3 gen.py`
+  here; the ones that already work and lie in `../fixed/pyyaml/` are not made again).
 - `handmade/` — written by hand: the markers of a document, tabs, CRLF, a duplicate key, escapes,
-  empty values, a sequence of mappings, a root sequence. Two files are not valid YAML on purpose:
+  a sequence of mappings, a root sequence. Two files are not valid YAML on purpose:
   `broken.yml` and `tabs.yml`.
-- `parts/` — the parts of a `config.yml` of `bo` one by one: what exactly the library stumbles over.
+- `parts/` — the parts of a `config.yml` of `bo` one by one.
 
 ## To run it
 
-`test_corpus` runs together with the other tests (`ctest`), it always passes: a file the library
-can not read is a line `FAIL` in the results, not a red test. The results are in
-`<build>/src/tests/corpus-results/`: `index.txt` (a line for every file), `.tree` (the tree as
-the library made it) and `.out.yml` (what it wrote back).
+`test_corpus` runs together with the other tests (`ctest`) and always passes: it reads every
+file, writes it back and puts the results into `<build>/src/tests/corpus-results/`
+(`index.txt` with a line for every file, `.tree` with the tree as the library made it, `.out.yml`
+with what it wrote back).
 
 The comparison needs python3 with PyYAML:
 
 ```sh
 $ python3 src/tests/data/corpus/oracle.py --results tmp/linux_release/src/tests/corpus-results
-parsed      13/25
-round-trip  9/25
-identical   2/7
-refused     1/2
 ```
 
-- **parsed** — the valid files the library reads;
-- **round-trip** — of those, the ones it writes back so that PyYAML reads the same as in the
-  original;
-- **identical** — the handwritten files that come back byte for byte: the library keeps the
-  formatting of a file (comments, empty lines, quotes, indents);
-- **refused** — the files that are not YAML: the library must refuse them too.
+Every file gets its **level**:
+
+| level | what it means |
+| --- | --- |
+| `nothing` | the library does not read it |
+| `parsed` | the library reads it |
+| `round-trip` | … and writes it back so that PyYAML reads the same as in the original |
+| `identical` | (handmade only) the file comes back byte for byte — the formatting is kept |
+| `refused` | (a file that is not YAML) the library refuses it, as PyYAML does |
+
+The top level is `identical` for `handmade/` and `round-trip` for the rest.
 
 ## The score
 
-`score.txt` keeps these numbers. They may only grow: when a change makes one of them less,
-`oracle.py` fails (the exit code is 1) and names the number — in the CI too. When a change makes
-them grow, the new ones are written with
+`score.txt` keeps the level of every file. A level may only go up: when a change makes one of
+them go down, `oracle.py` fails (the exit code is 1) and names the file — in the CI too. When a
+level grew, or a file was added, it is written with `--update`:
 
 ```sh
 $ python3 src/tests/data/corpus/oracle.py --results <build>/src/tests/corpus-results --update
 ```
 
-A file is added to the corpus by putting it into one of the directories (cmake looks the list
-over again) and running `oracle.py --update` once: the new file counts from then on.
+## From the corpus to the tests
+
+A file at its top level works. It is moved to `../fixed/` with
+
+```sh
+$ python3 src/tests/data/corpus/oracle.py --results <build>/src/tests/corpus-results --promote
+```
+
+and from then on it is guarded by the test `test_fixed` of ctest (what the library writes back
+must be the expected text, without any python) and by `oracle.py` (what PyYAML reads in the file
+and in the expected text must be the same) — see `../fixed/README.md`.
+
+So the corpus is the list of what is left to do, and the tests of ctest are what is done: a file
+is added here when a defect is found (and gets its line in `score.txt` with `--update`), and it
+leaves when the defect is fixed.
+
+A file is added by putting it into one of the directories (cmake looks the list over again).

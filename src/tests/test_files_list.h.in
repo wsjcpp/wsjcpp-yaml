@@ -1,0 +1,9 @@
+// Made by cmake (src/tests/CMakeLists.txt): @WHAT@, the paths are relative to
+// src/tests/data/@DIR@
+
+#pragma once
+
+static const char *@ARRAY@[] = {
+@FILES@
+    NULL
+};

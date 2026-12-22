@@ -1,0 +1,3 @@
+# The files are data: they must keep their bytes on every system (some have CRLF, a BOM or
+# tabs) — no conversion of the ends of lines
+*.yml -text
