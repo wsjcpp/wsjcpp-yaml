@@ -1,0 +1,7 @@
+backslash_end: value\
+ctrl: "line1\nline2\x01end"
+dq: "a \"quoted\" value, a tab\there, a back\\slash"
+key with space: 1
+path_win: C:\dir\file.txt
+uni: "пробаprobe Grüße 日本"
+"ключ": "значение"

@@ -1,0 +1,9 @@
+# a block scalar: the lines under | are the value, with their line breaks
+block: |
+  l1
+  l2
+folded: >
+  one two
+  three
+with_indicator: |-
+  text

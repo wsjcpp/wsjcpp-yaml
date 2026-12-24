@@ -1,8 +1,10 @@
 #!/bin/bash
 
-# The directory of the repository (the script works with paths relative to it). The step of the
-# corpus runs after a cd into the build directory, so it goes by absolute paths
+# The directory of the repository: the script works with paths relative to it, wherever it is
+# started from. The step of the corpus runs after a cd into the build directory, so it goes by
+# absolute paths
 REPO_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$REPO_DIR" || exit 1
 
 check_ret() {
     if [ $1 -ne 0 ]; then

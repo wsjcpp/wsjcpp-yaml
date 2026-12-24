@@ -317,6 +317,16 @@ return node by index if current node is map
 
 example: `yaml["some_map"]["el1"]`
 
+## What is read
+
+The block structure of YAML: mappings and sequences by the indentation, keys of any text
+(quoted too, or written as `? key` with `: value` on the next line), scalars plain, in single
+and in double quotes with all the escapes, a scalar over several lines of the file. `---` and
+`...` may stand around the document, and the document may be a mapping, an array or a scalar.
+What is not read yet: a block scalar (`|`, `>`), and a collection written in one line (`[a, b]`,
+`{a: 1}`) is kept as the text of the value. A key that is there already is an error, and every
+error of a file names its line.
+
 ## Tests
 
 The tests are in `src/tests` — every file `test_*.cpp` is a test of ctest:

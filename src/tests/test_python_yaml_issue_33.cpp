@@ -31,8 +31,6 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "helpers.h"
 
 int main() {
-    // TODO
-    return 0;
     WsjcppYaml yaml;
     std::string sFilepath = find_test_data_file("data/python_yaml_issue_33/example.yaml");
     std::string sError;

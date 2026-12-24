@@ -44,27 +44,6 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "helpers.h"
 #include "test_corpus_files.h" // made by cmake: the list of the files of the corpus
 
-static std::string shown(const std::string &sValue) {
-    std::string sRet;
-    for (size_t i = 0; i < sValue.length(); i++) {
-        unsigned char c = static_cast<unsigned char>(sValue[i]);
-        if (c == '\n') {
-            sRet += "\\n";
-        } else if (c == '\r') {
-            sRet += "\\r";
-        } else if (c == '\t') {
-            sRet += "\\t";
-        } else if (c < 0x20 || c == 0x7F) {
-            std::stringstream ss;
-            ss << "\\x" << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(c);
-            sRet += ss.str();
-        } else {
-            sRet += sValue[i];
-        }
-    }
-    return sRet;
-}
-
 static std::string spaces(int n) {
     return std::string(static_cast<size_t>(n), ' ');
 }

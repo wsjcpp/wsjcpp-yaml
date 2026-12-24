@@ -353,29 +353,9 @@ class WsjcppYaml : public IWsjcppYamlLog {
         // TODO replace to WsjcppCore::split()
         std::vector<std::string> splitToLines(const std::string &sBuffer);
         bool parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError);
-        void process_hasName_emptyValue_arrayItem();
-        void process_hasName_emptyValue_noArrayItem();
-        void process_hasName_hasValue_arrayItem();
-        void process_hasName_hasValue_noArrayItem();
-        void process_emptyName_hasValue_arrayItem();
-        void process_emptyName_hasValue_noArrayItem();
-        void process_emptyName_emptyValue_arrayItem();
-        void process_emptyName_emptyValue_noArrayItem();
 
-        // an empty line of the file as an empty node of the current map/array
-        void appendEmptyLine(const WsjcppYamlPlaceInFile &placeInFile);
-
-        std::vector<std::string> m_sLines;
         WsjcppYamlNode *m_pRoot;
-
-        // prsing line status
-        void logUnknownParseLine();
-        WsjcppYamlNode *m_pParseCurrentParentNode;
-        int m_nParseCurrentIndent;
-        WsjcppYamlPlaceInFile m_parsePlaceInFile;
-        WsjcppYamlParsebleLine m_parseLine;
-        std::vector<int> m_vStackDiffNodeIndents;
-        std::vector<WsjcppYamlPlaceInFile> m_vPendingEmptyLines; // kept aside until the next line
+        std::vector<std::string> m_sLines;
 };
 
 #endif // WSJCPP_YAML_H

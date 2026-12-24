@@ -6,17 +6,7 @@
 #     python3 oracle.py --results <build>/src/tests/corpus-results --promote
 # The files that are not YAML stay: they must go on being refused
 
+handmade/block_scalar.yml nothing
 handmade/broken.yml refused
-handmade/doc.yml nothing
-handmade/dup.yml nothing
-handmade/indent4.yml round-trip
-handmade/rootseq.yml nothing
-handmade/tabs.yml nothing
-parts/commands_quoted_and_windows.yml parsed
-pyyaml/bom.yml nothing
-pyyaml/config.yml nothing
-pyyaml/config_quoted.yml parsed
-pyyaml/escapes.yml nothing
-pyyaml/issue_33_sequences_at_parent_indent.yml nothing
-pyyaml/longkey.yml nothing
-pyyaml/wrapped.yml nothing
+handmade/doc.yml round-trip
+handmade/tabs.yml refused

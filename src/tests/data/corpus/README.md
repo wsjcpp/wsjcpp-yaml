@@ -8,9 +8,10 @@ as soon as it does, the file leaves for `../fixed/` and becomes a test of ctest.
   here; the ones that already work and lie in `../fixed/pyyaml/` are not made again).
 - `scalars/` — escapes and quotes, written by hand too, but what matters here is what is read
   and written back, not the bytes of the file.
-- `handmade/` — written by hand: the markers of a document, tabs, CRLF, a duplicate key,
-  a sequence of mappings, a root sequence. Two files are not valid YAML on purpose:
-  `broken.yml` and `tabs.yml`.
+- `handmade/` — written by hand. Two files are not valid YAML on purpose, `broken.yml` and
+  `tabs.yml`: they stay here, the library must go on refusing them. `block_scalar.yml` waits
+  for block scalars (`|` and `>`), `doc.yml` for the markers `---` and `...` to be written
+  back; the rest of what was here works and lies in `../fixed/`.
 - `parts/` — the parts of a `config.yml` of `bo` one by one.
 
 ## To run it

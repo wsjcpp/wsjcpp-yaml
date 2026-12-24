@@ -9,7 +9,4 @@ list:
 - b
 flow: [a, b]
 mapflow: {x: 1}
-block: |
-  l1
-  l2
 ...

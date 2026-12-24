@@ -5,16 +5,21 @@ All notable changes to wsjcpp-yaml project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [v0.1.11] - 2027-12-?? (2027 Dec ??)
+## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 
-- Fixed relative paths in tests
-- Fixed issue #30. Problems with empty lines.
-- Fixed test with memory leak.
-- The corpus of YAML files (`src/tests/data/corpus`) is what does not work yet; a file that
-  works moves to `src/tests/data/fixed`, where the test `test_fixed` checks it without any python
-- Fixed scalars: all the escapes of a double quoted scalar, single quotes, a quote inside a
-  plain value, '#' after a space only, the byte order mark; what is written is escaped the
-  same way
+### Added
+- **New block-based YAML parser** (closes #33, #36, #45):
+  - Supports mapping, array, and scalar roots, `---`/`...` markers, and key-aligned lists.
+  - Handles complex/quoted keys, `? key` / `: value` pairs, PyYAML-style wrapped scalars, and nested list items (`- name: one`, `- - 1`).
+  - Preserves array-in-array round-tripping.
+  - Reports line-numbered errors (including duplicate keys) silently without throwing or printing.
+  - Known limits: block scalars (`|`/`>`) and inline flow collections (`[a, b]` stays a string) are not yet supported.
+- **YAML test corpus workflow**: Unsolved test files live in `src/tests/data/corpus` and move to `src/tests/data/fixed` once passing, verified by `test_fixed` without Python (23 passing, 4 remaining).
+
+### Fixed
+- **Scalar parsing & escaping**: Added support for all double-quoted escapes, single quotes, quotes inside plain values, `#` comments only after whitespace, and UTF-8 BOM, preserving escape styles on output.
+- Empty line handling issues (closes #30).
+- Relative paths in tests and a memory leak in the test suite.
 
 ## [v0.1.10] - 2025-12-30 (2025 Dec 30)
 

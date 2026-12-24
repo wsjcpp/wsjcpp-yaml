@@ -28,12 +28,13 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    std::string sTestYaml = "./test10: one";
     WsjcppYaml yaml;
     std::string sError;
     int ret = 0;
-    if (yaml.loadFromString("wrong name", "./test10: one", sError)) {
-        std::cerr << "Failed check 'wrong name'" << std::endl;
+    // a plain key is any text up to the colon: a path, dots and slashes in it
+    if (!yaml.loadFromString("plain name", "./test10: one", sError)
+        || !yaml.getRoot()->hasElement("./test10") || yaml.getRoot()->getElement("./test10")->getValue() != "one") {
+        std::cerr << "Failed check 'plain name with dots and slashes'" << std::endl;
         ret = -1;
     }
 

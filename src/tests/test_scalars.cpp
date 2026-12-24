@@ -38,37 +38,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <string>
 #include <wsjcpp_yaml.h>
 
-static int g_nFailed = 0;
-
-static void check(bool bCondition, const std::string &sWhat) {
-    if (bCondition) {
-        return;
-    }
-    std::cerr << "FAILED: " << sWhat << std::endl;
-    g_nFailed++;
-}
-
-// the string for a message: the control characters as \n \r \t \xNN
-static std::string shown(const std::string &sValue) {
-    std::string sRet;
-    for (size_t i = 0; i < sValue.length(); i++) {
-        unsigned char c = static_cast<unsigned char>(sValue[i]);
-        if (c == '\n') {
-            sRet += "\\n";
-        } else if (c == '\r') {
-            sRet += "\\r";
-        } else if (c == '\t') {
-            sRet += "\\t";
-        } else if (c < 0x20 || c == 0x7F) {
-            char sBuffer[8];
-            snprintf(sBuffer, sizeof(sBuffer), "\\x%02X", c);
-            sRet += sBuffer;
-        } else {
-            sRet += sValue[i];
-        }
-    }
-    return sRet;
-}
+#include "helpers.h"
 
 // what the library reads for the value of 'a' in the line
 static bool readValue(const std::string &sLine, std::string &sValue, std::string &sError, std::string *pComment) {
@@ -280,10 +250,5 @@ int main() {
         check(bSaved && sWritten == "a: 'x'\nb: \"y\"\nc: z\n", "the style of the quotes is kept:\n" + sWritten);
     }
 
-    if (g_nFailed == 0) {
-        std::cout << "all checks passed" << std::endl;
-    } else {
-        std::cerr << g_nFailed << " check(s) failed" << std::endl;
-    }
-    return g_nFailed == 0 ? 0 : -1;
+    return testResult();
 }
