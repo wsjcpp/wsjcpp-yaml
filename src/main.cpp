@@ -24,10 +24,10 @@ SOFTWARE.
 Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 */
 
-#include <string.h>
+#include <algorithm>
 #include <iostream>
 #include <sstream>
-#include <algorithm>
+#include <string.h>
 #if defined(__CODEGEARC__)
 #include <tchar.h>
 #endif
@@ -35,73 +35,74 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "wsjcpp_yaml.h"
 
 class MyLogger : public IWsjcppYamlLog {
-    public:
-        // IWsjcppYamlLog
-        #if defined(__CODEGEARC__) && !defined(__clang__)
-        virtual void err(const std::string &TAG, const std::string &sMessage) {
-        #else
-        virtual void err(const std::string &TAG, const std::string &sMessage) override {
-        #endif
-            std::cerr << TAG.c_str() << " [error] : " << sMessage.c_str() << std::endl;
-        };
-        #if defined(__CODEGEARC__) && !defined(__clang__)
-        virtual void throw_err(const std::string &TAG, const std::string &sMessage) {
-        #else
-        virtual void throw_err(const std::string &TAG, const std::string &sMessage) override {
-        #endif
-            std::cerr << TAG << " [critical_error] : " << sMessage << std::endl;
-            throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
-        };
-        #if defined(__CODEGEARC__) && !defined(__clang__)
-        virtual void warn(const std::string &TAG, const std::string &sMessage) {
-        #else
-        virtual void warn(const std::string &TAG, const std::string &sMessage) override {
-        #endif
-            std::cerr << TAG << " [warn] : " << sMessage << std::endl;
-        };
-        #if defined(__CODEGEARC__) && !defined(__clang__)
-        virtual void info(const std::string &TAG, const std::string &sMessage) {
-        #else
-        virtual void info(const std::string &TAG, const std::string &sMessage) override {
-        #endif
-            std::cout << TAG << " [info] : " << sMessage << std::endl;
-        };
+public:
+// IWsjcppYamlLog
+#if defined(__CODEGEARC__) && !defined(__clang__)
+  virtual void err(const std::string &TAG, const std::string &sMessage) {
+#else
+  virtual void err(const std::string &TAG, const std::string &sMessage) override {
+#endif
+    std::cerr << TAG.c_str() << " [error] : " << sMessage.c_str() << std::endl;
+  };
+#if defined(__CODEGEARC__) && !defined(__clang__)
+  virtual void throw_err(const std::string &TAG, const std::string &sMessage) {
+#else
+  virtual void throw_err(const std::string &TAG, const std::string &sMessage) override {
+#endif
+    std::cerr << TAG << " [critical_error] : " << sMessage << std::endl;
+    throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
+  };
+#if defined(__CODEGEARC__) && !defined(__clang__)
+  virtual void warn(const std::string &TAG, const std::string &sMessage) {
+#else
+  virtual void warn(const std::string &TAG, const std::string &sMessage) override {
+#endif
+    std::cerr << TAG << " [warn] : " << sMessage << std::endl;
+  };
+#if defined(__CODEGEARC__) && !defined(__clang__)
+  virtual void info(const std::string &TAG, const std::string &sMessage) {
+#else
+  virtual void info(const std::string &TAG, const std::string &sMessage) override {
+#endif
+    std::cout << TAG << " [info] : " << sMessage << std::endl;
+  };
 };
 
 #if defined(__CODEGEARC__)
-int _tmain(int argc, _TCHAR* argv[]) {
+int _tmain(int argc, _TCHAR *argv[]) {
 #else
-int main(int argc, char* argv[]) {
+int main(int argc, char *argv[]) {
 #endif
-    std::string TAG = "MAIN";
-    MyLogger *pLogger = new MyLogger();
+  std::string TAG = "MAIN";
+  MyLogger *pLogger = new MyLogger();
 
-    WsjcppYaml yaml;
-    yaml.set_logger(pLogger);
-    std::string sError;
-    std::string sFilePath = "./unit-tests.wsjcpp/data-tests/read-file/example-voiting-app/docker-compose.yml";
-    std::cout << "Reading file " << sFilePath << "..." << std::endl;
-    if (!yaml.loadFromFile(sFilePath, sError)) {
-        std::cerr << "Error: " << sError.c_str() << std::endl;
-        // WsjcppLog::err(TAG, sError);
-        return -1;
-    }
-    std::cout << "Done." << std::endl;
+  WsjcppYaml yaml;
+  yaml.set_logger(pLogger);
+  std::string sError;
+  std::string sFilePath = "./unit-tests.wsjcpp/data-tests/read-file/example-voiting-app/docker-compose.yml";
+  std::cout << "Reading file " << sFilePath << "..." << std::endl;
+  if (!yaml.loadFromFile(sFilePath, sError)) {
+    std::cerr << "Error: " << sError.c_str() << std::endl;
+    // WsjcppLog::err(TAG, sError);
+    return -1;
+  }
+  std::cout << "Done." << std::endl;
 
-    std::cout << "Saving to file " << sFilePath << "..." << std::endl;
-    if (!yaml.saveToFile(sFilePath, sError)) {
-        std::cerr << "Could not save data to file: " << sFilePath.c_str() << std::endl << "Error: " << sError.c_str() << std::endl;
-        // WsjcppLog::err(TAG, );
-        return -1;
-    }
-    std::cout << "Done." << std::endl;
-    std::string sVer = yaml["version"];
-    int nVer = yaml["version"];
-    bool bVer = yaml["version"];
-    std::cout << sVer << std::endl;
-    std::cout << nVer << std::endl;
-    std::cout << bVer << std::endl;
+  std::cout << "Saving to file " << sFilePath << "..." << std::endl;
+  if (!yaml.saveToFile(sFilePath, sError)) {
+    std::cerr << "Could not save data to file: " << sFilePath.c_str() << std::endl
+              << "Error: " << sError.c_str() << std::endl;
+    // WsjcppLog::err(TAG, );
+    return -1;
+  }
+  std::cout << "Done." << std::endl;
+  std::string sVer = yaml["version"];
+  int nVer = yaml["version"];
+  bool bVer = yaml["version"];
+  std::cout << sVer << std::endl;
+  std::cout << nVer << std::endl;
+  std::cout << bVer << std::endl;
 
-    example_operator_1();
-    return 0;
+  example_operator_1();
+  return 0;
 }
