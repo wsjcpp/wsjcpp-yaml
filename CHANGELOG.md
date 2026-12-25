@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [v0.2.0] - 2026-12-?? (2026 Dec ??)
 
-
+- Renamed method setLogger to set_logger
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 

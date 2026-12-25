@@ -89,7 +89,7 @@ Just a constructor
 
 Clear all nodes
 
-**`void setLogger(IWsjcppYamlLog *pLog);`**
+**`void set_logger(IWsjcppYamlLog *pLog);`**
 
 If you wanna use custom logger
 
@@ -114,7 +114,7 @@ class MyLogger : public IWsjcppYamlLog {
 
 MyLogger *pLogger = new MyLogger();
 WsjcppYaml yaml;
-yaml.setLogger(pLogger);
+yaml.set_logger(pLogger);
 ```
 
 **`bool loadFromFile(const std::string &sFileName, std::string &sError);`**
@@ -203,25 +203,25 @@ static method. to lower characters (will be work only for latin coding)
 
 default: print to std::cerr
 
-But you can override by `setLogger`
+But you can override by `set_logger`
 
 **`void throw_err(const std::string &TAG, const std::string &sMessage);`**
 
 default: print to std::cerr and throw std::exception
 
-But you can override by `setLogger`
+But you can override by `set_logger`
 
 **`void warn(const std::string &TAG, const std::string &sMessage);`**
 
 default: print to std::cerr
 
-But you can override by `setLogger`
+But you can override by `set_logger`
 
 **`void info(const std::string &TAG, const std::string &sMessage);`**
 
 default: print to std::cout
 
-But you can override by `setLogger`
+But you can override by `set_logger`
 
 
 ### class method (WsjcppYamlCursor)

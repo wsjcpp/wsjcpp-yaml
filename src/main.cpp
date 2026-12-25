@@ -77,7 +77,7 @@ int main(int argc, char* argv[]) {
     MyLogger *pLogger = new MyLogger();
 
     WsjcppYaml yaml;
-    yaml.setLogger(pLogger);
+    yaml.set_logger(pLogger);
     std::string sError;
     std::string sFilePath = "./unit-tests.wsjcpp/data-tests/read-file/example-voiting-app/docker-compose.yml";
     std::cout << "Reading file " << sFilePath << "..." << std::endl;
