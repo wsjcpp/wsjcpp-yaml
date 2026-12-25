@@ -1600,7 +1600,7 @@ WsjcppYaml::~WsjcppYaml() {
     delete m_pRoot;
 }
 
-void WsjcppYaml::setLogger(IWsjcppYamlLog *pLog) {
+void WsjcppYaml::set_logger(IWsjcppYamlLog *pLog) {
     m_pLog = pLog;
 }
 
