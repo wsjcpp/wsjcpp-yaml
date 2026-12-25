@@ -28,59 +28,66 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    wsjcpp::WsjcppYaml yml;
-    yml.getRoot()->setElementValue("p1", "val1");
-    yml.getRoot()->createElementMap("some");
-    wsjcpp::WsjcppYamlNode *pSome = yml.getRoot()->getElement("some");
-    pSome->setElementValue("p2", "val2");
-    pSome->createElementMap("sub-some");
-    wsjcpp::WsjcppYamlNode *pSubSome = pSome->getElement("sub-some");
-    pSubSome->setElementValue("p3", "val3");
-    pSome->createElementArray("arr-some");
-    wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
-    pArrSome->setComment("some array here");
-    pArrSome->appendElementValue("1234");
-    wsjcpp::WsjcppYamlPlaceInFile placeInFile;
-    wsjcpp::WsjcppYamlNode *pItemMap = new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
-    pItemMap->setComment("some comment for a map"); // why not work ????
-    pArrSome->appendElement(pItemMap);
-    pItemMap->setElementValue("p4", "val4");
-    pItemMap->setElementValue("p5", "val5");
-    yml.getRoot()->setElementValue("p6", "val6");
+  wsjcpp::WsjcppYaml yml;
+  yml.getRoot()->setElementValue("p1", "val1");
+  yml.getRoot()->createElementMap("some");
+  wsjcpp::WsjcppYamlNode *pSome = yml.getRoot()->getElement("some");
+  pSome->setElementValue("p2", "val2");
+  pSome->createElementMap("sub-some");
+  wsjcpp::WsjcppYamlNode *pSubSome = pSome->getElement("sub-some");
+  pSubSome->setElementValue("p3", "val3");
+  pSome->createElementArray("arr-some");
+  wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
+  pArrSome->setComment("some array here");
+  pArrSome->appendElementValue("1234");
+  wsjcpp::WsjcppYamlPlaceInFile placeInFile;
+  wsjcpp::WsjcppYamlNode *pItemMap =
+    new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
+  pItemMap->setComment("some comment for a map"); // why not work ????
+  pArrSome->appendElement(pItemMap);
+  pItemMap->setElementValue("p4", "val4");
+  pItemMap->setElementValue("p5", "val5");
+  yml.getRoot()->setElementValue("p6", "val6");
 
-    int ret = 0;
+  int ret = 0;
 
-    std::string sExpectedYaml = ""
-        "p1: val1\n"
-        "some:\n"
-        "  p2: val2\n"
-        "  sub-some:\n"
-        "    p3: val3\n"
-        "  arr-some: # some array here\n"
-        "    - 1234\n"
-        "    - p4: val4\n"
-        "      p5: val5\n"
-        "p6: val6";
+  std::string sExpectedYaml = ""
+                              "p1: val1\n"
+                              "some:\n"
+                              "  p2: val2\n"
+                              "  sub-some:\n"
+                              "    p3: val3\n"
+                              "  arr-some: # some array here\n"
+                              "    - 1234\n"
+                              "    - p4: val4\n"
+                              "      p5: val5\n"
+                              "p6: val6";
 
-    std::string sSaved = yml.getRoot()->toString();
+  std::string sSaved = yml.getRoot()->toString();
 
-    if (sSaved != sExpectedYaml) {
-        std::cerr << "ERROR (1). Not equal. Expected: \n---\n" << sExpectedYaml << "\n---\n, but got \n---\n" << sSaved << "\n---\n" << std::endl;
-        ret = -1;
-    }
+  if (sSaved != sExpectedYaml) {
+    std::cerr << "ERROR (1). Not equal. Expected: \n---\n"
+              << sExpectedYaml << "\n---\n, but got \n---\n"
+              << sSaved << "\n---\n"
+              << std::endl;
+    ret = -1;
+  }
 
-    std::string sError = "";
-    std::string sSaved2 = "";
-    std::string sExpectedYaml2 = sExpectedYaml + "\n";
-    if (!yml.saveToString(sSaved2, sError)) {
-        std::cerr << "Error save: " << sError << std::endl;
-        return -1;
-    }
+  std::string sError = "";
+  std::string sSaved2 = "";
+  std::string sExpectedYaml2 = sExpectedYaml + "\n";
+  if (!yml.saveToString(sSaved2, sError)) {
+    std::cerr << "Error save: " << sError << std::endl;
+    return -1;
+  }
 
-    if (sSaved2 != sExpectedYaml2) {
-        std::cerr << "ERROR (2). Not equal. Expected: \n---\n" << sExpectedYaml2 << "\n---\n, but got \n---\n" << sSaved2 << "\n---\n" << std::endl;
-        ret = -1;
-    }
+  if (sSaved2 != sExpectedYaml2) {
+    std::cerr << "ERROR (2). Not equal. Expected: \n---\n"
+              << sExpectedYaml2 << "\n---\n, but got \n---\n"
+              << sSaved2 << "\n---\n"
+              << std::endl;
+    ret = -1;
+  }
 
-    return ret;
+  return ret;
 }

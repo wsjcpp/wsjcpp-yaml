@@ -24,49 +24,51 @@ SOFTWARE.
 Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 */
 
-#include <vector>
-#include <iostream>
+#include "helpers.h"
+#include <cfloat>
 #include <cmath>
 #include <fstream>
-#include <cfloat>
+#include <iostream>
+#include <vector>
 #include <wsjcpp_yaml.h>
-#include "helpers.h"
 
 int main() {
-    std::string sFilepath = find_test_data_file("data/float-double/example.yml");
+  std::string sFilepath = find_test_data_file("data/float-double/example.yml");
 
-    wsjcpp::WsjcppYaml yaml;
-    std::string sError;
-    if (!yaml.loadFromFile(sFilepath, sError)) {
-        std::cerr << "Error parsing: " << sError << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYaml yaml;
+  std::string sError;
+  if (!yaml.loadFromFile(sFilepath, sError)) {
+    std::cerr << "Error parsing: " << sError << std::endl;
+    return -1;
+  }
 
-    int ret = 0;
-    if (!yaml.getRoot()->hasElement("float")) {
-        std::cerr << "Parameter 'float' not found" << std::endl;
-        ret = -1;
-    }
+  int ret = 0;
+  if (!yaml.getRoot()->hasElement("float")) {
+    std::cerr << "Parameter 'float' not found" << std::endl;
+    ret = -1;
+  }
 
-    if (!yaml.getRoot()->hasElement("float")) {
-        std::cerr << "Parameter 'float' has not value" << std::endl;
-        ret = -1;
-    }
+  if (!yaml.getRoot()->hasElement("float")) {
+    std::cerr << "Parameter 'float' has not value" << std::endl;
+    ret = -1;
+  }
 
-    std::string value_float = yaml["float"];
+  std::string value_float = yaml["float"];
 
-    std::string expected_val_str = "1.0001";
-    if (value_float != expected_val_str) {
-        std::cerr << "Parameter 'float' has value '" << value_float << "', but expected '" << expected_val_str << "'" << std::endl;
-        ret = -1;
-    }
+  std::string expected_val_str = "1.0001";
+  if (value_float != expected_val_str) {
+    std::cerr << "Parameter 'float' has value '" << value_float << "', but expected '" << expected_val_str << "'"
+              << std::endl;
+    ret = -1;
+  }
 
-    float val_float = yaml["float"].valFloat();
-    float expected_float = 1.0001f;
-    if (abs(val_float - expected_float) > FLT_EPSILON) {
-        std::cerr << "Parameter 'float' has value '" << val_float << "', but expected '" << expected_float << "'" << std::endl;
-        ret = -1;
-    }
+  float val_float = yaml["float"].valFloat();
+  float expected_float = 1.0001f;
+  if (abs(val_float - expected_float) > FLT_EPSILON) {
+    std::cerr << "Parameter 'float' has value '" << val_float << "', but expected '" << expected_float << "'"
+              << std::endl;
+    ret = -1;
+  }
 
-    return ret;
+  return ret;
 }

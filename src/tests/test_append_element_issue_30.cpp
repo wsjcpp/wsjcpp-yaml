@@ -29,50 +29,50 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 int main() {
 
-    std::string sInput =
-        "some: \n"
-        "  - n1: 1\n"
-        "    n2: 2\n"
-        "\n"
-        "some2: r \n"
-    ;
+  std::string sInput = "some: \n"
+                       "  - n1: 1\n"
+                       "    n2: 2\n"
+                       "\n"
+                       "some2: r \n";
 
-    wsjcpp::WsjcppYaml yaml;
-    std::string sError;
-    if (!yaml.loadFromString("test_append_element_issue_30.yml", sInput, sError)) {
-        std::cerr << sError << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYaml yaml;
+  std::string sError;
+  if (!yaml.loadFromString("test_append_element_issue_30.yml", sInput, sError)) {
+    std::cerr << sError << std::endl;
+    return -1;
+  }
 
-    wsjcpp::WsjcppYamlNode *pSome = yaml.getRoot()->getElement("some");
-    wsjcpp::WsjcppYamlNode *pSome0 = pSome->getElement(0);
-    pSome0->setElementValue("n3", "3");
+  wsjcpp::WsjcppYamlNode *pSome = yaml.getRoot()->getElement("some");
+  wsjcpp::WsjcppYamlNode *pSome0 = pSome->getElement(0);
+  pSome0->setElementValue("n3", "3");
 
-    // wsjcpp::WsjcppYamlNode *pDist = m_yamlPackageInfo.getRoot()->getElement("distribution");
-    wsjcpp::WsjcppYamlPlaceInFile placeInFile;
+  // wsjcpp::WsjcppYamlNode *pDist = m_yamlPackageInfo.getRoot()->getElement("distribution");
+  wsjcpp::WsjcppYamlPlaceInFile placeInFile;
 
-    wsjcpp::WsjcppYamlNode *pItemMap = new wsjcpp::WsjcppYamlNode(pSome, &yaml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
-    pSome->appendElement(pItemMap);
-    pItemMap->setElementValue("p4", "val4");
-    pItemMap->setElementValue("p5", "val5");
+  wsjcpp::WsjcppYamlNode *pItemMap =
+    new wsjcpp::WsjcppYamlNode(pSome, &yaml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
+  pSome->appendElement(pItemMap);
+  pItemMap->setElementValue("p4", "val4");
+  pItemMap->setElementValue("p5", "val5");
 
-    std::string sExpectedYaml =
-        "some:\n"
-        "  - n1: 1\n"
-        "    n2: 2\n"
-        "    n3: 3\n"
-        "  - p4: val4\n"
-        "    p5: val5\n"
-        "\n"
-        "some2: r"
-    ;
+  std::string sExpectedYaml = "some:\n"
+                              "  - n1: 1\n"
+                              "    n2: 2\n"
+                              "    n3: 3\n"
+                              "  - p4: val4\n"
+                              "    p5: val5\n"
+                              "\n"
+                              "some2: r";
 
-    std::string sSaved = yaml.getRoot()->toString();
+  std::string sSaved = yaml.getRoot()->toString();
 
-    if (sSaved != sExpectedYaml) {
-        std::cerr << "ERROR (1). Not equal. Expected: \n---\n" << sExpectedYaml << "\n---\n, but got \n---\n" << sSaved << "\n---\n" << std::endl;
-        return -1;
-    }
+  if (sSaved != sExpectedYaml) {
+    std::cerr << "ERROR (1). Not equal. Expected: \n---\n"
+              << sExpectedYaml << "\n---\n, but got \n---\n"
+              << sSaved << "\n---\n"
+              << std::endl;
+    return -1;
+  }
 
-    return 0;
+  return 0;
 }

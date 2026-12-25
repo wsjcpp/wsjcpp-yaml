@@ -24,17 +24,17 @@ SOFTWARE.
 Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 */
 
+#include "helpers.h"
 #include <iostream>
 #include <wsjcpp_yaml.h>
-#include "helpers.h"
 
 int main() {
-    wsjcpp::WsjcppYaml yaml;
-    std::string sFilepath = find_test_data_file("data/read-wsjcpp-hold-yml/wsjcpp.hold.yml");
-    std::string sError;
-    if (!yaml.loadFromFile(sFilepath, sError)) {
-        std::cerr << "Error parsing: " << sError << std::endl;
-        return -1;
-    }
-    return 0;
+  wsjcpp::WsjcppYaml yaml;
+  std::string sFilepath = find_test_data_file("data/read-wsjcpp-hold-yml/wsjcpp.hold.yml");
+  std::string sError;
+  if (!yaml.loadFromFile(sFilepath, sError)) {
+    std::cerr << "Error parsing: " << sError << std::endl;
+    return -1;
+  }
+  return 0;
 }

@@ -28,39 +28,35 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    // https://github.com/wsjcpp/wsjcpp-yaml/issues/24
+  // https://github.com/wsjcpp/wsjcpp-yaml/issues/24
 
-    std::string sInput =
-        "# commet1:\n"
-        "val1: 1\n"
-    ;
+  std::string sInput = "# commet1:\n"
+                       "val1: 1\n";
 
-    wsjcpp::WsjcppYaml yaml;
-    std::string sError;
-    if (!yaml.loadFromString("input.yml", sInput, sError)) {
-        std::cerr << sError << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYaml yaml;
+  std::string sError;
+  if (!yaml.loadFromString("input.yml", sInput, sError)) {
+    std::cerr << sError << std::endl;
+    return -1;
+  }
 
-    yaml["val1"].val("some\nsome");
-    yaml.getRoot()->setElementValue("v\ng", "opa\ndone");
+  yaml["val1"].val("some\nsome");
+  yaml.getRoot()->setElementValue("v\ng", "opa\ndone");
 
-    std::string sOutput = "";
-    if (!yaml.saveToString(sOutput, sError)) {
-        std::cerr << sError << std::endl;
-        return -1;
-    }
+  std::string sOutput = "";
+  if (!yaml.saveToString(sOutput, sError)) {
+    std::cerr << sError << std::endl;
+    return -1;
+  }
 
-    std::string sExpected =
-        "# commet1:\n"
-        "val1: \"some\\nsome\"\n"
-        "\"v\\ng\": \"opa\\ndone\"\n"
-    ;
+  std::string sExpected = "# commet1:\n"
+                          "val1: \"some\\nsome\"\n"
+                          "\"v\\ng\": \"opa\\ndone\"\n";
 
-    if (sOutput != sExpected) {
-        std::cerr << "sOutput != sExpected" << std::endl;
-        std::cerr << "Got: \n----\n" << sOutput << "\n------\nExpected\n-----\n" << sExpected << "\n------\n" << std::endl;
-        return -1;
-    }
-    return 0;
+  if (sOutput != sExpected) {
+    std::cerr << "sOutput != sExpected" << std::endl;
+    std::cerr << "Got: \n----\n" << sOutput << "\n------\nExpected\n-----\n" << sExpected << "\n------\n" << std::endl;
+    return -1;
+  }
+  return 0;
 }

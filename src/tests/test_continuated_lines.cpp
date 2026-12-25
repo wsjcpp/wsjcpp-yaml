@@ -69,52 +69,64 @@ nested:
 )YAML";
 
 int main() {
-    wsjcpp::WsjcppYaml yaml;
-    loadYaml(yaml, S_DOCUMENT, "the scalars over several lines");
-    checkValue(yaml, "plain", "word0 word1 word2 word3 word4 word5");
-    checkValue(yaml, "with_empty", "one\ntwo");
-    checkValue(yaml, "with_two_empty", "one\n\ntwo");
-    checkValue(yaml, "dq", "one two");
-    checkValue(yaml, "dq_empty", "one\ntwo");
-    checkValue(yaml, "dq_escaped", "onetwo");
-    checkValue(yaml, "dq_trailing", "one two  ");
-    checkValue(yaml, "sq", "one two");
-    checkValue(yaml, "nested", "line one line two");
+  wsjcpp::WsjcppYaml yaml;
+  loadYaml(yaml, S_DOCUMENT, "the scalars over several lines");
+  checkValue(yaml, "plain", "word0 word1 word2 word3 word4 word5");
+  checkValue(yaml, "with_empty", "one\ntwo");
+  checkValue(yaml, "with_two_empty", "one\n\ntwo");
+  checkValue(yaml, "dq", "one two");
+  checkValue(yaml, "dq_empty", "one\ntwo");
+  checkValue(yaml, "dq_escaped", "onetwo");
+  checkValue(yaml, "dq_trailing", "one two  ");
+  checkValue(yaml, "sq", "one two");
+  checkValue(yaml, "nested", "line one line two");
 
-    wsjcpp::WsjcppYamlNode *pList = yaml.getRoot()->getElement("in_list");
-    check(pList->isArray() && pList->getLength() == 2 && pList->getElement(0)->getValue() == "one two three"
-        && pList->getElement(1)->getValue() == "four",
-        "an item of a list over several lines: the next item is not a part of the scalar");
-    wsjcpp::WsjcppYamlNode *pMaps = yaml.getRoot()->getElement("in_list_of_maps");
-    check(pMaps->isArray() && pMaps->getLength() == 1
-        && pMaps->getElement(0)->getElement("name")->getValue() == "one two three"
-        && pMaps->getElement(0)->getElement("other")->getValue() == "1",
-        "a value of an item of a list over several lines: the next key of the item is not a part of it");
+  wsjcpp::WsjcppYamlNode *pList = yaml.getRoot()->getElement("in_list");
+  check(
+    pList->isArray() && pList->getLength() == 2 && pList->getElement(0)->getValue() == "one two three" &&
+      pList->getElement(1)->getValue() == "four",
+    "an item of a list over several lines: the next item is not a part of the scalar"
+  );
+  wsjcpp::WsjcppYamlNode *pMaps = yaml.getRoot()->getElement("in_list_of_maps");
+  check(
+    pMaps->isArray() && pMaps->getLength() == 1 &&
+      pMaps->getElement(0)->getElement("name")->getValue() == "one two three" &&
+      pMaps->getElement(0)->getElement("other")->getValue() == "1",
+    "a value of an item of a list over several lines: the next key of the item is not a part of it"
+  );
 
-    // a scalar over several lines is read as one value, and written back as one line
-    std::string sWritten;
-    std::string sError;
-    bool bSaved = yaml.saveToString(sWritten, sError);
-    check(bSaved && sWritten.find("plain: word0 word1 word2 word3 word4 word5\n") != std::string::npos
-        && sWritten.find("with_empty: \"one\\ntwo\"\n") != std::string::npos,
-        "written back: a scalar over several lines is one line (a line break in it is escaped):\n" + sWritten);
+  // a scalar over several lines is read as one value, and written back as one line
+  std::string sWritten;
+  std::string sError;
+  bool bSaved = yaml.saveToString(sWritten, sError);
+  check(
+    bSaved && sWritten.find("plain: word0 word1 word2 word3 word4 word5\n") != std::string::npos &&
+      sWritten.find("with_empty: \"one\\ntwo\"\n") != std::string::npos,
+    "written back: a scalar over several lines is one line (a line break in it is escaped):\n" + sWritten
+  );
 
-    // what PyYAML writes for a long value of each style (the file wrapped.yml of the corpus)
-    wsjcpp::WsjcppYaml file;
-    std::string sFileError;
-    bool bLoaded = file.loadFromFile(find_test_data_file("data/fixed/pyyaml/wrapped.yml"), sFileError);
-    check(bLoaded, "wrapped.yml: " + sFileError);
-    if (bLoaded) {
-        check(file.getRoot()->getElement("plain")->getValue().length() == 199
-            && file.getRoot()->getElement("plain")->getValue().find("word12 word13 word14") != std::string::npos,
-            "wrapped.yml: a plain scalar wrapped by PyYAML");
-        check(file.getRoot()->getElement("quoted")->getValue().length() == 198
-            && file.getRoot()->getElement("quoted")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
-            "wrapped.yml: a single quoted scalar wrapped by PyYAML");
-        check(file.getRoot()->getElement("dq_long")->getValue().length() == 236
-            && file.getRoot()->getElement("dq_long")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
-            "wrapped.yml: a scalar with quotes in it, written in single quotes and wrapped by PyYAML");
-    }
+  // what PyYAML writes for a long value of each style (the file wrapped.yml of the corpus)
+  wsjcpp::WsjcppYaml file;
+  std::string sFileError;
+  bool bLoaded = file.loadFromFile(find_test_data_file("data/fixed/pyyaml/wrapped.yml"), sFileError);
+  check(bLoaded, "wrapped.yml: " + sFileError);
+  if (bLoaded) {
+    check(
+      file.getRoot()->getElement("plain")->getValue().length() == 199 &&
+        file.getRoot()->getElement("plain")->getValue().find("word12 word13 word14") != std::string::npos,
+      "wrapped.yml: a plain scalar wrapped by PyYAML"
+    );
+    check(
+      file.getRoot()->getElement("quoted")->getValue().length() == 198 &&
+        file.getRoot()->getElement("quoted")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
+      "wrapped.yml: a single quoted scalar wrapped by PyYAML"
+    );
+    check(
+      file.getRoot()->getElement("dq_long")->getValue().length() == 236 &&
+        file.getRoot()->getElement("dq_long")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
+      "wrapped.yml: a scalar with quotes in it, written in single quotes and wrapped by PyYAML"
+    );
+  }
 
-    return testResult();
+  return testResult();
 }
