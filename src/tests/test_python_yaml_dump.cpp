@@ -72,8 +72,10 @@ int main() {
         "config.yml: the server"
       );
       check(
-        pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore")->getValue() == "[]" &&
-          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("servers")->getValue() == "{}",
+        pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore")->isArray() &&
+          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore")->getLength() == 0 &&
+          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("servers")->isMap() &&
+          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("servers")->getKeys().empty(),
         "config.yml: an empty list and an empty mapping of a directory"
       );
       // and written back it is the same file
@@ -133,7 +135,13 @@ int main() {
       checkValue(yaml, "true", "true"); // the keys are quoted in the file: they are not booleans there
       checkValue(yaml, "false", "false");
       checkValue(yaml, "exp", "1000.0");
-      checkValue(yaml, "empty_list", "[]");
+      check(
+        yaml.getRoot()->getElement("empty_list")->isArray() &&
+          yaml.getRoot()->getElement("empty_list")->getLength() == 0 &&
+          yaml.getRoot()->getElement("empty_map")->isMap() &&
+          yaml.getRoot()->getElement("empty_map")->getKeys().empty(),
+        "scalars.yml: an empty list and an empty mapping are an array and a mapping without elements"
+      );
       wsjcpp::WsjcppYamlNode *pC =
         yaml.getRoot()->getElement("nested")->getElement("a")->getElement("b")->getElement("c");
       check(
