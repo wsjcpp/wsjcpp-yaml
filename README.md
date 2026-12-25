@@ -90,7 +90,9 @@ Clear all nodes
 
 **`void set_logger(IWsjcppYamlLog *pLog);`**
 
-If you wanna use custom logger
+The library prints nothing by default — not to stdout, not to stderr. A problem of a file is
+said in `sError` (with the number of the line), and the parser does not throw. The few messages
+the library has go to the logger set here, when there is one:
 
 ```cpp
 class MyLogger : public wsjcpp::IWsjcppYamlLog {
@@ -200,27 +202,20 @@ static method. to lower characters (will be work only for latin coding)
 
 **`void err(const std::string &TAG, const std::string &sMessage);`**
 
-default: print to std::cerr
-
-But you can override by `set_logger`
+goes to the logger set with `set_logger`; without one nothing happens
 
 **`void throw_err(const std::string &TAG, const std::string &sMessage);`**
 
-default: print to std::cerr and throw std::exception
-
-But you can override by `set_logger`
+without a logger it throws `std::runtime_error` (and prints nothing); with a logger the logger
+decides — its `throw_err` is called instead
 
 **`void warn(const std::string &TAG, const std::string &sMessage);`**
 
-default: print to std::cerr
-
-But you can override by `set_logger`
+goes to the logger set with `set_logger`; without one nothing happens
 
 **`void info(const std::string &TAG, const std::string &sMessage);`**
 
-default: print to std::cout
-
-But you can override by `set_logger`
+goes to the logger set with `set_logger`; without one nothing happens
 
 
 ### class method (WsjcppYamlCursor)

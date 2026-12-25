@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Renamed method setLogger to set_logger
 - Applied clang-format
+- The library is silent and the parser does not throw.
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 
