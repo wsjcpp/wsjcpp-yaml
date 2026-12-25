@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Renamed method setLogger to set_logger
 - Applied clang-format
 - The library is silent and the parser does not throw.
+- The nodes: a mapping keeps an index of its elements — `hasElement`, `getElement` and the new
+  `find_element` do not walk over all of them: a document of 18000 elements is read in a
+  fraction of a second (it took 10 seconds). `setElement` replaces the element a mapping has
+  under the name instead of throwing, and gives the element its name and its parent. `[]` and
+  `{}` are an array and a mapping without elements, written back as they are. New: `is_null`,
+  `is_int64` and `val_int64`, `get_elements` (the children without the empty lines), `clone` (a
+  deep copy — a node can not be copied: it owns its children), `append_element_map` and
+  `append_element_array`; `clear()` leaves an empty document, not a document without a root.
+  The new tests: test_perf_big_map, test_null_and_types, test_set_element_replace
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 

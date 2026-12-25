@@ -97,8 +97,8 @@ int main() {
 
   yaml.clear();
 
-  if (yaml.getRoot() != nullptr) {
-    std::cerr << "Failed check '(3) has root'" << std::endl;
+  if (yaml.getRoot() == nullptr || !yaml.getRoot()->isMap() || !yaml.getRoot()->getKeys().empty()) {
+    std::cerr << "Failed check '(3) after clear() the root is an empty mapping'" << std::endl;
     ret = -1;
   }
 

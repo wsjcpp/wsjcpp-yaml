@@ -95,7 +95,7 @@ int main() {
     pBase->getElement("path_win")->getValue() == "C:\\Users\\sea\\proj", "a value with a colon in it: a path of windows"
   );
   wsjcpp::WsjcppYamlNode *pWin = pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore");
-  check(pWin->isValue() && pWin->getValue() == "[]", "[]: an empty collection is kept as it is written");
+  check(pWin->isArray() && pWin->getLength() == 0, "[]: an empty array of a directory");
 
   // the quotes a key was written with are kept
   std::string sWritten;

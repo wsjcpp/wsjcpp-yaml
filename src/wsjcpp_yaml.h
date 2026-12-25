@@ -33,6 +33,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unordered_map>
 #include <vector>
 
 namespace wsjcpp {
@@ -89,10 +90,7 @@ public:
 class WsjcppYamlNode {
 public:
   WsjcppYamlNode(
-    WsjcppYamlNode *pParent,
-    IWsjcppYamlLog *pLog,
-    const yaml_place_in_file &placeInFile,
-    WsjcppYamlNodeType nItemType
+    WsjcppYamlNode *pParent, IWsjcppYamlLog *pLog, const yaml_place_in_file &placeInFile, WsjcppYamlNodeType nItemType
   );
   // WsjcppYamlNode(
   //     WsjcppYamlNode *pParent,
@@ -100,6 +98,9 @@ public:
   //     const yaml_place_in_file &placeInFile,
   // );
   ~WsjcppYamlNode();
+  // the node owns its children: a copy would delete them twice — there is clone()
+  WsjcppYamlNode(const WsjcppYamlNode &) = delete;
+  WsjcppYamlNode &operator=(const WsjcppYamlNode &) = delete;
   WsjcppYamlNode *getParent();
 
   yaml_place_in_file getPlaceInFile();
@@ -116,6 +117,16 @@ public:
   void doEmpty();
 
   bool isUndefined();
+
+  // a value that is not there: an undefined node (nothing after the colon), or a value that
+  // is empty, 'null' or '~' written without quotes
+  bool is_null();
+
+  // the value is an integer written without quotes — and the integer itself (val_int64 gives
+  // false when it is not; the value must fit in a long long)
+  bool is_int64();
+  bool val_int64(long long &nValue);
+
   void doArray();
   void doMap();
   void doValue();
@@ -123,6 +134,16 @@ public:
   bool isMap();
   bool hasElement(const std::string &sName);
   WsjcppYamlNode *getElement(const std::string &sName);
+  // The element with the name, or NULL when the map has no such element — and when the node
+  // is not a map (getElement throws in both cases)
+  WsjcppYamlNode *find_element(const std::string &sName);
+  // the children in the order of the document, without the lines that hold nothing (the empty
+  // lines and the comment lines of the file)
+  std::vector<WsjcppYamlNode *> get_elements();
+  // a deep copy of the node with its children, as a child of pParent (NULL for a root)
+  WsjcppYamlNode *clone(WsjcppYamlNode *pParent);
+  // Adds the element to the map, or replaces the element the map has under this name (it is
+  // deleted); the element gets the name when it has none. The map owns the element from now on
   bool setElement(const std::string &sName, WsjcppYamlNode *pItem);
   bool removeElement(const std::string &sName);
   std::vector<std::string> getKeys();
@@ -143,6 +164,9 @@ public:
   WsjcppYamlNode *getElement(int i);
   bool appendElement(WsjcppYamlNode *pItem);
   bool appendElementValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
+  // a new mapping (a new array) as the last item of the array
+  WsjcppYamlNode *append_element_map();
+  WsjcppYamlNode *append_element_array();
   bool removeElement(int i);
 
   bool isValue();
@@ -172,12 +196,17 @@ private:
   std::string singleQuotedString(const std::string &sVal);
   bool hasContent(const std::string &sVal);
   bool hasObjects();
+  // the index of a map: the name of an element -> its place in m_vObjects (the lines that hold
+  // nothing are not in it), kept by setElement, removeElement and setName; rebuildIndex makes
+  // it anew
+  void rebuildIndex();
   std::string TAG;
   IWsjcppYamlLog *m_pLog;
   WsjcppYamlNode *m_pParent;
   yaml_place_in_file m_placeInFile;
   WsjcppYamlNodeType m_nItemType;
   std::vector<WsjcppYamlNode *> m_vObjects;
+  std::unordered_map<std::string, size_t> m_mapIndex;
   std::string m_sValue; // if it is not array or map
   wsjcpp::WsjcppYamlQuotes m_nValueQuotes;
   std::string m_sName;
@@ -316,6 +345,10 @@ class WsjcppYaml : public IWsjcppYamlLog {
 public:
   WsjcppYaml();
   ~WsjcppYaml();
+  // the document owns its tree: a copy would delete it twice
+  WsjcppYaml(const WsjcppYaml &) = delete;
+  WsjcppYaml &operator=(const WsjcppYaml &) = delete;
+  // makes the document empty again: an empty mapping (the root is not NULL after it)
   void clear();
   void set_logger(IWsjcppYamlLog *pLog);
   bool loadFromFile(const std::string &sFileName, std::string &sError);
@@ -352,6 +385,10 @@ public:
 private:
   std::string TAG;
   IWsjcppYamlLog *m_pLog;
+
+  // the document as it is written: a document that is an empty array is '[]', one written
+  // as '{}' in the file is '{}' again (an empty document is nothing)
+  std::string documentText();
 
   // TODO replace to WsjcppCore::split()
   std::vector<std::string> splitToLines(const std::string &sBuffer);

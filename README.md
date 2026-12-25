@@ -86,7 +86,7 @@ Just a constructor
 
 **`void clear();`**
 
-Clear all nodes
+Clear all nodes: the document is an empty mapping afterwards
 
 **`void set_logger(IWsjcppYamlLog *pLog);`**
 
@@ -310,6 +310,46 @@ example: `yaml["somearr"][0]`
 return node by index if current node is map
 
 example: `yaml["some_map"]["el1"]`
+
+### the nodes (WsjcppYamlNode)
+
+A node is a value, a mapping, an array, or nothing yet (`isUndefined()`); the lines of the file
+that hold nothing are nodes too (`isEmpty()`) — the library keeps them to write the file back as
+it was. A node owns its children, so it can not be copied: `clone()` makes a deep copy.
+
+**`bool setElement(const std::string &sName, WsjcppYamlNode *pItem);`**
+
+adds the element to the mapping — or replaces the element the mapping has under this name (it is
+deleted), on its place; the element gets the name when it has none, and the mapping becomes its
+parent. `hasElement`, `getElement` and `find_element` go through an index of the mapping: a
+document of 18000 elements is read in a fraction of a second and every element is found at once
+
+**`WsjcppYamlNode *find_element(const std::string &sName);`**
+
+the element with the name, or `NULL` when there is none — and when the node is not a mapping
+(`getElement` throws in both cases)
+
+**`bool is_null();`**
+
+a value that is not there: nothing after the colon, or `null`, `Null`, `NULL`, `~` without quotes
+
+**`bool is_int64();`** and **`bool val_int64(long long &nValue);`**
+
+the value is an integer written without quotes (it must fit in a `long long`); `val_int64` gives
+it, or `0` and `false` when it is not one. `[]` and `{}` are read as an array and a mapping
+without elements (`isArray()`, `isMap()`), not as a value
+
+**`std::vector<WsjcppYamlNode *> get_elements();`**
+
+the children in the order of the document, without the lines that hold nothing
+
+**`WsjcppYamlNode *clone(WsjcppYamlNode *pParent);`**
+
+a deep copy of the node with its children, as a child of `pParent`
+
+**`WsjcppYamlNode *append_element_map();`** and **`WsjcppYamlNode *append_element_array();`**
+
+a new mapping (a new array) as the last item of an array
 
 ## What is read
 
