@@ -53,15 +53,15 @@ int main() {
         "\n" // empty line
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("rm_elem_in_map", sTestYaml, sError)) {
         std::cerr << "Error parsing " << sError << std::endl;
         return -1;
     }
 
-    WsjcppYamlNode *pMap1 = yaml.getRoot()->getElement("map1");
-    WsjcppYamlNode *pMap11 = pMap1->getElement("map11");
+    wsjcpp::WsjcppYamlNode *pMap1 = yaml.getRoot()->getElement("map1");
+    wsjcpp::WsjcppYamlNode *pMap11 = pMap1->getElement("map11");
 
     if (!pMap11->hasElement("map111")) {
         std::cerr << "Failed check 'has map111'" << std::endl;

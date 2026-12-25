@@ -48,12 +48,12 @@ static std::string spaces(int n) {
     return std::string(static_cast<size_t>(n), ' ');
 }
 
-static std::string quotes(WsjcppYamlQuotes q) {
-    return q == WSJCPP_YAML_QUOTES_DOUBLE ? "dq" : q == WSJCPP_YAML_QUOTES_SINGLE ? "sq" : "none";
+static std::string quotes(wsjcpp::WsjcppYamlQuotes q) {
+    return q == wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE ? "dq" : q == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE ? "sq" : "none";
 }
 
 // the tree as the library made it (for a human: the oracle reads the written back file)
-static void dump(WsjcppYamlNode *pNode, int nIndent, std::ostream &out) {
+static void dump(wsjcpp::WsjcppYamlNode *pNode, int nIndent, std::ostream &out) {
     if (pNode == NULL) {
         out << spaces(nIndent) << "<null>\n";
         return;
@@ -64,7 +64,7 @@ static void dump(WsjcppYamlNode *pNode, int nIndent, std::ostream &out) {
         out << spaces(nIndent) << "map\n";
         std::vector<std::string> vKeys = pNode->getKeys();
         for (unsigned int i = 0; i < vKeys.size(); i++) {
-            WsjcppYamlNode *pElement = pNode->getElement(vKeys[i]);
+            wsjcpp::WsjcppYamlNode *pElement = pNode->getElement(vKeys[i]);
             out << spaces(nIndent + 2) << "key(" << quotes(pElement->getNameQuotes()) << ") '" << shown(vKeys[i]) << "' ->\n";
             dump(pElement, nIndent + 4, out);
         }
@@ -132,7 +132,7 @@ int main() {
         bool bOk = false;
         std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
         try {
-            WsjcppYaml yaml;
+            wsjcpp::WsjcppYaml yaml;
             bOk = yaml.loadFromString(sRelativePath, sText, sError);
             std::string sWrittenBack;
             if (bOk) {

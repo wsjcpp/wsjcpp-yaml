@@ -28,20 +28,20 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    WsjcppYaml yml;
+    wsjcpp::WsjcppYaml yml;
     yml.getRoot()->setElementValue("p1", "val1");
     yml.getRoot()->createElementMap("some");
-    WsjcppYamlNode *pSome = yml.getRoot()->getElement("some");
+    wsjcpp::WsjcppYamlNode *pSome = yml.getRoot()->getElement("some");
     pSome->setElementValue("p2", "val2");
     pSome->createElementMap("sub-some");
-    WsjcppYamlNode *pSubSome = pSome->getElement("sub-some");
+    wsjcpp::WsjcppYamlNode *pSubSome = pSome->getElement("sub-some");
     pSubSome->setElementValue("p3", "val3");
     pSome->createElementArray("arr-some");
-    WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
+    wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
     pArrSome->setComment("some array here");
     pArrSome->appendElementValue("1234");
-    WsjcppYamlPlaceInFile placeInFile;
-    WsjcppYamlNode *pItemMap = new WsjcppYamlNode(pArrSome, &yml, placeInFile, WSJCPP_YAML_NODE_MAP);
+    wsjcpp::WsjcppYamlPlaceInFile placeInFile;
+    wsjcpp::WsjcppYamlNode *pItemMap = new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
     pItemMap->setComment("some comment for a map"); // why not work ????
     pArrSome->appendElement(pItemMap);
     pItemMap->setElementValue("p4", "val4");

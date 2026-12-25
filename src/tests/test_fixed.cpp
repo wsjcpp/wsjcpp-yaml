@@ -79,13 +79,13 @@ int main() {
         std::string sWrittenBackAgain;
         bool bOk = false;
         try {
-            WsjcppYaml yaml;
+            wsjcpp::WsjcppYaml yaml;
             bOk = yaml.loadFromString(sRelativePath, sText, sError);
             if (bOk) {
                 bOk = yaml.saveToString(sWrittenBack, sError);
             }
             if (bOk) {
-                WsjcppYaml again;
+                wsjcpp::WsjcppYaml again;
                 bOk = again.loadFromString(sRelativePath + " (written back)", sWrittenBack, sError);
                 if (bOk) {
                     bOk = again.saveToString(sWrittenBackAgain, sError);

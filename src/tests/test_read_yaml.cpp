@@ -28,7 +28,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "helpers.h"
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sFilepath = find_test_data_file("data/read-file/example-voiting-app/docker-compose.yml");
     std::string sError;
     if (!yaml.loadFromFile(sFilepath, sError)) {
@@ -58,7 +58,7 @@ int main() {
         return -1;
     }
 
-    WsjcppYamlNode *pServices = yaml.getRoot()->getElement("services");
+    wsjcpp::WsjcppYamlNode *pServices = yaml.getRoot()->getElement("services");
 
     // services.vote
     {
@@ -75,7 +75,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pVote = pServices->getElement("vote");
+        wsjcpp::WsjcppYamlNode *pVote = pServices->getElement("vote");
 
         if (pVote->hasElement("build") != true) {
             std::cerr << "has services.vote.build" << std::endl;
@@ -95,7 +95,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pVolumes = pVote->getElement("volumes");
+        wsjcpp::WsjcppYamlNode *pVolumes = pVote->getElement("volumes");
 
         if (pVolumes->isArray() != true) {
             std::cerr << "services.vote.volumes is array" << std::endl;
@@ -110,7 +110,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pVotePorts = pVote->getElement("ports");
+        wsjcpp::WsjcppYamlNode *pVotePorts = pVote->getElement("ports");
         if (pVotePorts->isArray() != true) {
             std::cerr << "services.vote.ports is array" << std::endl;
             return -1;
@@ -124,7 +124,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pVoteNetworks = pVote->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pVoteNetworks = pVote->getElement("networks");
         if (pVoteNetworks->getLength() != 2) {
             std::cerr << "services.vote.networks size 2" << std::endl;
             return -1;
@@ -154,7 +154,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pResult = pServices->getElement("result");
+        wsjcpp::WsjcppYamlNode *pResult = pServices->getElement("result");
 
         if (pResult->hasElement("build") != true) {
             std::cerr << "has services.result.build" << std::endl;
@@ -174,7 +174,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pResultVolumes = pResult->getElement("volumes");
+        wsjcpp::WsjcppYamlNode *pResultVolumes = pResult->getElement("volumes");
         if (pResultVolumes->isArray() != true) {
             std::cerr << "services.result.volumes is array" << std::endl;
             return -1;
@@ -187,7 +187,7 @@ int main() {
             std::cerr << "services.result.volumes val 0" << std::endl; return -1;
         }
 
-        WsjcppYamlNode *pResultPorts = pResult->getElement("ports");
+        wsjcpp::WsjcppYamlNode *pResultPorts = pResult->getElement("ports");
         if (pResultPorts->isArray() != true) {
             std::cerr << "services.result.ports is array" << std::endl;
             return -1;
@@ -205,7 +205,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pResultNetworks = pResult->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pResultNetworks = pResult->getElement("networks");
         if (pResultNetworks->getLength() != 2) {
             std::cerr << "services.result.networks size 2" << std::endl;
             return -1;
@@ -237,7 +237,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pWorker = pServices->getElement("worker");
+        wsjcpp::WsjcppYamlNode *pWorker = pServices->getElement("worker");
 
         if (pWorker->hasElement("build") != true) {
             std::cerr << "has services.worker.build" << std::endl;
@@ -252,7 +252,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pWorkerBuild = pWorker->getElement("build");
+        wsjcpp::WsjcppYamlNode *pWorkerBuild = pWorker->getElement("build");
         if (pWorkerBuild->isMap() != true) {
             std::cerr << "services.worker.build is map" << std::endl;
             return -1;
@@ -266,7 +266,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pWorkerDependsOn = pWorker->getElement("depends_on");
+        wsjcpp::WsjcppYamlNode *pWorkerDependsOn = pWorker->getElement("depends_on");
         if (pWorkerDependsOn->isArray() != true) {
             std::cerr << "has services.worker.depends_on" << std::endl;
             return -1;
@@ -284,7 +284,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pWorkerNetworks = pWorker->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pWorkerNetworks = pWorker->getElement("networks");
         if (pWorkerNetworks->getLength() != 1) {
             std::cerr << "services.worker.networks size 1" << std::endl;
             return -1;
@@ -310,7 +310,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pRedis = pServices->getElement("redis");
+        wsjcpp::WsjcppYamlNode *pRedis = pServices->getElement("redis");
         if (pRedis->hasElement("image") != true) {
             std::cerr << "has services.redis.image" << std::endl;
             return -1;
@@ -337,7 +337,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pRedisPorts = pRedis->getElement("ports");
+        wsjcpp::WsjcppYamlNode *pRedisPorts = pRedis->getElement("ports");
         // TODO bug #17
         if (pRedisPorts->isValue() != true) {
             std::cerr << "services.redis.ports is value" << std::endl;
@@ -348,7 +348,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pRedisNetworks = pRedis->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pRedisNetworks = pRedis->getElement("networks");
         if (pRedisNetworks->getLength() != 1) {
             std::cerr << "services.redis.networks size 1" << std::endl;
             return -1;
@@ -374,7 +374,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pServicesDb = pServices->getElement("db");
+        wsjcpp::WsjcppYamlNode *pServicesDb = pServices->getElement("db");
 
         if (pServicesDb->hasElement("image") != true) {
             std::cerr << "has services.db.image" << std::endl;
@@ -398,7 +398,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pDbEnvironment = pServicesDb->getElement("environment");
+        wsjcpp::WsjcppYamlNode *pDbEnvironment = pServicesDb->getElement("environment");
 
         if (pDbEnvironment->hasElement("POSTGRES_USER") != true) {
             std::cerr << "has services.db.environment.POSTGRES_USER" << std::endl;
@@ -427,7 +427,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pDbVolumes = pServicesDb->getElement("volumes");
+        wsjcpp::WsjcppYamlNode *pDbVolumes = pServicesDb->getElement("volumes");
         if (pDbVolumes->getLength() != 1) {
             std::cerr << "services.db.volumes size 1" << std::endl;
             return -1;
@@ -446,7 +446,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pDbNetworks = pServicesDb->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pDbNetworks = pServicesDb->getElement("networks");
         if (pDbNetworks->getLength() != 1) {
             std::cerr << "services.db.networks size 1" << std::endl;
             return -1;
@@ -468,7 +468,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pVolumes = yaml.getRoot()->getElement("volumes");
+        wsjcpp::WsjcppYamlNode *pVolumes = yaml.getRoot()->getElement("volumes");
 
         if (pVolumes->hasElement("db-data") != true) {
             std::cerr << "has volumes.db-data" << std::endl;
@@ -495,7 +495,7 @@ int main() {
             return -1;
         }
 
-        WsjcppYamlNode *pNeworks = yaml.getRoot()->getElement("networks");
+        wsjcpp::WsjcppYamlNode *pNeworks = yaml.getRoot()->getElement("networks");
         if (pNeworks->getKeys().size() != 2) {
             std::cerr << "has networks keys size 2" << std::endl;
             return -1;

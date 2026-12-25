@@ -45,14 +45,14 @@ int main() {
         "param2: v2\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("map_in_array", sTestYaml, sError)) {
         std::cerr << sError << std::endl;
         return -1;
     }
 
-    WsjcppYamlNode *pItem = nullptr;
+    wsjcpp::WsjcppYamlNode *pItem = nullptr;
 
     int ret = 0;
     if (yaml.getRoot()->getElement("param1")->getValue() != "none value1") {

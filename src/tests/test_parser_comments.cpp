@@ -45,7 +45,7 @@ int main() {
         "  p2: val 2 # comment 12\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("comments.yaml", sTestYaml, sError)) {
         std::cerr << sError << std::endl;

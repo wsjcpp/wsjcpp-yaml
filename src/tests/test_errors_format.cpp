@@ -47,7 +47,7 @@ static void mustBeRefused(const std::string &sText, int nLine, const std::string
     bool bLoaded = true;
     bool bThrew = false;
     try {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         bLoaded = yaml.loadFromString("errors.yml", sText, sError);
     } catch (const std::exception &e) {
         bThrew = true;
@@ -100,7 +100,7 @@ int main() {
 
     // the name of the file is a part of the error
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError = "<no error>";
         bool bLoaded = yaml.loadFromFile(find_test_data_file("data/corpus/handmade/tabs.yml"), sError);
         check(!bLoaded && sError.find("tabs.yml:line 2: a tab may not be used for indentation") != std::string::npos,
@@ -109,7 +109,7 @@ int main() {
 
     // after an error a new document can be read with the same object
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bRefused = !yaml.loadFromString("bad.yml", "a: \"unterminated\n", sError);
         bool bLoaded = yaml.loadFromString("good.yml", "a: 1\n", sError);

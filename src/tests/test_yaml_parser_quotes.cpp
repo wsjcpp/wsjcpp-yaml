@@ -42,7 +42,7 @@ int main() {
         "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("parse_quotes", sTestYaml, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;

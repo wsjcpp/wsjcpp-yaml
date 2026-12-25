@@ -36,7 +36,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "helpers.h"
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     loadYaml(yaml,
         "bo_version: v0.2.2\n"
         "workdirs:\n"
@@ -71,18 +71,18 @@ int main() {
     checkValue(yaml, "a#b", "c#d");
     check(yaml.getRoot()->getKeys().size() == 10, "the number of the keys of the root (got " + std::to_string(yaml.getRoot()->getKeys().size()) + ")");
 
-    WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
+    wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
     check(pWorkdirs->isMap() && pWorkdirs->getKeys().size() == 2, "workdirs: a mapping with the two directories");
     check(pWorkdirs->hasElement("/home/user/develop/bo") && pWorkdirs->hasElement("C:\\Users\\sea\\proj"),
         "workdirs: the keys are the paths, as they are written");
-    WsjcppYamlNode *pBase = pWorkdirs->getElement("/home/user/develop/bo")->getElement("servers")->getElement("base");
+    wsjcpp::WsjcppYamlNode *pBase = pWorkdirs->getElement("/home/user/develop/bo")->getElement("servers")->getElement("base");
     checkValue(yaml, "bo_version", "v0.2.2");
     check(pBase->getElement("host")->getValue() == "127.0.0.1", "host");
     check(pBase->getElement("port")->getValue() == "4319", "port");
     check(pBase->getElement("url")->getValue() == "http://host:8080/path", "a value with colons in it: an address");
     check(pBase->getElement("time")->getValue() == "12:30", "a value with a colon in it: a time");
     check(pBase->getElement("path_win")->getValue() == "C:\\Users\\sea\\proj", "a value with a colon in it: a path of windows");
-    WsjcppYamlNode *pWin = pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore");
+    wsjcpp::WsjcppYamlNode *pWin = pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore");
     check(pWin->isValue() && pWin->getValue() == "[]", "[]: an empty collection is kept as it is written");
 
     // the quotes a key was written with are kept
@@ -93,14 +93,14 @@ int main() {
         "written back: the quotes of the keys are kept, and the space before the colon is not:\n" + sWritten);
 
     // a colon that is not followed by a space makes the whole line a scalar: the document is one
-    WsjcppYaml scalar;
+    wsjcpp::WsjcppYaml scalar;
     loadYaml(scalar, "a:1\n", "a document of one scalar");
     check(scalar.getRoot()->isValue() && scalar.getRoot()->getValue() == "a:1", "'a:1' is a scalar, not a key");
 
     // the values of a list with colons in them
-    WsjcppYaml list;
+    wsjcpp::WsjcppYaml list;
     loadYaml(list, "list:\n  - C:\\Windows\\System32\n  - http://h:80/p\n  - 12:30\n", "a list of scalars with colons");
-    WsjcppYamlNode *pList = list.getRoot()->getElement("list");
+    wsjcpp::WsjcppYamlNode *pList = list.getRoot()->getElement("list");
     check(pList->isArray() && pList->getLength() == 3 && pList->getElement(0)->getValue() == "C:\\Windows\\System32"
         && pList->getElement(1)->getValue() == "http://h:80/p" && pList->getElement(2)->getValue() == "12:30",
         "the items of the list are scalars, not mappings");

@@ -115,7 +115,7 @@ static std::string shown(const std::string &sValue) {
 }
 
 // A document is read; when it is not, it is a failed check (and false is returned)
-static bool loadYaml(WsjcppYaml &yaml, const std::string &sText, const std::string &sWhat) {
+static bool loadYaml(wsjcpp::WsjcppYaml &yaml, const std::string &sText, const std::string &sWhat) {
     std::string sError;
     bool bLoaded = yaml.loadFromString("test.yml", sText, sError);
     check(bLoaded, sWhat + ": could not read the document: " + sError);
@@ -124,12 +124,12 @@ static bool loadYaml(WsjcppYaml &yaml, const std::string &sText, const std::stri
 
 // the value of an element of the root; when there is no such element, or it is not a value,
 // it is a failed check
-static std::string valueOf(WsjcppYaml &yaml, const char *sName) {
+static std::string valueOf(wsjcpp::WsjcppYaml &yaml, const char *sName) {
     if (!yaml.getRoot()->hasElement(sName)) {
         check(false, std::string("there is no element '") + sName + "'");
         return "<none>";
     }
-    WsjcppYamlNode *pNode = yaml.getRoot()->getElement(sName);
+    wsjcpp::WsjcppYamlNode *pNode = yaml.getRoot()->getElement(sName);
     if (!pNode->isValue()) {
         check(false, std::string("the element '") + sName + "' is not a value");
         return "<not a value>";
@@ -137,7 +137,7 @@ static std::string valueOf(WsjcppYaml &yaml, const char *sName) {
     return pNode->getValue();
 }
 
-static void checkValue(WsjcppYaml &yaml, const char *sName, const std::string &sExpected) {
+static void checkValue(wsjcpp::WsjcppYaml &yaml, const char *sName, const std::string &sExpected) {
     std::string sValue = valueOf(yaml, sName);
     check(sValue == sExpected, std::string("the value of '") + sName + "': got '" + shown(sValue)
         + "', expected '" + shown(sExpected) + "'");

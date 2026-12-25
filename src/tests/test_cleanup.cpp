@@ -41,7 +41,7 @@ int main() {
         "test22: two # some comment 2\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     int ret = 0;
 

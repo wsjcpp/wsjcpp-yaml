@@ -31,7 +31,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 int main() {
     std::string sFilepath = find_test_data_file("data/remove-element-from-array.yml");
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromFile(sFilepath, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;
@@ -40,7 +40,7 @@ int main() {
 
     int ret = 0;
 
-    WsjcppYamlNode *pArr1 = yaml.getRoot()->getElement("arr1");
+    wsjcpp::WsjcppYamlNode *pArr1 = yaml.getRoot()->getElement("arr1");
     if (pArr1->getLength() != 4) {
         std::cerr << "Check failed: arr1 len" << std::endl;
         ret = -1;

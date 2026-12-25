@@ -33,34 +33,34 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 #include "helpers.h"
 
-static bool loadFixed(WsjcppYaml &yaml, const std::string &sName) {
+static bool loadFixed(wsjcpp::WsjcppYaml &yaml, const std::string &name) {
     std::string sError;
-    bool bLoaded = yaml.loadFromFile(find_test_data_file("data/fixed/pyyaml/" + sName), sError);
-    check(bLoaded, sName + ": could not read: " + sError);
+    bool bLoaded = yaml.loadFromFile(find_test_data_file("data/fixed/pyyaml/" + name), sError);
+    check(bLoaded, name + ": could not read: " + sError);
     return bLoaded;
 }
 
 int main() {
     // the config.yml of the client of bo, as the python version of bo wrote it
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "config.yml")) {
             checkValue(yaml, "bo_version", "v0.2.2");
-            WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
+            wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
             check(pWorkdirs->isMap() && pWorkdirs->getKeys().size() == 2, "config.yml: two working directories");
-            WsjcppYamlNode *pDir = pWorkdirs->getElement("/home/user/develop/bo");
-            WsjcppYamlNode *pCommands = pDir->getElement("commands");
+            wsjcpp::WsjcppYamlNode *pDir = pWorkdirs->getElement("/home/user/develop/bo");
+            wsjcpp::WsjcppYamlNode *pCommands = pDir->getElement("commands");
             check(pCommands->isArray() && pCommands->getLength() == 4 && pCommands->getElement(0)->getValue() == "make -j8"
                 && pCommands->getElement(1)->getValue() == "echo \"hello world\""
                 && pCommands->getElement(2)->getValue() == "cd build && ./run: debug #x"
                 && pCommands->getElement(3)->getValue() == "C:\\Windows\\System32",
                 "config.yml: the commands of the directory");
-            WsjcppYamlNode *pIgnore = pDir->getElement("ignore");
+            wsjcpp::WsjcppYamlNode *pIgnore = pDir->getElement("ignore");
             check(pIgnore->isArray() && pIgnore->getLength() == 7 && pIgnore->getElement(0)->getValue() == "*.o"
                 && pIgnore->getElement(3)->getValue() == "!keep.txt" && pIgnore->getElement(4)->getValue() == "[abc]*.log"
                 && pIgnore->getElement(5)->getValue() == "a\\*b" && pIgnore->getElement(6)->getValue() == "it's*",
                 "config.yml: the patterns to ignore");
-            WsjcppYamlNode *pBase = pDir->getElement("servers")->getElement("base");
+            wsjcpp::WsjcppYamlNode *pBase = pDir->getElement("servers")->getElement("base");
             check(pBase->getElement("host")->getValue() == "127.0.0.1" && pBase->getElement("port")->getValue() == "4319"
                 && pBase->getElement("tls_impl")->getValue() == "openssl"
                 && pBase->getElement("tls_fingerprint")->getValue().length() == 64,
@@ -80,17 +80,17 @@ int main() {
     }
     // the same with the keys of the directories in double quotes
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "config_quoted.yml")) {
             checkValue(yaml, "bo_version", "v0.2.2");
-            WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
+            wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
             check(pWorkdirs->hasElement("/home/user/develop/bo") && pWorkdirs->hasElement("C:\\Users\\sea\\proj"),
                 "config_quoted.yml: the quoted keys are read (a backslash in double quotes is escaped)");
         }
     }
     // the escapes
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "escapes.yml")) {
             checkValue(yaml, "dq", "a \"quoted\" value, a tab\there, a back\\slash");
             checkValue(yaml, "uni", "\xD0\xBF\xD1\x80\xD0\xBE\xD0\xB1\xD0\xB0probe Gr\xC3\xBC\xC3\x9F" "e \xE6\x97\xA5\xE6\x9C\xAC"); // a hex escape is cut by the end of the literal: "\x9Fe" would read one escape
@@ -103,7 +103,7 @@ int main() {
     }
     // the scalars: the numbers, the booleans, the empty collections, what looks like something else
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "scalars.yml")) {
             checkValue(yaml, "url", "http://host:8080/path");
             checkValue(yaml, "big", "12345678901234567890");
@@ -112,12 +112,12 @@ int main() {
             checkValue(yaml, "false", "false");
             checkValue(yaml, "exp", "1000.0");
             checkValue(yaml, "empty_list", "[]");
-            WsjcppYamlNode *pC = yaml.getRoot()->getElement("nested")->getElement("a")->getElement("b")->getElement("c");
+            wsjcpp::WsjcppYamlNode *pC = yaml.getRoot()->getElement("nested")->getElement("a")->getElement("b")->getElement("c");
             check(pC->isArray() && pC->getLength() == 4 && pC->getElement(0)->getValue() == "1"
                 && pC->getElement(3)->getElement("d")->getValue() == "e",
                 "scalars.yml: a list of scalars and of a mapping, under three keys");
         }
-        WsjcppYaml quoted;
+        wsjcpp::WsjcppYaml quoted;
         if (loadFixed(quoted, "singlequote.yml")) {
             checkValue(quoted, "one", "it's");
             checkValue(quoted, "many", "it's a ''quoted'' value");
@@ -129,11 +129,11 @@ int main() {
     }
     // a key longer than 128 characters: '? key' and ': value' on two lines
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "longkey.yml")) {
             std::string sLongKey(130, 'k');
             checkValue(yaml, sLongKey.c_str(), "value");
-            WsjcppYamlNode *pDir = yaml.getRoot()->getElement("/home/user/project/" + std::string(110, 'x'));
+            wsjcpp::WsjcppYamlNode *pDir = yaml.getRoot()->getElement("/home/user/project/" + std::string(110, 'x'));
             check(pDir->isMap() && pDir->getElement("host")->getValue() == "127.0.0.1"
                 && pDir->getElement("port")->getValue() == "4319",
                 "longkey.yml: the value of the long key is a mapping whose first entry stood on the line of the ':'");
@@ -141,9 +141,9 @@ int main() {
     }
     // a sequence on the indent of its key, of mappings (issue 33 of wsjcpp-yaml)
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "issue_33_sequences_at_parent_indent.yml")) {
-            WsjcppYamlNode *pFirst = yaml.getRoot()->getElement("2021-10-08");
+            wsjcpp::WsjcppYamlNode *pFirst = yaml.getRoot()->getElement("2021-10-08");
             check(pFirst->isArray() && pFirst->getLength() == 4
                 && pFirst->getElement(0)->getElement("code")->getValue() == "300209"
                 && pFirst->getElement(0)->getElement("focusstr")->getValue() == ""
@@ -155,9 +155,9 @@ int main() {
     }
     // the snapshot of the client of bo: every key in double quotes, the files of a project
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         if (loadFixed(yaml, "snapshot_small.yml")) {
-            WsjcppYamlNode *pFile = yaml.getRoot()->getElement("src/dir1/file_1.cpp");
+            wsjcpp::WsjcppYamlNode *pFile = yaml.getRoot()->getElement("src/dir1/file_1.cpp");
             check(pFile->isMap() && pFile->getElement("md5")->getValue() == "00000000000000000000000000000001"
                 && pFile->getElement("required_sync")->getValue() == "UPDATE"
                 && pFile->getElement("size")->getValue() == "1" && pFile->getElement("mode")->getValue() == "420",

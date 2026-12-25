@@ -35,7 +35,7 @@ int main() {
         "val1: 1\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("input.yml", sInput, sError)) {
         std::cerr << sError << std::endl;
