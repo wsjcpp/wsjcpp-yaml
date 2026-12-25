@@ -29,51 +29,49 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 int main() {
 
-    std::string sTestYaml =
-        "# Some comment 1\n"
-        "param1: value1\n"
-        "param2: value2 # some comment 2\n"
-        "\n" // empty line
+  std::string sTestYaml = "# Some comment 1\n"
+                          "param1: value1\n"
+                          "param2: value2 # some comment 2\n"
+                          "\n" // empty line
     ;
 
-    wsjcpp::WsjcppYaml yaml;
-    std::string sError;
-    if (!yaml.loadFromString("simple_map", sTestYaml, sError)) {
-        std::cerr << "Error parsing: " << sError << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYaml yaml;
+  std::string sError;
+  if (!yaml.loadFromString("simple_map", sTestYaml, sError)) {
+    std::cerr << "Error parsing: " << sError << std::endl;
+    return -1;
+  }
 
-    wsjcpp::WsjcppYamlNode *pItem = nullptr;
-    if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
-        std::cerr << "param1" << std::endl;
-        return -1;
-    }
-    if (yaml.getRoot()->getElement("param2")->getValue() != "value2") {
-        std::cerr << "param2" << std::endl;
-        return -1;
-    }
-    if (yaml.getRoot()->getElement("param2")->getComment() != "some comment 2") {
-        std::cerr << "param2" << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYamlNode *pItem = nullptr;
+  if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
+    std::cerr << "param1" << std::endl;
+    return -1;
+  }
+  if (yaml.getRoot()->getElement("param2")->getValue() != "value2") {
+    std::cerr << "param2" << std::endl;
+    return -1;
+  }
+  if (yaml.getRoot()->getElement("param2")->getComment() != "some comment 2") {
+    std::cerr << "param2" << std::endl;
+    return -1;
+  }
 
-    std::string sSaved = "";
-    bool bResult = yaml.saveToString(sSaved, sError);
-    if (bResult != true) {
-        std::cerr << "save yaml" << std::endl;
-        return -1;
-    }
+  std::string sSaved = "";
+  bool bResult = yaml.saveToString(sSaved, sError);
+  if (bResult != true) {
+    std::cerr << "save yaml" << std::endl;
+    return -1;
+  }
 
-    std::string sExpecetdYaml = ""
-        "# Some comment 1\n"
-        "param1: value1\n"
-        "param2: value2 # some comment 2\n"
-    ;
+  std::string sExpecetdYaml = ""
+                              "# Some comment 1\n"
+                              "param1: value1\n"
+                              "param2: value2 # some comment 2\n";
 
-    if (sSaved != sExpecetdYaml) {
-        std::cerr << "yaml_save not equal save and expected" << std::endl;
-        return -1;
-    }
+  if (sSaved != sExpecetdYaml) {
+    std::cerr << "yaml_save not equal save and expected" << std::endl;
+    return -1;
+  }
 
-    return 0;
+  return 0;
 }

@@ -30,45 +30,40 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 void example_iterate_array() {
 
-    std::string sTest =
-        "'2021-10-08':\n"
-        "  - code: '300209'\n"
-        "    focusstr: ''\n"
-        "  - code: '300047'\n"
-        "    focusstr: ''\n"
-        "  - code: '300970'\n"
-        "    focusstr: ''\n"
-        "  - code: '300288'\n"
-        "    focusstr: ''\n"
-        "'2021-10-11':\n"
-        "  - code: '300162'\n"
-        "    focusstr: ''\n"
-        "  - code: '300209'\n"
-        "    focusstr: ''\n"
-        "  - code: '300972'\n"
-        "    focusstr: ''\n"
-        "  - code: '300159'\n"
-        "    focusstr: ''\n"
-    ;
+  std::string sTest = "'2021-10-08':\n"
+                      "  - code: '300209'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300047'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300970'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300288'\n"
+                      "    focusstr: ''\n"
+                      "'2021-10-11':\n"
+                      "  - code: '300162'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300209'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300972'\n"
+                      "    focusstr: ''\n"
+                      "  - code: '300159'\n"
+                      "    focusstr: ''\n";
 
-    wsjcpp::WsjcppYaml yaml2;
-    std::string sError;
-    if (!yaml2.loadFromString("test", sTest, sError)) {
-        std::cerr << sError.c_str() << std::endl;
-        return;
-    }
-    wsjcpp::WsjcppYamlCursor cur = yaml2.getCursor();
-    std::vector<std::string> vKeys = cur.keys();
-    for (unsigned int i = 0; i < vKeys.size(); i++) {
-        std::string sKey = vKeys[i];
-        int nCount = cur[sKey].size(); // musts array
-        for (int n = 0; n < nCount; n++) {
-            wsjcpp::WsjcppYamlCursor el = cur[sKey][n];
-            std::cout
-                << "code = " << el["code"].valInt()
-                << "; focusstr = " << el["focusstr"].valStr().c_str()
-                << ";"
+  wsjcpp::WsjcppYaml yaml2;
+  std::string sError;
+  if (!yaml2.loadFromString("test", sTest, sError)) {
+    std::cerr << sError.c_str() << std::endl;
+    return;
+  }
+  wsjcpp::WsjcppYamlCursor cur = yaml2.getCursor();
+  std::vector<std::string> vKeys = cur.keys();
+  for (unsigned int i = 0; i < vKeys.size(); i++) {
+    std::string sKey = vKeys[i];
+    int nCount = cur[sKey].size(); // musts array
+    for (int n = 0; n < nCount; n++) {
+      wsjcpp::WsjcppYamlCursor el = cur[sKey][n];
+      std::cout << "code = " << el["code"].valInt() << "; focusstr = " << el["focusstr"].valStr().c_str() << ";"
                 << std::endl;
-        }
     }
+  }
 }

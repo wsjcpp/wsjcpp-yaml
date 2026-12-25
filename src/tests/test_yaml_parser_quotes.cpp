@@ -28,113 +28,111 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    std::string sTestYaml =
-        "# Some comment 1\n"
-        "param1: \"value1\" # v1\n"
-        "param2: \" #$!!!value2\" # val 2\n"
-        "\" param3 olala\" : val 3 # val 3*** \n"
-        "param4: ' #$!!!value4' # val 4\n"
-        "'param5 aha': ' #$!!!value5' # val 5\n"
-        "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
-        "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
-        "empty: \"\"\n"
-        "array:\n"
-        "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n"
-    ;
+  std::string sTestYaml = "# Some comment 1\n"
+                          "param1: \"value1\" # v1\n"
+                          "param2: \" #$!!!value2\" # val 2\n"
+                          "\" param3 olala\" : val 3 # val 3*** \n"
+                          "param4: ' #$!!!value4' # val 4\n"
+                          "'param5 aha': ' #$!!!value5' # val 5\n"
+                          "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
+                          "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
+                          "empty: \"\"\n"
+                          "array:\n"
+                          "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n";
 
-    wsjcpp::WsjcppYaml yaml;
-    std::string sError;
-    if (!yaml.loadFromString("parse_quotes", sTestYaml, sError)) {
-        std::cerr << "Error parsing: " << sError << std::endl;
-        return -1;
-    }
+  wsjcpp::WsjcppYaml yaml;
+  std::string sError;
+  if (!yaml.loadFromString("parse_quotes", sTestYaml, sError)) {
+    std::cerr << "Error parsing: " << sError << std::endl;
+    return -1;
+  }
 
-    int ret = 0;
+  int ret = 0;
 
-    // TODO: .findLine(0)
+  // TODO: .findLine(0)
 
-    if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
-        std::cerr << "Check failed: param1" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
+    std::cerr << "Check failed: param1" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("param1")->getComment() != "v1") {
-        std::cerr << "Check failed: param1-comment" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param1")->getComment() != "v1") {
+    std::cerr << "Check failed: param1-comment" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("param2")->getValue() != " #$!!!value2") {
-        std::cerr << "Check failed: param2" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param2")->getValue() != " #$!!!value2") {
+    std::cerr << "Check failed: param2" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("param2")->getComment() != "val 2") {
-        std::cerr << "Check failed: param2-comment" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param2")->getComment() != "val 2") {
+    std::cerr << "Check failed: param2-comment" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement(" param3 olala")->getValue() != "val 3") {
-        std::cerr << "Check failed: param3 olala" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement(" param3 olala")->getValue() != "val 3") {
+    std::cerr << "Check failed: param3 olala" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement(" param3 olala")->getComment() != "val 3***") {
-        std::cerr << "Check failed: param3 olala comment" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement(" param3 olala")->getComment() != "val 3***") {
+    std::cerr << "Check failed: param3 olala comment" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("param4")->getValue() != " #$!!!value4") {
-        std::cerr << "Check failed: param4 val" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param4")->getValue() != " #$!!!value4") {
+    std::cerr << "Check failed: param4 val" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("param4")->getComment() != "val 4") {
-        std::cerr << "Check failed: param4 val" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("param4")->getComment() != "val 4") {
+    std::cerr << "Check failed: param4 val" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("url")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml") {
-        std::cerr << "Check failed: param4 url-value" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("url")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml") {
+    std::cerr << "Check failed: param4 url-value" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("issues")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml/issues") {
-        std::cerr << "Check failed: param4 issues-value" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("issues")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml/issues") {
+    std::cerr << "Check failed: param4 issues-value" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("empty")->getValue() != "") {
-        std::cerr << "Check failed: param4 empty-value" << std::endl;
-        ret = -1;
-    }
+  if (yaml.getRoot()->getElement("empty")->getValue() != "") {
+    std::cerr << "Check failed: param4 empty-value" << std::endl;
+    ret = -1;
+  }
 
-    if (yaml.getRoot()->getElement("array")->getElement(0)->getValue() != "https://github.com/wsjcpp/wsjcpp-core:v0.0.1") {
-        std::cerr << "Check failed: array-element0-value" << std::endl;
-        ret = -1;
-    }
+  if (
+    yaml.getRoot()->getElement("array")->getElement(0)->getValue() != "https://github.com/wsjcpp/wsjcpp-core:v0.0.1"
+  ) {
+    std::cerr << "Check failed: array-element0-value" << std::endl;
+    ret = -1;
+  }
 
-    std::string sSaved = "";
-    if (!yaml.saveToString(sSaved, sError)) {
-        std::cerr << "Error save: " << sError << std::endl;
-        return -1;
-    }
-    std::string sExpected =
-        "# Some comment 1\n"
-        "param1: \"value1\" # v1\n"
-        "param2: \" #$!!!value2\" # val 2\n"
-        "\" param3 olala\": val 3 # val 3***\n"
-        "param4: ' #$!!!value4' # val 4\n"
-        "'param5 aha': ' #$!!!value5' # val 5\n"
-        "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
-        "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
-        "empty: \"\"\n"
-        "array:\n"
-        "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n"
-    ;
-    if (sSaved != sExpected) {
-        std::cerr << "Check failed: not equal" << std::endl;
-        ret = -1;
-    }
+  std::string sSaved = "";
+  if (!yaml.saveToString(sSaved, sError)) {
+    std::cerr << "Error save: " << sError << std::endl;
+    return -1;
+  }
+  std::string sExpected = "# Some comment 1\n"
+                          "param1: \"value1\" # v1\n"
+                          "param2: \" #$!!!value2\" # val 2\n"
+                          "\" param3 olala\": val 3 # val 3***\n"
+                          "param4: ' #$!!!value4' # val 4\n"
+                          "'param5 aha': ' #$!!!value5' # val 5\n"
+                          "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
+                          "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
+                          "empty: \"\"\n"
+                          "array:\n"
+                          "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n";
+  if (sSaved != sExpected) {
+    std::cerr << "Check failed: not equal" << std::endl;
+    ret = -1;
+  }
 
-    return ret;
+  return ret;
 }

@@ -28,47 +28,46 @@ In you main file configure logger:
 #include "wsjcpp_yaml.h"
 
 int main(int argc, char* argv[]) {
-    std::string TAG = "MAIN";
+  std::string TAG = "MAIN";
 
-    // now you can use wsjcpp::WsjcppYaml
-    wsjcpp::WsjcppYaml yaml;
-    std::string sYaml =
-        "# yaml content\n"
-        "yaml1: nice format\n"
-        "some-map: value1\n"
-        "some-map2: value2\n"
-        "some-array:\n"
-        "  - test1 \n"
-        "  - test2 \n"
-        "some-am: # array + map element \n"
-        "  - p1: v1 \n"
-        "    p2: v2 \n"
-        "  - p1: v3 \n"
-        "    p2: v4 \n"
-        "param2: 111\n";
-    std::string sError;
-    if (!yaml.loadFromString("my-local.yaml", sYaml, sError)) {
-        yaml.throw_err(TAG, sError);
-        return -1;
-    }
+  // now you can use wsjcpp::WsjcppYaml
+  wsjcpp::WsjcppYaml yaml;
+  std::string sYaml =
+    "# yaml content\n"
+    "yaml1: nice format\n"
+    "some-map: value1\n"
+    "some-map2: value2\n"
+    "some-array:\n"
+    "  - test1 \n"
+    "  - test2 \n"
+    "some-am: # array + map element \n"
+    "  - p1: v1 \n"
+    "    p2: v2 \n"
+    "  - p1: v3 \n"
+    "    p2: v4 \n"
+    "param2: 111\n";
+  std::string sError;
+  if (!yaml.loadFromString("my-local.yaml", sYaml, sError)) {
+    yaml.throw_err(TAG, sError);
+    return -1;
+  }
 
-    std::cout << "yaml is " << yaml["yaml1"].valStr() << std::endl;
-    std::cout << "some-map is " << yaml["some-map"].valStr() << std::endl;
-    std::cout << "some-map2 is " << yaml["some-map2"].valStr() << std::endl;
-    std::cout << "some-array has " << std::to_string(yaml["some-array"].valStr()) << std::endl;
-    std::cout << "some-array element 0 is " << yaml["some-array"][0].valStr() << std::endl;
-    std::cout << "some-array element 1 is " << yaml["some-array"][1].valStr() << std::endl;
-    std::cout << "some-am has " << std::to_string(yaml["some-am"].size()) << std::endl;
-    std::cout << "some-am is array: " << (yaml["some-am"].isArray() ? "yes" : "no") << std::endl;
-    std::cout << "some-am has comment " << yaml["some-am"].comment() << std::endl;
-    std::cout << "some-am element 0 : p1 is  " << yaml["some-am"][0]["p1"].valStr() << std::endl;
-    std::cout << "some-am element 0 : p2 is  " << yaml["some-am"][0]["p2"].valStr() << std::endl;
-    std::cout << "some-am element 1 : p1 is  " << yaml["some-am"][1]["p1"].valStr() << std::endl;
-    std::cout << "some-am element 1 : p2 is  " << yaml["some-am"][1]["p2"].valStr() << std::endl;
+  std::cout << "yaml is " << yaml["yaml1"].valStr() << std::endl;
+  std::cout << "some-map is " << yaml["some-map"].valStr() << std::endl;
+  std::cout << "some-map2 is " << yaml["some-map2"].valStr() << std::endl;
+  std::cout << "some-array has " << std::to_string(yaml["some-array"].valStr()) << std::endl;
+  std::cout << "some-array element 0 is " << yaml["some-array"][0].valStr() << std::endl;
+  std::cout << "some-array element 1 is " << yaml["some-array"][1].valStr() << std::endl;
+  std::cout << "some-am has " << std::to_string(yaml["some-am"].size()) << std::endl;
+  std::cout << "some-am is array: " << (yaml["some-am"].isArray() ? "yes" : "no") << std::endl;
+  std::cout << "some-am has comment " << yaml["some-am"].comment() << std::endl;
+  std::cout << "some-am element 0 : p1 is  " << yaml["some-am"][0]["p1"].valStr() << std::endl;
+  std::cout << "some-am element 0 : p2 is  " << yaml["some-am"][0]["p2"].valStr() << std::endl;
+  std::cout << "some-am element 1 : p1 is  " << yaml["some-am"][1]["p1"].valStr() << std::endl;
+  std::cout << "some-am element 1 : p2 is  " << yaml["some-am"][1]["p2"].valStr() << std::endl;
 
-    return 0;
+  return 0;
 }
-
 ```
 
 More examples:
@@ -95,21 +94,21 @@ If you wanna use custom logger
 
 ```cpp
 class MyLogger : public wsjcpp::IWsjcppYamlLog {
-    public:
-        // IWsjcppYamlLog
-        virtual void err(const std::string &TAG, const std::string &sMessage) override {
-            std::cerr << TAG << " [error] : " << sMessage << std::endl;
-        };
-        virtual void throw_err(const std::string &TAG, const std::string &sMessage) override {
-            std::cerr << TAG << " [critical_error] : " << sMessage << std::endl;
-            throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
-        };
-        virtual void warn(const std::string &TAG, const std::string &sMessage) override {
-            std::cerr << TAG << " [warn] : " << sMessage << std::endl;
-        };
-        virtual void info(const std::string &TAG, const std::string &sMessage) override {
-            std::cout << TAG << " [info] : " << sMessage << std::endl;
-        };
+public:
+  // IWsjcppYamlLog
+  virtual void err(const std::string &TAG, const std::string &sMessage) override {
+    std::cerr << TAG << " [error] : " << sMessage << std::endl;
+  };
+  virtual void throw_err(const std::string &TAG, const std::string &sMessage) override {
+    std::cerr << TAG << " [critical_error] : " << sMessage << std::endl;
+    throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
+  };
+  virtual void warn(const std::string &TAG, const std::string &sMessage) override {
+    std::cerr << TAG << " [warn] : " << sMessage << std::endl;
+  };
+  virtual void info(const std::string &TAG, const std::string &sMessage) override {
+    std::cout << TAG << " [info] : " << sMessage << std::endl;
+  };
 };
 
 MyLogger *pLogger = new MyLogger();

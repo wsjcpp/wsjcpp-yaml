@@ -40,78 +40,83 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "test_fixed_files.h" // made by cmake: the list of the files of fixed
 
 static bool readFile(const std::string &sFilepath, std::string &sContent) {
-    std::ifstream file_(sFilepath.c_str(), std::ios::binary);
-    if (!file_) {
-        return false;
-    }
-    sContent = std::string(std::istreambuf_iterator<char>(file_), std::istreambuf_iterator<char>());
-    return true;
+  std::ifstream file_(sFilepath.c_str(), std::ios::binary);
+  if (!file_) {
+    return false;
+  }
+  sContent = std::string(std::istreambuf_iterator<char>(file_), std::istreambuf_iterator<char>());
+  return true;
 }
 
 int main() {
-    std::string sFixedDir = get_tests_source_dir() + "/data/fixed";
-    int nCount = 0;
-    int nFailed = 0;
-    for (int i = 0; FIXED_FILES[i] != NULL; i++) {
-        std::string sRelativePath = FIXED_FILES[i];
-        nCount++;
-        std::string sText;
-        if (!readFile(sFixedDir + "/" + sRelativePath, sText)) {
-            std::cerr << "FAILED could not read " << sRelativePath << std::endl;
-            nFailed++;
-            continue;
-        }
-        // what must be written back: the file, or the expected text next to it
-        std::string sExpected = sText;
-        std::string sExpectedPath = sFixedDir + "/" + sRelativePath.substr(0, sRelativePath.length() - 4) + ".expected.yml";
-        std::string sExpectedText;
-        if (readFile(sExpectedPath, sExpectedText)) {
-            sExpected = sExpectedText;
-        }
-
-        // the library prints to std::cout / std::cerr today: it is kept for the message
-        std::ostringstream coutCaptured;
-        std::ostringstream cerrCaptured;
-        std::streambuf *pOldOut = std::cout.rdbuf(coutCaptured.rdbuf());
-        std::streambuf *pOldErr = std::cerr.rdbuf(cerrCaptured.rdbuf());
-        std::string sError;
-        std::string sWrittenBack;
-        std::string sWrittenBackAgain;
-        bool bOk = false;
-        try {
-            wsjcpp::WsjcppYaml yaml;
-            bOk = yaml.loadFromString(sRelativePath, sText, sError);
-            if (bOk) {
-                bOk = yaml.saveToString(sWrittenBack, sError);
-            }
-            if (bOk) {
-                wsjcpp::WsjcppYaml again;
-                bOk = again.loadFromString(sRelativePath + " (written back)", sWrittenBack, sError);
-                if (bOk) {
-                    bOk = again.saveToString(sWrittenBackAgain, sError);
-                }
-            }
-        } catch (const std::exception &e) {
-            bOk = false;
-            sError = std::string("an exception from the library: ") + e.what();
-        }
-        std::cout.rdbuf(pOldOut);
-        std::cerr.rdbuf(pOldErr);
-        std::string sPrinted = coutCaptured.str() + cerrCaptured.str();
-
-        if (!bOk) {
-            std::cerr << "FAILED " << sRelativePath << ": " << sError << std::endl << sPrinted;
-            nFailed++;
-        } else if (sWrittenBack != sExpected) {
-            std::cerr << "FAILED " << sRelativePath << ": written back not as the expected text.\n"
-                << "----- expected\n" << sExpected << "-----\nwritten back:\n" << sWrittenBack << "-----" << std::endl << sPrinted;
-            nFailed++;
-        } else if (sWrittenBackAgain != sWrittenBack) {
-            std::cerr << "FAILED " << sRelativePath << ": written back once more, the text changed.\n"
-                << "----- once\n" << sWrittenBack << "-----\nonce more:\n" << sWrittenBackAgain << "-----" << std::endl;
-            nFailed++;
-        }
+  std::string sFixedDir = get_tests_source_dir() + "/data/fixed";
+  int nCount = 0;
+  int nFailed = 0;
+  for (int i = 0; FIXED_FILES[i] != NULL; i++) {
+    std::string sRelativePath = FIXED_FILES[i];
+    nCount++;
+    std::string sText;
+    if (!readFile(sFixedDir + "/" + sRelativePath, sText)) {
+      std::cerr << "FAILED could not read " << sRelativePath << std::endl;
+      nFailed++;
+      continue;
     }
-    std::cout << "fixed: " << nCount << " file(s), " << (nCount - nFailed) << " as expected" << std::endl;
-    return nFailed == 0 ? 0 : -1;
+    // what must be written back: the file, or the expected text next to it
+    std::string sExpected = sText;
+    std::string sExpectedPath = sFixedDir + "/" + sRelativePath.substr(0, sRelativePath.length() - 4) + ".expected.yml";
+    std::string sExpectedText;
+    if (readFile(sExpectedPath, sExpectedText)) {
+      sExpected = sExpectedText;
+    }
+
+    // the library prints to std::cout / std::cerr today: it is kept for the message
+    std::ostringstream coutCaptured;
+    std::ostringstream cerrCaptured;
+    std::streambuf *pOldOut = std::cout.rdbuf(coutCaptured.rdbuf());
+    std::streambuf *pOldErr = std::cerr.rdbuf(cerrCaptured.rdbuf());
+    std::string sError;
+    std::string sWrittenBack;
+    std::string sWrittenBackAgain;
+    bool bOk = false;
+    try {
+      wsjcpp::WsjcppYaml yaml;
+      bOk = yaml.loadFromString(sRelativePath, sText, sError);
+      if (bOk) {
+        bOk = yaml.saveToString(sWrittenBack, sError);
+      }
+      if (bOk) {
+        wsjcpp::WsjcppYaml again;
+        bOk = again.loadFromString(sRelativePath + " (written back)", sWrittenBack, sError);
+        if (bOk) {
+          bOk = again.saveToString(sWrittenBackAgain, sError);
+        }
+      }
+    } catch (const std::exception &e) {
+      bOk = false;
+      sError = std::string("an exception from the library: ") + e.what();
+    }
+    std::cout.rdbuf(pOldOut);
+    std::cerr.rdbuf(pOldErr);
+    std::string sPrinted = coutCaptured.str() + cerrCaptured.str();
+
+    if (!bOk) {
+      std::cerr << "FAILED " << sRelativePath << ": " << sError << std::endl << sPrinted;
+      nFailed++;
+    } else if (sWrittenBack != sExpected) {
+      std::cerr << "FAILED " << sRelativePath << ": written back not as the expected text.\n"
+                << "----- expected\n"
+                << sExpected << "-----\nwritten back:\n"
+                << sWrittenBack << "-----" << std::endl
+                << sPrinted;
+      nFailed++;
+    } else if (sWrittenBackAgain != sWrittenBack) {
+      std::cerr << "FAILED " << sRelativePath << ": written back once more, the text changed.\n"
+                << "----- once\n"
+                << sWrittenBack << "-----\nonce more:\n"
+                << sWrittenBackAgain << "-----" << std::endl;
+      nFailed++;
+    }
+  }
+  std::cout << "fixed: " << nCount << " file(s), " << (nCount - nFailed) << " as expected" << std::endl;
+  return nFailed == 0 ? 0 : -1;
 }
