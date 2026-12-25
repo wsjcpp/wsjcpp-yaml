@@ -5,6 +5,10 @@ All notable changes to wsjcpp-yaml project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
+## [v0.2.0] - 2026-12-?? (2026 Dec ??)
+
+
+
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 
 ### Added
