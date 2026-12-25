@@ -820,7 +820,9 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
       if (m_vObjects[i]->isEmpty()) {
         sRet += "\n";
       } else {
-        m_pLog->warn(TAG, "Undefined element contains something else");
+        if (m_pLog != WSJCPP_NULL) {
+          m_pLog->warn(TAG, "Undefined element contains something else");
+        }
       }
       // sRet += std::to_string(m_vObjects.size());
     }
@@ -910,7 +912,9 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
       removeLastCharNewLine(sRet);
     }
   } else {
-    m_pLog->warn(TAG, "????");
+    if (m_pLog != WSJCPP_NULL) {
+      m_pLog->warn(TAG, "a node of a type the writer does not know");
+    }
     sRet = ""; // undefined element must be empty
   }
 
@@ -1491,7 +1495,7 @@ bool WsjcppYamlCursor::isArray() const {
 }
 
 size_t WsjcppYamlCursor::size() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isArray() ? m_pCurrentNode->getLength() : -1;
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isArray() ? m_pCurrentNode->getLength() : 0;
 }
 
 bool WsjcppYamlCursor::isMap() const {
@@ -1716,7 +1720,6 @@ bool WsjcppYaml::loadFromFile(const std::string &sFileName, std::string &sError)
 }
 
 bool WsjcppYaml::saveToFile(const std::string &sFileName, std::string &sError) {
-  this->info(TAG, "Saving to " + sFileName);
   std::string sBuffer = m_pRoot->toString() + "\n"; // last empty line must be always
   if (!WsjcppYaml::writeFile(sFileName, sBuffer)) {
     sError = "Could not save to file";
@@ -1770,7 +1773,6 @@ bool WsjcppYaml::writeFile(const std::string &sFilename, const std::string &sCon
   // std::ofstream f(sFilename, std::ifstream::in);
   std::ofstream file_(sFilename.c_str(), std::ios::out);
   if (!file_) {
-    std::cerr << "WsjcppYaml::writeFile" << "Could not create file to write '" << sFilename << "'" << std::endl;
     return false;
   }
   file_ << sContent << std::endl;
@@ -1799,36 +1801,32 @@ std::string WsjcppYaml::toLower(const std::string &str) {
   return sRet;
 }
 
+// The library prints nothing unless a logger is set (set_logger): its messages go to the
+// logger only. A problem of a file is said in sError, with the number of the line
+
 void WsjcppYaml::err(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->err(TAG, sMessage);
-  } else {
-    std::cerr << TAG << " [error] : " << sMessage << std::endl;
   }
 }
 
 void WsjcppYaml::throw_err(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->throw_err(TAG, sMessage);
-  } else {
-    std::cerr << TAG << " [critical_error] : " << sMessage << std::endl;
-    throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
+    return;
   }
+  throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
 }
 
 void WsjcppYaml::warn(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
-    m_pLog->info(TAG, sMessage);
-  } else {
-    std::cerr << TAG << " [warn] : " << sMessage << std::endl;
+    m_pLog->warn(TAG, sMessage);
   }
 }
 
 void WsjcppYaml::info(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->info(TAG, sMessage);
-  } else {
-    std::cout << TAG << " [info] : " << sMessage << std::endl;
   }
 }
 
@@ -2685,32 +2683,38 @@ private:
 bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError) {
   this->clear();
   sError = "";
-  m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_UNDEFINED);
-  m_pRoot->setPlaceInFile(WsjcppYamlPlaceInFile(sFileName, 0, ""));
-  // the byte order mark at the beginning of the file (editors on windows add it) is not
-  // a part of the first name
-  std::string sText = sBuffer;
-  if (sText.length() >= 3 && sText[0] == '\xEF' && sText[1] == '\xBB' && sText[2] == '\xBF') {
-    sText = sText.substr(3);
-  }
-  std::vector<std::string> vFileLines = this->splitToLines(sText);
-  WsjcppYamlLinesReader reader(vFileLines);
-  std::vector<WsjcppYamlSourceLine> vLines;
-  for (;;) {
-    WsjcppYamlSourceLine line;
-    std::string sLineError;
-    if (!reader.next(line, sLineError)) {
-      if (!sLineError.empty()) {
-        sError = sFileName + ":" + sLineError;
-        return false;
-      }
-      break;
+  try {
+    m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_UNDEFINED);
+    m_pRoot->setPlaceInFile(WsjcppYamlPlaceInFile(sFileName, 0, ""));
+    // the byte order mark at the beginning of the file (editors on windows add it) is not
+    // a part of the first name
+    std::string sText = sBuffer;
+    if (sText.length() >= 3 && sText[0] == '\xEF' && sText[1] == '\xBB' && sText[2] == '\xBF') {
+      sText = sText.substr(3);
     }
-    vLines.push_back(line);
-  }
-  WsjcppYamlTreeBuilder builder(this, sFileName, vLines);
-  if (!builder.build(m_pRoot, sError)) {
-    sError = sFileName + ":" + sError;
+    std::vector<std::string> vFileLines = this->splitToLines(sText);
+    WsjcppYamlLinesReader reader(vFileLines);
+    std::vector<WsjcppYamlSourceLine> vLines;
+    for (;;) {
+      WsjcppYamlSourceLine line;
+      std::string sLineError;
+      if (!reader.next(line, sLineError)) {
+        if (!sLineError.empty()) {
+          sError = sFileName + ":" + sLineError;
+          return false;
+        }
+        break;
+      }
+      vLines.push_back(line);
+    }
+    WsjcppYamlTreeBuilder builder(this, sFileName, vLines);
+    if (!builder.build(m_pRoot, sError)) {
+      sError = sFileName + ":" + sError;
+      return false;
+    }
+  } catch (const std::exception &e) {
+    // the parser is not expected to throw on a file; should it still, it is an error of the file
+    sError = sFileName + ": the document could not be read: " + e.what();
     return false;
   }
   return true;
