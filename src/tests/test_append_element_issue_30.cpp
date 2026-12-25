@@ -47,7 +47,7 @@ int main() {
   pSome0->setElementValue("n3", "3");
 
   // wsjcpp::WsjcppYamlNode *pDist = m_yamlPackageInfo.getRoot()->getElement("distribution");
-  wsjcpp::WsjcppYamlPlaceInFile placeInFile;
+  wsjcpp::yaml_place_in_file placeInFile;
 
   wsjcpp::WsjcppYamlNode *pItemMap =
     new wsjcpp::WsjcppYamlNode(pSome, &yaml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);

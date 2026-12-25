@@ -47,10 +47,10 @@ enum WsjcppYamlNodeType {
 
 enum WsjcppYamlQuotes { WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_DOUBLE, WSJCPP_YAML_QUOTES_SINGLE };
 
-class WsjcppYamlPlaceInFile {
+class yaml_place_in_file {
 public:
-  WsjcppYamlPlaceInFile();
-  WsjcppYamlPlaceInFile(const std::string &sFilename, int nNumberOfLine, const std::string &sLine);
+  yaml_place_in_file();
+  yaml_place_in_file(const std::string &sFilename, int nNumberOfLine, const std::string &sLine);
 
   std::string getFilename() const;
   void setFilename(const std::string &sFilename);
@@ -91,19 +91,19 @@ public:
   WsjcppYamlNode(
     WsjcppYamlNode *pParent,
     IWsjcppYamlLog *pLog,
-    const WsjcppYamlPlaceInFile &placeInFile,
+    const yaml_place_in_file &placeInFile,
     WsjcppYamlNodeType nItemType
   );
   // WsjcppYamlNode(
   //     WsjcppYamlNode *pParent,
   //     WsjcppYamlNodeType nItemType
-  //     const WsjcppYamlPlaceInFile &placeInFile,
+  //     const yaml_place_in_file &placeInFile,
   // );
   ~WsjcppYamlNode();
   WsjcppYamlNode *getParent();
 
-  WsjcppYamlPlaceInFile getPlaceInFile();
-  void setPlaceInFile(const WsjcppYamlPlaceInFile &placeInFile);
+  yaml_place_in_file getPlaceInFile();
+  void setPlaceInFile(const yaml_place_in_file &placeInFile);
 
   void setComment(const std::string &sComment);
   std::string getComment();
@@ -175,7 +175,7 @@ private:
   std::string TAG;
   IWsjcppYamlLog *m_pLog;
   WsjcppYamlNode *m_pParent;
-  WsjcppYamlPlaceInFile m_placeInFile;
+  yaml_place_in_file m_placeInFile;
   WsjcppYamlNodeType m_nItemType;
   std::vector<WsjcppYamlNode *> m_vObjects;
   std::string m_sValue; // if it is not array or map

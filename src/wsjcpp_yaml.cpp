@@ -324,15 +324,15 @@ void wsjcpp_yaml_escapeChar(unsigned char c, std::string &sRet) {
 } // namespace
 
 // ---------------------------------------------------------------------
-// WsjcppYamlPlaceInFile
+// yaml_place_in_file
 
-WsjcppYamlPlaceInFile::WsjcppYamlPlaceInFile() {
+yaml_place_in_file::yaml_place_in_file() {
   m_sFilename = "";
   m_nNumberOfLine = 0;
   m_sLine = "";
 }
 
-WsjcppYamlPlaceInFile::WsjcppYamlPlaceInFile(
+yaml_place_in_file::yaml_place_in_file(
   const std::string &sFilename, int nNumberOfLine, const std::string &sLine
 ) {
   m_sFilename = sFilename;
@@ -340,31 +340,31 @@ WsjcppYamlPlaceInFile::WsjcppYamlPlaceInFile(
   m_sLine = sLine;
 }
 
-std::string WsjcppYamlPlaceInFile::getFilename() const {
+std::string yaml_place_in_file::getFilename() const {
   return m_sFilename;
 }
 
-void WsjcppYamlPlaceInFile::setFilename(const std::string &sFilename) {
+void yaml_place_in_file::setFilename(const std::string &sFilename) {
   m_sFilename = sFilename;
 }
 
-int WsjcppYamlPlaceInFile::getNumberOfLine() const {
+int yaml_place_in_file::getNumberOfLine() const {
   return m_nNumberOfLine;
 }
 
-void WsjcppYamlPlaceInFile::setNumberOfLine(int nNumberOfLine) {
+void yaml_place_in_file::setNumberOfLine(int nNumberOfLine) {
   m_nNumberOfLine = nNumberOfLine;
 }
 
-std::string WsjcppYamlPlaceInFile::getLine() const {
+std::string yaml_place_in_file::getLine() const {
   return m_sLine;
 }
 
-void WsjcppYamlPlaceInFile::setLine(const std::string &sLine) {
+void yaml_place_in_file::setLine(const std::string &sLine) {
   m_sLine = sLine;
 }
 
-std::string WsjcppYamlPlaceInFile::getForLogFormat() {
+std::string yaml_place_in_file::getForLogFormat() {
   return "(" + m_sFilename + ":" + WSJCPP_INT_TO_STR(m_nNumberOfLine + 1) + "): " + m_sLine;
 }
 
@@ -378,7 +378,7 @@ std::string WsjcppYamlPlaceInFile::getForLogFormat() {
 #endif
 
 WsjcppYamlNode::WsjcppYamlNode(
-  WsjcppYamlNode *pParent, IWsjcppYamlLog *pLog, const WsjcppYamlPlaceInFile &placeInFile, WsjcppYamlNodeType nItemType
+  WsjcppYamlNode *pParent, IWsjcppYamlLog *pLog, const yaml_place_in_file &placeInFile, WsjcppYamlNodeType nItemType
 ) {
   m_pParent = pParent;
   m_pLog = pLog;
@@ -411,11 +411,11 @@ WsjcppYamlNode *WsjcppYamlNode::getParent() {
   return m_pParent;
 }
 
-WsjcppYamlPlaceInFile WsjcppYamlNode::getPlaceInFile() {
+yaml_place_in_file WsjcppYamlNode::getPlaceInFile() {
   return m_placeInFile;
 }
 
-void WsjcppYamlNode::setPlaceInFile(const WsjcppYamlPlaceInFile &placeInFile) {
+void WsjcppYamlNode::setPlaceInFile(const yaml_place_in_file &placeInFile) {
   m_placeInFile.setFilename(placeInFile.getFilename());
   m_placeInFile.setLine(placeInFile.getLine());
   m_placeInFile.setNumberOfLine(placeInFile.getNumberOfLine());
@@ -580,7 +580,10 @@ std::vector<std::string> WsjcppYamlNode::getKeys() {
 }
 
 bool WsjcppYamlNode::setElementValue(
-  const std::string &sName, const std::string &sValue, wsjcpp::WsjcppYamlQuotes nNameQuotes, wsjcpp::WsjcppYamlQuotes nValueQuotes
+  const std::string &sName,
+  const std::string &sValue,
+  wsjcpp::WsjcppYamlQuotes nNameQuotes,
+  wsjcpp::WsjcppYamlQuotes nValueQuotes
 ) {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
@@ -596,7 +599,7 @@ bool WsjcppYamlNode::setElementValue(
     WsjcppYamlNode *pItem = this->getElement(sName);
     pItem->setValue(sValue, nValueQuotes);
   } else {
-    WsjcppYamlPlaceInFile pl;
+    yaml_place_in_file pl;
     WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
     pNewItem->setName(sName, nNameQuotes);
     pNewItem->setValue(sValue, nValueQuotes);
@@ -614,7 +617,7 @@ bool WsjcppYamlNode::createElementMap(const std::string &sName, wsjcpp::WsjcppYa
   if (this->hasElement(sName)) {
     return false; // already exists
   }
-  WsjcppYamlPlaceInFile pl;
+  yaml_place_in_file pl;
   WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
   pNewItem->setName(sName, nNameQuotes);
   // pNewItem->setNodeIndents({2});
@@ -628,7 +631,7 @@ WsjcppYamlNode *WsjcppYamlNode::createElementMap() {
       TAG + ": createElementMap, Element must be 'array' for " + this->getPlaceInFile().getForLogFormat()
     );
   }
-  WsjcppYamlPlaceInFile pl;
+  yaml_place_in_file pl;
   WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
   this->appendElement(pNewItem);
   return pNewItem;
@@ -643,7 +646,7 @@ bool WsjcppYamlNode::createElementArray(const std::string &sName, wsjcpp::Wsjcpp
   if (this->hasElement(sName)) {
     return false;
   }
-  WsjcppYamlPlaceInFile pl;
+  yaml_place_in_file pl;
   WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
   pNewItem->setName(sName, nNameQuotes);
   this->setElement(sName, pNewItem);
@@ -722,7 +725,7 @@ bool WsjcppYamlNode::appendElementValue(const std::string &sValue, wsjcpp::Wsjcp
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": appendElementValue, Element must be array for " + this->getForLogFormat());
   }
-  WsjcppYamlPlaceInFile pl;
+  yaml_place_in_file pl;
   WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
   pNewItem->setValue(sValue, nValueQuotes);
   return this->appendElement(pNewItem);
@@ -1693,7 +1696,7 @@ WsjcppYamlCursor &WsjcppYamlCursor::operator=(const bool &bVal) {
 // WsjcppYaml
 
 WsjcppYaml::WsjcppYaml() {
-  m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_MAP);
+  m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
   TAG = "WsjcppYaml";
   m_pLog = WSJCPP_NULL;
 }
@@ -2337,8 +2340,8 @@ private:
   std::vector<WsjcppYamlSourceLine> m_vPending; // empty lines waiting for the line after them
   std::string m_sError;
 
-  WsjcppYamlPlaceInFile place(const WsjcppYamlSourceLine &line) const {
-    return WsjcppYamlPlaceInFile(m_sFileName, line.nLine, line.sText);
+  yaml_place_in_file place(const WsjcppYamlSourceLine &line) const {
+    return yaml_place_in_file(m_sFileName, line.nLine, line.sText);
   }
 
   void fail(const WsjcppYamlSourceLine &line, const std::string &sWhat) {
@@ -2684,8 +2687,8 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
   this->clear();
   sError = "";
   try {
-    m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_UNDEFINED);
-    m_pRoot->setPlaceInFile(WsjcppYamlPlaceInFile(sFileName, 0, ""));
+    m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_UNDEFINED);
+    m_pRoot->setPlaceInFile(yaml_place_in_file(sFileName, 0, ""));
     // the byte order mark at the beginning of the file (editors on windows add it) is not
     // a part of the first name
     std::string sText = sBuffer;

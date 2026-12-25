@@ -242,13 +242,13 @@ int main() {
     // names with quotes
     wsjcpp::WsjcppYaml yaml;
     wsjcpp::WsjcppYamlNode *pNode1 = new wsjcpp::WsjcppYamlNode(
-      yaml.getRoot(), &yaml, wsjcpp::WsjcppYamlPlaceInFile(), wsjcpp::WSJCPP_YAML_NODE_VALUE
+      yaml.getRoot(), &yaml, wsjcpp::yaml_place_in_file(), wsjcpp::WSJCPP_YAML_NODE_VALUE
     );
     pNode1->setName("a \"quoted\" name", wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE);
     pNode1->setValue("one");
     yaml.getRoot()->setElement("a \"quoted\" name", pNode1);
     wsjcpp::WsjcppYamlNode *pNode2 = new wsjcpp::WsjcppYamlNode(
-      yaml.getRoot(), &yaml, wsjcpp::WsjcppYamlPlaceInFile(), wsjcpp::WSJCPP_YAML_NODE_VALUE
+      yaml.getRoot(), &yaml, wsjcpp::yaml_place_in_file(), wsjcpp::WSJCPP_YAML_NODE_VALUE
     );
     pNode2->setName("it's", wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
     pNode2->setValue("two");

@@ -40,7 +40,7 @@ int main() {
   wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
   pArrSome->setComment("some array here");
   pArrSome->appendElementValue("1234");
-  wsjcpp::WsjcppYamlPlaceInFile placeInFile;
+  wsjcpp::yaml_place_in_file placeInFile;
   wsjcpp::WsjcppYamlNode *pItemMap =
     new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
   pItemMap->setComment("some comment for a map"); // why not work ????
