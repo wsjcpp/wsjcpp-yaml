@@ -37,21 +37,21 @@ int main() {
         "some2: r \n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("test_append_element_issue_30.yml", sInput, sError)) {
         std::cerr << sError << std::endl;
         return -1;
     }
 
-    WsjcppYamlNode *pSome = yaml.getRoot()->getElement("some");
-    WsjcppYamlNode *pSome0 = pSome->getElement(0);
+    wsjcpp::WsjcppYamlNode *pSome = yaml.getRoot()->getElement("some");
+    wsjcpp::WsjcppYamlNode *pSome0 = pSome->getElement(0);
     pSome0->setElementValue("n3", "3");
 
-    // WsjcppYamlNode *pDist = m_yamlPackageInfo.getRoot()->getElement("distribution");
-    WsjcppYamlPlaceInFile placeInFile;
+    // wsjcpp::WsjcppYamlNode *pDist = m_yamlPackageInfo.getRoot()->getElement("distribution");
+    wsjcpp::WsjcppYamlPlaceInFile placeInFile;
 
-    WsjcppYamlNode *pItemMap = new WsjcppYamlNode(pSome, &yaml, placeInFile, WSJCPP_YAML_NODE_MAP);
+    wsjcpp::WsjcppYamlNode *pItemMap = new wsjcpp::WsjcppYamlNode(pSome, &yaml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
     pSome->appendElement(pItemMap);
     pItemMap->setElementValue("p4", "val4");
     pItemMap->setElementValue("p5", "val5");

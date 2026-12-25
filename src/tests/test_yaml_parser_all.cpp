@@ -53,7 +53,7 @@ int main() {
         "  test80: opa2"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("parse_all", sTestYaml, sError)) {
         std::cerr << sError << std::endl;
@@ -66,7 +66,7 @@ int main() {
         return -1;
     }
 
-    WsjcppYamlNode *pItem = nullptr;
+    wsjcpp::WsjcppYamlNode *pItem = nullptr;
     if (yaml.getRoot()->getElement("test10")->getValue() != "one") {
         std::cerr << "Failed check element 'test10'" << std::endl;
         return -1;

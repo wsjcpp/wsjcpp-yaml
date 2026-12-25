@@ -42,7 +42,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 // what the library reads for the value of 'a' in the line
 static bool readValue(const std::string &sLine, std::string &sValue, std::string &sError, std::string *pComment) {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     if (!yaml.loadFromString("scalars.yml", sLine + "\n", sError)) {
         return false;
     }
@@ -76,16 +76,16 @@ static void mustRefuse(const std::string &sLine) {
 }
 
 // The value written in the quotes and read back must be the value again
-static void mustWriteBack(WsjcppYamlQuotes nQuotes, const std::string &sValue) {
-    WsjcppYaml yaml;
-    yaml.getRoot()->setElementValue("a", sValue, WSJCPP_YAML_QUOTES_NONE, nQuotes);
+static void mustWriteBack(wsjcpp::WsjcppYamlQuotes nQuotes, const std::string &sValue) {
+    wsjcpp::WsjcppYaml yaml;
+    yaml.getRoot()->setElementValue("a", sValue, wsjcpp::WSJCPP_YAML_QUOTES_NONE, nQuotes);
     std::string sWritten;
     std::string sError;
     if (!yaml.saveToString(sWritten, sError)) {
         check(false, "write '" + shown(sValue) + "': " + sError);
         return;
     }
-    WsjcppYaml again;
+    wsjcpp::WsjcppYaml again;
     if (!again.loadFromString("written.yml", sWritten, sError)) {
         check(false, "written '" + shown(sValue) + "' can not be read back: " + sError);
         return;
@@ -137,7 +137,7 @@ int main() {
     mustRead("it's a ''quoted'' value", "it's a ''quoted'' value");
     mustRead("C:\\Windows\\System32", "C:\\Windows\\System32");
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("plain.yml", "list:\n  - echo \"hi\"\n  - it's*\n  - \"quoted\"\n", sError);
         bool bOk = bLoaded && yaml.getRoot()->getElement("list")->getLength() == 3
@@ -150,7 +150,7 @@ int main() {
     // a text after a quoted string is an error; a quoted name is fine
     mustRefuse("\"./te\"st10\": one");
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("name.yml", "\"key name\": one\n'a''b': two\n", sError);
         bool bOk = bLoaded && yaml.getRoot()->hasElement("key name") && yaml.getRoot()->getElement("key name")->getValue() == "one"
@@ -178,7 +178,7 @@ int main() {
 
     // the byte order mark
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("bom.yml", "\xEF\xBB\xBF" "a: one\n", sError);
         bool bOk = bLoaded && yaml.getRoot()->hasElement("a") && yaml.getRoot()->getElement("a")->getValue() == "one";
@@ -203,18 +203,18 @@ int main() {
         "- not a list",
     };
     for (unsigned int i = 0; i < sizeof(vValues) / sizeof(vValues[0]); i++) {
-        mustWriteBack(WSJCPP_YAML_QUOTES_DOUBLE, vValues[i]);
+        mustWriteBack(wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, vValues[i]);
     }
     // ... in single quotes (no escapes there, a quote is written twice)
     std::string vSingle[] = {"simple", "", "it's", "it''s", "C:\\dir", "a \"b\" value", "# not a comment"};
     for (unsigned int i = 0; i < sizeof(vSingle) / sizeof(vSingle[0]); i++) {
-        mustWriteBack(WSJCPP_YAML_QUOTES_SINGLE, vSingle[i]);
+        mustWriteBack(wsjcpp::WSJCPP_YAML_QUOTES_SINGLE, vSingle[i]);
     }
     {
         // the text itself: the escapes are in it, not the control characters; the quote is doubled
-        WsjcppYaml yaml;
-        yaml.getRoot()->setElementValue("d", "tab\there\n\"q\"", WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_DOUBLE);
-        yaml.getRoot()->setElementValue("s", "it's", WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_SINGLE);
+        wsjcpp::WsjcppYaml yaml;
+        yaml.getRoot()->setElementValue("d", "tab\there\n\"q\"", wsjcpp::WSJCPP_YAML_QUOTES_NONE, wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE);
+        yaml.getRoot()->setElementValue("s", "it's", wsjcpp::WSJCPP_YAML_QUOTES_NONE, wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
         std::string sWritten;
         std::string sError;
         bool bSaved = yaml.saveToString(sWritten, sError);
@@ -222,19 +222,19 @@ int main() {
     }
     {
         // names with quotes
-        WsjcppYaml yaml;
-        WsjcppYamlNode *pNode1 = new WsjcppYamlNode(yaml.getRoot(), &yaml, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_VALUE);
-        pNode1->setName("a \"quoted\" name", WSJCPP_YAML_QUOTES_DOUBLE);
+        wsjcpp::WsjcppYaml yaml;
+        wsjcpp::WsjcppYamlNode *pNode1 = new wsjcpp::WsjcppYamlNode(yaml.getRoot(), &yaml, wsjcpp::WsjcppYamlPlaceInFile(), wsjcpp::WSJCPP_YAML_NODE_VALUE);
+        pNode1->setName("a \"quoted\" name", wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE);
         pNode1->setValue("one");
         yaml.getRoot()->setElement("a \"quoted\" name", pNode1);
-        WsjcppYamlNode *pNode2 = new WsjcppYamlNode(yaml.getRoot(), &yaml, WsjcppYamlPlaceInFile(), WSJCPP_YAML_NODE_VALUE);
-        pNode2->setName("it's", WSJCPP_YAML_QUOTES_SINGLE);
+        wsjcpp::WsjcppYamlNode *pNode2 = new wsjcpp::WsjcppYamlNode(yaml.getRoot(), &yaml, wsjcpp::WsjcppYamlPlaceInFile(), wsjcpp::WSJCPP_YAML_NODE_VALUE);
+        pNode2->setName("it's", wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
         pNode2->setValue("two");
         yaml.getRoot()->setElement("it's", pNode2);
         std::string sWritten;
         std::string sError;
         bool bSaved = yaml.saveToString(sWritten, sError);
-        WsjcppYaml again;
+        wsjcpp::WsjcppYaml again;
         bool bLoaded = bSaved && again.loadFromString("names.yml", sWritten, sError);
         bool bOk = bLoaded && again.getRoot()->hasElement("a \"quoted\" name") && again.getRoot()->getElement("a \"quoted\" name")->getValue() == "one"
             && again.getRoot()->hasElement("it's") && again.getRoot()->getElement("it's")->getValue() == "two";
@@ -242,7 +242,7 @@ int main() {
     }
     {
         // the style of the quotes a value had is kept
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("styles.yml", "a: 'x'\nb: \"y\"\nc: z\n", sError);
         std::string sWritten;

@@ -34,7 +34,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <stdlib.h>
 #endif
 
-// ---------------------------------------------------------------------
+namespace wsjcpp {
 
 std::string WSJCPP_INT_TO_STR(int number) {
 #if defined(__CODEGEARC__) && !defined(_WIN64)
@@ -429,7 +429,7 @@ std::string WsjcppYamlNode::getComment() {
   return m_sComment;
 }
 
-void WsjcppYamlNode::setName(const std::string &sName, WsjcppYamlQuotes nNameQuotes) {
+void WsjcppYamlNode::setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
   m_sName = sName;
   if (m_sName.find('\n') != std::string::npos) {
     // automaticly set quotes double for escaping
@@ -580,7 +580,7 @@ std::vector<std::string> WsjcppYamlNode::getKeys() {
 }
 
 bool WsjcppYamlNode::setElementValue(
-  const std::string &sName, const std::string &sValue, WsjcppYamlQuotes nNameQuotes, WsjcppYamlQuotes nValueQuotes
+  const std::string &sName, const std::string &sValue, wsjcpp::WsjcppYamlQuotes nNameQuotes, wsjcpp::WsjcppYamlQuotes nValueQuotes
 ) {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
@@ -605,7 +605,7 @@ bool WsjcppYamlNode::setElementValue(
   return true;
 }
 
-bool WsjcppYamlNode::createElementMap(const std::string &sName, WsjcppYamlQuotes nNameQuotes) {
+bool WsjcppYamlNode::createElementMap(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": createElementMap, Element must be 'map' for " + this->getPlaceInFile().getForLogFormat()
@@ -634,7 +634,7 @@ WsjcppYamlNode *WsjcppYamlNode::createElementMap() {
   return pNewItem;
 }
 
-bool WsjcppYamlNode::createElementArray(const std::string &sName, WsjcppYamlQuotes nNameQuotes) {
+bool WsjcppYamlNode::createElementArray(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": createElementArray, Element must be 'map' for " + this->getPlaceInFile().getForLogFormat()
@@ -718,7 +718,7 @@ bool WsjcppYamlNode::appendElement(WsjcppYamlNode *pNode) {
   return true;
 }
 
-bool WsjcppYamlNode::appendElementValue(const std::string &sValue, WsjcppYamlQuotes nValueQuotes) {
+bool WsjcppYamlNode::appendElementValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nValueQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": appendElementValue, Element must be array for " + this->getForLogFormat());
   }
@@ -771,7 +771,7 @@ std::string WsjcppYamlNode::getValue() {
   return m_sValue;
 }
 
-void WsjcppYamlNode::setValue(const std::string &sValue, WsjcppYamlQuotes nQuotes) {
+void WsjcppYamlNode::setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": setValue, Element must be value for " + this->getForLogFormat());
   }
@@ -2359,7 +2359,7 @@ private:
   // The scalar of the line (it has one) as the value of pNode
   void setScalar(WsjcppYamlNode *pNode, const WsjcppYamlSourceLine &line) {
     std::string sValue = line.sValue;
-    WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE;
+    wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE;
     std::string sError;
     if (!line.sValue.empty() && line.sValue[0] == '"') {
       nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
@@ -2373,7 +2373,7 @@ private:
   }
 
   // The name of the key of the line, and the quotes it was written with
-  static std::string keyName(const WsjcppYamlSourceLine &line, WsjcppYamlQuotes &nQuotes) {
+  static std::string keyName(const WsjcppYamlSourceLine &line, wsjcpp::WsjcppYamlQuotes &nQuotes) {
     nQuotes = WSJCPP_YAML_QUOTES_NONE;
     std::string sName = line.sKey;
     std::string sError;
@@ -2437,7 +2437,7 @@ private:
   // The entry of pMap: the line is 'key: …' (it is read: m_nPos is after it). vIndents
   // is the stack of the indents of the elements of pMap
   bool addEntry(WsjcppYamlNode *pMap, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
-    WsjcppYamlQuotes nNameQuotes;
+    wsjcpp::WsjcppYamlQuotes nNameQuotes;
     std::string sName = this->keyName(line, nNameQuotes);
     if (pMap->hasElement(sName)) {
       this->fail(
@@ -2474,7 +2474,7 @@ private:
     const WsjcppYamlSourceLine &line = m_vLines[m_nPos];
     this->flushPending(pMap, vIndents);
     m_nPos++;
-    WsjcppYamlQuotes nNameQuotes;
+    wsjcpp::WsjcppYamlQuotes nNameQuotes;
     std::string sName = this->keyName(keyLine, nNameQuotes);
     if (pMap->hasElement(sName)) {
       this->fail(
@@ -2715,3 +2715,5 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
   }
   return true;
 }
+
+} // namespace wsjcpp

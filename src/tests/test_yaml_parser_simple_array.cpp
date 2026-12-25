@@ -31,7 +31,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 int main() {
 
     std::string sFilepath = find_test_data_file("data/parser-simple-array.yml");
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
 
     if (!yaml.loadFromFile(sFilepath, sError)) {
@@ -39,7 +39,7 @@ int main() {
         return -1;
     }
 
-    WsjcppYamlNode *pItem = nullptr;
+    wsjcpp::WsjcppYamlNode *pItem = nullptr;
 
     if (yaml.getRoot()->getElement("param1")->getValue() != "none value1") {
         std::cerr << "param1-value" << std::endl;

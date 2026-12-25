@@ -28,7 +28,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <wsjcpp_yaml.h>
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     int ret = 0;
     // a plain key is any text up to the colon: a path, dots and slashes in it

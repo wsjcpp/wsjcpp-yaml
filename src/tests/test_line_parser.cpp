@@ -58,9 +58,9 @@ int main() {
             std::string sPrefix,
             bool isArrayItem,
             std::string sName,
-            WsjcppYamlQuotes nNameQuotes,
+            wsjcpp::WsjcppYamlQuotes nNameQuotes,
             std::string sValue,
-            WsjcppYamlQuotes nValueQuotes,
+            wsjcpp::WsjcppYamlQuotes nValueQuotes,
             std::string sComment
         ) : nNumberOfTest(nNumberOfTest),
             sLine(sLine),
@@ -79,9 +79,9 @@ int main() {
         std::string sPrefix;
         bool isArrayItem;
         std::string sName;
-        WsjcppYamlQuotes nNameQuotes;
+        wsjcpp::WsjcppYamlQuotes nNameQuotes;
         std::string sValue;
-        WsjcppYamlQuotes nValueQuotes;
+        wsjcpp::WsjcppYamlQuotes nValueQuotes;
         std::string sComment;
     };
 
@@ -90,50 +90,50 @@ int main() {
     vTestLines.push_back(LineTest(1,
         "# Some comment 1 ", "",
         false, // array node
-        "", WSJCPP_YAML_QUOTES_NONE, // name
-        "", WSJCPP_YAML_QUOTES_NONE, // value
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
         "Some comment 1" // comment
     ));
     vTestLines.push_back(LineTest(2,
         "  test2: \"t\\\"wo\" # some comment 2  ", "  ",
         false,  // array node
-        "test2", WSJCPP_YAML_QUOTES_NONE, // name
-        "t\"wo", WSJCPP_YAML_QUOTES_DOUBLE, // value
+        "test2", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "t\"wo", wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, // value
         "some comment 2" // comment
     ));
     vTestLines.push_back(LineTest(3, 
         "  test3:", "  ",
         false, // array node
-        "test3", WSJCPP_YAML_QUOTES_NONE, // name
-        "", WSJCPP_YAML_QUOTES_NONE, // value
+        "test3", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
         "" // comment
     ));
     vTestLines.push_back(LineTest(4,
         "  - test4", "  ",
         true,  // array node
-        "", WSJCPP_YAML_QUOTES_NONE, // name
-        "test4", WSJCPP_YAML_QUOTES_NONE, // value
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "test4", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
         "" // comment
     ));
     vTestLines.push_back(LineTest(5,
         "", "",
         false, // array node
-        "", WSJCPP_YAML_QUOTES_NONE, // name
-        "", WSJCPP_YAML_QUOTES_NONE, // value
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
         "" // comment
     ));
     vTestLines.push_back(LineTest(6,
         "  - \"test4:111\"", "  ",
         true, // array node
-        "", WSJCPP_YAML_QUOTES_NONE, // name
-        "test4:111", WSJCPP_YAML_QUOTES_DOUBLE, // value
+        "", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+        "test4:111", wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, // value
         "" // comment
     ));
     vTestLines.push_back(LineTest(7,
         "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues", "",
         false, // array node
-        "issues", WSJCPP_YAML_QUOTES_NONE,  // name
-        "https://github.com/wsjcpp/wsjcpp-yaml/issues", WSJCPP_YAML_QUOTES_NONE, // value
+        "issues", wsjcpp::WSJCPP_YAML_QUOTES_NONE,  // name
+        "https://github.com/wsjcpp/wsjcpp-yaml/issues", wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
         "" // comment
     ));
 
@@ -143,7 +143,7 @@ int main() {
         LineTest test = vTestLines[i];
         std::string tagline = "{line:" + test_line_parser_WSJCPP_INT_TO_STR(test.nNumberOfTest) + ": '" + test.sLine + "'}";
 
-        WsjcppYamlParsebleLine line(test.nNumberOfTest);
+        wsjcpp::WsjcppYamlParsebleLine line(test.nNumberOfTest);
         std::string sError;
             // compare(tagline + ", parseLine",
         if (!line.parseLine(test.sLine, sError)) {

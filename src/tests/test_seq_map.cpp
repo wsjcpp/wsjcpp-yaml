@@ -69,11 +69,11 @@ same_indent:
 )YAML";
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     loadYaml(yaml, S_DOCUMENT, "the sequences");
-    WsjcppYamlNode *pRoot = yaml.getRoot();
+    wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
 
-    WsjcppYamlNode *pList = pRoot->getElement("list");
+    wsjcpp::WsjcppYamlNode *pList = pRoot->getElement("list");
     check(pList->isArray() && pList->getLength() == 4, "list: an array of 4 items on the indent of its key");
     if (pList->isArray() && pList->getLength() == 4) {
         check(pList->getElement(0)->getValue() == "make -j8", "list[0]");
@@ -83,45 +83,45 @@ int main() {
         check(pList->getElement(3)->getComment().empty(), "list[3]: the '#' inside the quotes is not a comment");
     }
 
-    WsjcppYamlNode *pItems = pRoot->getElement("items");
+    wsjcpp::WsjcppYamlNode *pItems = pRoot->getElement("items");
     check(pItems->isArray() && pItems->getLength() == 2, "items: an array of 2 items on a deeper indent");
     if (pItems->isArray() && pItems->getLength() == 2) {
-        WsjcppYamlNode *pOne = pItems->getElement(0);
+        wsjcpp::WsjcppYamlNode *pOne = pItems->getElement(0);
         check(pOne->isMap() && pOne->getKeys().size() == 2 && pOne->getElement("name")->getValue() == "one"
             && pOne->getElement("x")->getValue() == "1", "items[0]: a mapping that begins on the line of the '-'");
-        WsjcppYamlNode *pTwo = pItems->getElement(1);
+        wsjcpp::WsjcppYamlNode *pTwo = pItems->getElement(1);
         check(pTwo->isMap() && pTwo->getKeys().size() == 3 && pTwo->getElement("name")->getValue() == "two",
             "items[1]: a mapping with 3 keys");
-        WsjcppYamlNode *pNested = pTwo->getElement("nested");
+        wsjcpp::WsjcppYamlNode *pNested = pTwo->getElement("nested");
         check(pNested->isArray() && pNested->getLength() == 2 && pNested->getElement(0)->getValue() == "a"
             && pNested->getElement(1)->getValue() == "b", "items[1].nested: an array under a key of the item");
     }
 
-    WsjcppYamlNode *pBlocks = pRoot->getElement("blocks");
+    wsjcpp::WsjcppYamlNode *pBlocks = pRoot->getElement("blocks");
     check(pBlocks->isArray() && pBlocks->getLength() == 2 && pBlocks->getElement(0)->isMap()
         && pBlocks->getElement(0)->getElement("a")->getValue() == "1" && pBlocks->getElement(0)->getElement("b")->getValue() == "2"
         && pBlocks->getElement(1)->isValue() && pBlocks->getElement(1)->getValue() == "c",
         "blocks: '-' alone, then a mapping on the following lines; then a scalar");
 
-    WsjcppYamlNode *pInline = pRoot->getElement("inline");
+    wsjcpp::WsjcppYamlNode *pInline = pRoot->getElement("inline");
     check(pInline->isArray() && pInline->getLength() == 2 && pInline->getElement(0)->isArray()
         && pInline->getElement(0)->getLength() == 2 && pInline->getElement(0)->getElement(0)->getValue() == "1"
         && pInline->getElement(0)->getElement(1)->getValue() == "2" && pInline->getElement(1)->isArray()
         && pInline->getElement(1)->getLength() == 1 && pInline->getElement(1)->getElement(0)->getValue() == "3",
         "inline: an array inside the array, on one line ('- - 1')");
 
-    WsjcppYamlNode *pUnder = pRoot->getElement("under_key");
+    wsjcpp::WsjcppYamlNode *pUnder = pRoot->getElement("under_key");
     check(pUnder->isArray() && pUnder->getLength() == 1 && pUnder->getElement(0)->getElement("a")->getValue() == "1"
         && pUnder->getElement(0)->getElement("sub")->isArray() && pUnder->getElement(0)->getElement("sub")->getElement(0)->getValue() == "1",
         "under_key: an array under a key of an item, on the indent of the key");
 
-    WsjcppYamlNode *pEmpty = pRoot->getElement("empty_item");
+    wsjcpp::WsjcppYamlNode *pEmpty = pRoot->getElement("empty_item");
     check(pEmpty->isArray() && pEmpty->getLength() == 3 && pEmpty->getElement(0)->getValue() == "a"
         && pEmpty->getElement(1)->isValue() && pEmpty->getElement(1)->getValue().empty()
         && pEmpty->getElement(2)->getValue() == "b",
         "empty_item: '-' alone is an empty value, and the next '-' is the next item");
 
-    WsjcppYamlNode *pSame = pRoot->getElement("same_indent");
+    wsjcpp::WsjcppYamlNode *pSame = pRoot->getElement("same_indent");
     check(pSame->isArray() && pSame->getLength() == 1 && pSame->getElement(0)->getValue() == "first",
         "same_indent: an array on a deeper indent than its key");
 
@@ -130,7 +130,7 @@ int main() {
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
-    WsjcppYaml again;
+    wsjcpp::WsjcppYaml again;
     bool bLoadedAgain = bSaved && again.loadFromString("seq_map_written.yml", sWritten, sError);
     std::string sWrittenAgain;
     bool bSavedAgain = bLoadedAgain && again.saveToString(sWrittenAgain, sError);

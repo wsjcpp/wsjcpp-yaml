@@ -29,7 +29,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "helpers.h"
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sFilepath = find_test_data_file("data/read-wsjcpp-hold-yml/wsjcpp.hold.yml");
     std::string sError;
     if (!yaml.loadFromFile(sFilepath, sError)) {

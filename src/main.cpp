@@ -34,7 +34,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "examples.h"
 #include "wsjcpp_yaml.h"
 
-class MyLogger : public IWsjcppYamlLog {
+class MyLogger : public wsjcpp::IWsjcppYamlLog {
 public:
 // IWsjcppYamlLog
 #if defined(__CODEGEARC__) && !defined(__clang__)
@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
   std::string TAG = "MAIN";
   MyLogger *pLogger = new MyLogger();
 
-  WsjcppYaml yaml;
+  wsjcpp::WsjcppYaml yaml;
   yaml.set_logger(pLogger);
   std::string sError;
   std::string sFilePath = "./unit-tests.wsjcpp/data-tests/read-file/example-voiting-app/docker-compose.yml";

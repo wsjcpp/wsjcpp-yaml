@@ -36,14 +36,14 @@ int main() {
         "\n" // empty line
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("simple_map", sTestYaml, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;
         return -1;
     }
 
-    WsjcppYamlNode *pItem = nullptr;
+    wsjcpp::WsjcppYamlNode *pItem = nullptr;
     if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
         std::cerr << "param1" << std::endl;
         return -1;

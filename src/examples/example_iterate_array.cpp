@@ -51,19 +51,19 @@ void example_iterate_array() {
         "    focusstr: ''\n"
     ;
 
-    WsjcppYaml yaml2;
+    wsjcpp::WsjcppYaml yaml2;
     std::string sError;
     if (!yaml2.loadFromString("test", sTest, sError)) {
         std::cerr << sError.c_str() << std::endl;
         return;
     }
-    WsjcppYamlCursor cur = yaml2.getCursor();
+    wsjcpp::WsjcppYamlCursor cur = yaml2.getCursor();
     std::vector<std::string> vKeys = cur.keys();
     for (unsigned int i = 0; i < vKeys.size(); i++) {
         std::string sKey = vKeys[i];
         int nCount = cur[sKey].size(); // musts array
         for (int n = 0; n < nCount; n++) {
-            WsjcppYamlCursor el = cur[sKey][n];
+            wsjcpp::WsjcppYamlCursor el = cur[sKey][n];
             std::cout
                 << "code = " << el["code"].valInt()
                 << "; focusstr = " << el["focusstr"].valStr().c_str()

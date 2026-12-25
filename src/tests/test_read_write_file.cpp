@@ -35,7 +35,7 @@ int main() {
     std::string sFilepath = find_test_data_file("data/read-write-file/docker-compose.yml");
     std::string sFilepathOutput = find_test_data_file("data/read-write-file/docker-compose.output.yml");
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromFile(sFilepath, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;

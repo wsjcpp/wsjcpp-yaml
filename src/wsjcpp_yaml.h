@@ -35,6 +35,8 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <string.h>
 #include <vector>
 
+namespace wsjcpp {
+
 enum WsjcppYamlNodeType {
   WSJCPP_YAML_NODE_UNDEFINED = 0,
   WSJCPP_YAML_NODE_EMPTY = 1,
@@ -67,7 +69,7 @@ private:
 };
 
 // ---------------------------------------------------------------------
-// WsjcppYamlQuotes
+// wsjcpp::WsjcppYamlQuotes
 
 class IWsjcppYamlLog {
 public:
@@ -106,9 +108,9 @@ public:
   void setComment(const std::string &sComment);
   std::string getComment();
 
-  void setName(const std::string &sName, WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  void setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
   std::string getName();
-  WsjcppYamlQuotes getNameQuotes();
+  wsjcpp::WsjcppYamlQuotes getNameQuotes();
 
   bool isEmpty();
   void doEmpty();
@@ -128,27 +130,27 @@ public:
   bool setElementValue(
     const std::string &sName,
     const std::string &sValue,
-    WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE,
-    WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE
+    wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE,
+    wsjcpp::WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE
   );
 
-  bool createElementMap(const std::string &sName, WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool createElementMap(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
   WsjcppYamlNode *createElementMap();
-  bool createElementArray(const std::string &sName, WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool createElementArray(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
 
   bool isArray();
   int getLength();
   WsjcppYamlNode *getElement(int i);
   bool appendElement(WsjcppYamlNode *pItem);
-  bool appendElementValue(const std::string &sValue, WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool appendElementValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
   bool removeElement(int i);
 
   bool isValue();
 
   std::string getValue(); // contains only strings
 
-  void setValue(const std::string &sValue, WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
-  WsjcppYamlQuotes getValueQuotes();
+  void setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
+  wsjcpp::WsjcppYamlQuotes getValueQuotes();
 
   std::string getSerializedName();
   std::string toString(std::string sIndent = "");
@@ -177,9 +179,9 @@ private:
   WsjcppYamlNodeType m_nItemType;
   std::vector<WsjcppYamlNode *> m_vObjects;
   std::string m_sValue; // if it is not array or map
-  WsjcppYamlQuotes m_nValueQuotes;
+  wsjcpp::WsjcppYamlQuotes m_nValueQuotes;
   std::string m_sName;
-  WsjcppYamlQuotes m_nNameQuotes;
+  wsjcpp::WsjcppYamlQuotes m_nNameQuotes;
   std::string m_sComment;
   int m_nNodeDiffIndent;
   std::string m_sNodeDiffIndent;
@@ -200,10 +202,10 @@ public:
   std::string getComment();
   bool hasComment();
   std::string getName();
-  WsjcppYamlQuotes getNameQuotes();
+  wsjcpp::WsjcppYamlQuotes getNameQuotes();
   bool isEmptyName();
   std::string getValue();
-  WsjcppYamlQuotes getValueQuotes();
+  wsjcpp::WsjcppYamlQuotes getValueQuotes();
   bool isEmptyValue();
   bool isEmptyLine();
 
@@ -220,8 +222,8 @@ private:
   std::string m_sComment;
   std::string m_sTagName;
   std::string m_sValue;
-  WsjcppYamlQuotes m_nNameQuotes;
-  WsjcppYamlQuotes m_nValueQuotes;
+  wsjcpp::WsjcppYamlQuotes m_nNameQuotes;
+  wsjcpp::WsjcppYamlQuotes m_nValueQuotes;
   bool m_bHasComment;
   bool m_bEmptyLine;
 
@@ -358,5 +360,7 @@ private:
   WsjcppYamlNode *m_pRoot;
   std::vector<std::string> m_sLines;
 };
+
+} // namespace wsjcpp
 
 #endif // WSJCPP_YAML_H

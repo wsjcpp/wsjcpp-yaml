@@ -62,7 +62,7 @@ int main() {
         "\n" // empty line
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("test_cursor", sTestYaml, sError)) {
         std::cerr << "Error parsing " << sError << std::endl;
@@ -343,10 +343,10 @@ int main() {
     }
 
 
-    /*    WsjcppYamlCursor &push(const std::string &sVal);
-        WsjcppYamlCursor &push(int nVal);
-        WsjcppYamlCursor &push(bool bVal);
-        WsjcppYamlCursor &remove(int nIdx);*/
+    /*    wsjcpp::WsjcppYamlCursor &push(const std::string &sVal);
+        wsjcpp::WsjcppYamlCursor &push(int nVal);
+        wsjcpp::WsjcppYamlCursor &push(bool bVal);
+        wsjcpp::WsjcppYamlCursor &remove(int nIdx);*/
 
     return 0;
 }

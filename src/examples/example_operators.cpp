@@ -34,13 +34,13 @@ void example_operator_1() {
         "test: 'string'\n"
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("test", sTest, sError)) {
         std::cerr << sError.c_str() << std::endl;
         return;
     }
-    WsjcppYamlCursor cur = yaml.getCursor();
+    wsjcpp::WsjcppYamlCursor cur = yaml.getCursor();
     std::cout << "before : " << cur["test"].valStr().c_str() << std::endl;
     cur["test"] = "some new string";
     std::cout << "after 1 : " << cur["test"].valStr().c_str() << std::endl;

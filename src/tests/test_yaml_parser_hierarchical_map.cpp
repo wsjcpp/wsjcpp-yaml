@@ -51,7 +51,7 @@ int main() {
         "\n" // empty line
     ;
 
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     std::string sError;
     if (!yaml.loadFromString("hard_map", sTestYaml, sError)) {
         std::cerr << "Error parsing: " << sError << std::endl;
@@ -60,7 +60,7 @@ int main() {
 
     int ret = 0;
 
-    WsjcppYamlNode *pItem = nullptr;
+    wsjcpp::WsjcppYamlNode *pItem = nullptr;
 
     pItem = yaml.getRoot()->getElement("map1")->getElement("map11")->getElement("map111");
 

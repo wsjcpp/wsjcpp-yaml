@@ -30,8 +30,8 @@ In you main file configure logger:
 int main(int argc, char* argv[]) {
     std::string TAG = "MAIN";
 
-    // now you can use WsjcppYaml
-    WsjcppYaml yaml;
+    // now you can use wsjcpp::WsjcppYaml
+    wsjcpp::WsjcppYaml yaml;
     std::string sYaml =
         "# yaml content\n"
         "yaml1: nice format\n"
@@ -94,7 +94,7 @@ Clear all nodes
 If you wanna use custom logger
 
 ```cpp
-class MyLogger : public IWsjcppYamlLog {
+class MyLogger : public wsjcpp::IWsjcppYamlLog {
     public:
         // IWsjcppYamlLog
         virtual void err(const std::string &TAG, const std::string &sMessage) override {

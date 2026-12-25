@@ -37,7 +37,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 int main() {
     // a mapping inside the markers
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("markers.yml", "---\na: 1\n...\n", sError);
         check(bLoaded && yaml.getRoot()->isMap() && yaml.getRoot()->hasElement("a")
@@ -46,7 +46,7 @@ int main() {
     }
     // the second document of a file is not read
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("two.yml", "a: 1\n---\nb: 2\n", sError);
         check(!bLoaded && sError.find("line 2") != std::string::npos && sError.find("second document") != std::string::npos,
@@ -54,7 +54,7 @@ int main() {
     }
     // the root is an array
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("array.yml", "- a\n- b\n", sError);
         check(bLoaded && yaml.getRoot()->isArray() && yaml.getRoot()->getLength() == 2
@@ -66,21 +66,21 @@ int main() {
     }
     // the root is a scalar
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("scalar.yml", "just text\n  more\n", sError);
         check(bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "just text more",
             "the root of the document is a scalar, over two lines" + std::string(bLoaded ? "" : ": " + sError));
     }
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("scalar.yml", "--- just text\n", sError);
         check(bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "just text",
             "'--- scalar': the root is the scalar after the marker" + std::string(bLoaded ? "" : ": " + sError));
     }
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("quoted.yml", "\"quoted root\"\n", sError);
         check(bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "quoted root",
@@ -88,7 +88,7 @@ int main() {
     }
     // a mapping indented in the file
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("indented.yml", "  a: 1\n  b: 2\n", sError);
         std::string sWritten;
@@ -99,7 +99,7 @@ int main() {
     }
     // nothing in the file
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("empty.yml", "", sError);
         check(bLoaded && yaml.getRoot()->isMap() && yaml.getRoot()->getKeys().empty(), "an empty file is an empty mapping");
@@ -113,14 +113,14 @@ int main() {
     }
     // the byte order mark
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromString("bom.yml", "\xEF\xBB\xBF" "a: 1\n", sError);
         check(bLoaded && yaml.getRoot()->hasElement("a"), "the byte order mark before a document is skipped");
     }
     // the file of the corpus with the markers and the comments (doc.yml)
     {
-        WsjcppYaml yaml;
+        wsjcpp::WsjcppYaml yaml;
         std::string sError;
         bool bLoaded = yaml.loadFromFile(find_test_data_file("data/corpus/handmade/doc.yml"), sError);
         check(bLoaded, "doc.yml: " + sError);

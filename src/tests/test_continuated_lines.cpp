@@ -69,7 +69,7 @@ nested:
 )YAML";
 
 int main() {
-    WsjcppYaml yaml;
+    wsjcpp::WsjcppYaml yaml;
     loadYaml(yaml, S_DOCUMENT, "the scalars over several lines");
     checkValue(yaml, "plain", "word0 word1 word2 word3 word4 word5");
     checkValue(yaml, "with_empty", "one\ntwo");
@@ -81,11 +81,11 @@ int main() {
     checkValue(yaml, "sq", "one two");
     checkValue(yaml, "nested", "line one line two");
 
-    WsjcppYamlNode *pList = yaml.getRoot()->getElement("in_list");
+    wsjcpp::WsjcppYamlNode *pList = yaml.getRoot()->getElement("in_list");
     check(pList->isArray() && pList->getLength() == 2 && pList->getElement(0)->getValue() == "one two three"
         && pList->getElement(1)->getValue() == "four",
         "an item of a list over several lines: the next item is not a part of the scalar");
-    WsjcppYamlNode *pMaps = yaml.getRoot()->getElement("in_list_of_maps");
+    wsjcpp::WsjcppYamlNode *pMaps = yaml.getRoot()->getElement("in_list_of_maps");
     check(pMaps->isArray() && pMaps->getLength() == 1
         && pMaps->getElement(0)->getElement("name")->getValue() == "one two three"
         && pMaps->getElement(0)->getElement("other")->getValue() == "1",
@@ -100,7 +100,7 @@ int main() {
         "written back: a scalar over several lines is one line (a line break in it is escaped):\n" + sWritten);
 
     // what PyYAML writes for a long value of each style (the file wrapped.yml of the corpus)
-    WsjcppYaml file;
+    wsjcpp::WsjcppYaml file;
     std::string sFileError;
     bool bLoaded = file.loadFromFile(find_test_data_file("data/fixed/pyyaml/wrapped.yml"), sFileError);
     check(bLoaded, "wrapped.yml: " + sFileError);
@@ -109,10 +109,10 @@ int main() {
             && file.getRoot()->getElement("plain")->getValue().find("word12 word13 word14") != std::string::npos,
             "wrapped.yml: a plain scalar wrapped by PyYAML");
         check(file.getRoot()->getElement("quoted")->getValue().length() == 198
-            && file.getRoot()->getElement("quoted")->getValueQuotes() == WSJCPP_YAML_QUOTES_SINGLE,
+            && file.getRoot()->getElement("quoted")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
             "wrapped.yml: a single quoted scalar wrapped by PyYAML");
         check(file.getRoot()->getElement("dq_long")->getValue().length() == 236
-            && file.getRoot()->getElement("dq_long")->getValueQuotes() == WSJCPP_YAML_QUOTES_SINGLE,
+            && file.getRoot()->getElement("dq_long")->getValueQuotes() == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE,
             "wrapped.yml: a scalar with quotes in it, written in single quotes and wrapped by PyYAML");
     }
 
