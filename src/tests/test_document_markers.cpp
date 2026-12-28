@@ -143,11 +143,12 @@ int main() {
     );
     check(bLoaded && yaml.getRoot()->hasElement("a"), "the byte order mark before a document is skipped");
   }
-  // the file of the corpus with the markers and the comments (doc.yml)
+  // the file of fixed with the markers and the comments (doc.yml): it came from the corpus
+  // when the markers began to be written back
   {
     wsjcpp::WsjcppYaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromFile(find_test_data_file("data/corpus/handmade/doc.yml"), sError);
+    bool bLoaded = yaml.loadFromFile(find_test_data_file("data/fixed/handmade/doc.yml"), sError);
     check(bLoaded, "doc.yml: " + sError);
     if (bLoaded) {
       checkValue(yaml, "bo_version", "v0.2.2");

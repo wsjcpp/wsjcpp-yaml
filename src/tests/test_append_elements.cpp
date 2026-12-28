@@ -39,7 +39,7 @@ int main() {
   pSome->createElementArray("arr-some");
   wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
   pArrSome->setComment("some array here");
-  pArrSome->appendElementValue("1234");
+  pArrSome->appendElementValue("1234"); // a string that looks like a number: it stays a string
   wsjcpp::yaml_place_in_file placeInFile;
   wsjcpp::WsjcppYamlNode *pItemMap =
     new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
@@ -58,7 +58,7 @@ int main() {
                               "  sub-some:\n"
                               "    p3: val3\n"
                               "  arr-some: # some array here\n"
-                              "    - 1234\n"
+                              "    - \"1234\"\n" // written in quotes, so that it is read back as a string
                               "    - p4: val4\n"
                               "      p5: val5\n"
                               "p6: val6";

@@ -19,6 +19,12 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   deep copy — a node can not be copied: it owns its children), `append_element_map` and
   `append_element_array`; `clear()` leaves an empty document, not a document without a root.
   The new tests: test_perf_big_map, test_null_and_types, test_set_element_replace
+- Writer: preserve file formatting and properly quote generated values
+  * Auto-quote strings created in code if they could be misparsed as numbers, booleans, null, or invalid plain scalars (e.g., `setElementValue("port", "9999")` outputs `port: "9999"`). Values read from a file keep their original formatting, while typed `val()` overloads write unquoted primitives.
+  * Preserve `---` and `...` document markers as well as spacing before `#` comments (`doc.yml` now round-trips byte-for-byte and moves to `fixed/`).
+  * Calculate indentation for generated nodes when attaching them (`setElement`, `appendElement`), propagating it to child nodes.
+  * Fix indentation calculation for lines following an inline `--- key: value`.
+  * Add `test_write_quotes` and `test_write_read_write` tests to verify quoting and rou
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 

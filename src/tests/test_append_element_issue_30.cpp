@@ -58,7 +58,7 @@ int main() {
   std::string sExpectedYaml = "some:\n"
                               "  - n1: 1\n"
                               "    n2: 2\n"
-                              "    n3: 3\n"
+                              "    n3: \"3\"\n" // a string made by code that looks like a number: in quotes
                               "  - p4: val4\n"
                               "    p5: val5\n"
                               "\n"

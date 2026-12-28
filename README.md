@@ -351,6 +351,15 @@ a deep copy of the node with its children, as a child of `pParent`
 
 a new mapping (a new array) as the last item of an array
 
+**`void setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);`**
+
+the value is written so that it is read back as this text: when it looks like a number, like
+`null` or like a boolean (`yes`, `no`, `on`, `off`, `y`, `n` too — YAML 1.1), when it starts
+with a sign of YAML (`-`, `?`, `:`, `[`, `{`, `#`, a quote …), or when it can not stand in a
+plain scalar (a line break, a tab, `: `, ` #`, an empty text), it is written in double quotes.
+The same for the name in `setName`. `set_value_with_quotes(sValue, nQuotes)` writes the value
+exactly with these quotes: the parser uses it, and `WsjcppYamlCursor::val(int)` and the like
+
 ## What is read
 
 The block structure of YAML: mappings and sequences by the indentation, keys of any text
@@ -360,6 +369,21 @@ and in double quotes with all the escapes, a scalar over several lines of the fi
 What is not read yet: a block scalar (`|`, `>`), and a collection written in one line (`[a, b]`,
 `{a: 1}`) is kept as the text of the value. A key that is there already is an error, and every
 error of a file names its line.
+
+## What is written
+
+A document read from a file is written back the way it was written: the quotes of every scalar,
+the comments and the spaces before their `#`, the empty lines, the markers `---` and `...`. A
+value or a name made by code that would be read back as something else is written in double
+quotes (see `setValue`), what was read as a plain `1234` stays a plain `1234`. A number or a
+boolean set as what it is (`yaml["port"].val(9999)`, `val(true)`) is written as it is. The
+indent of a node made by code is two spaces deeper than the node it is attached to with
+`setElement`, `appendElement`, `setElementValue` — a mapping made by hand and attached later
+gets its indent there, and its elements too.
+
+So what a program does with its file of settings goes right: read, change a value, add an
+element, write — and read it again, write it again: the same text (`test_write_read_write`, over
+every file of `fixed/`).
 
 ## Tests
 
