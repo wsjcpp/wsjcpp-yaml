@@ -82,3 +82,7 @@ target_compile_definitions(test_corpus PRIVATE
 # writes back with the expected text
 wsjcpp_yaml_list_files(fixed "the files that work" FIXED_FILES test_fixed_files.h)
 target_include_directories(test_fixed PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
+
+# A document read from a file, changed by code, written, read and written again: the same text,
+# over the files of fixed and of the corpus that the library reads
+target_include_directories(test_write_read_write PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")

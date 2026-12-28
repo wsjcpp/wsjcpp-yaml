@@ -8,5 +8,4 @@
 
 handmade/block_scalar.yml nothing
 handmade/broken.yml refused
-handmade/doc.yml round-trip
 handmade/tabs.yml refused

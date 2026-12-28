@@ -10,8 +10,9 @@ as soon as it does, the file leaves for `../fixed/` and becomes a test of ctest.
   and written back, not the bytes of the file.
 - `handmade/` — written by hand. Two files are not valid YAML on purpose, `broken.yml` and
   `tabs.yml`: they stay here, the library must go on refusing them. `block_scalar.yml` waits
-  for block scalars (`|` and `>`), `doc.yml` for the markers `---` and `...` to be written
-  back; the rest of what was here works and lies in `../fixed/`.
+  for block scalars (`|` and `>`); the rest of what was here works and lies in `../fixed/`
+  (`doc.yml` left when the markers `---` and `...` and the spaces before a `#` began to be
+  written back as they were).
 - `parts/` — the parts of a `config.yml` of `bo` one by one.
 
 ## To run it

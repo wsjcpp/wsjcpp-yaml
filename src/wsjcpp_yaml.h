@@ -107,8 +107,19 @@ public:
   void setPlaceInFile(const yaml_place_in_file &placeInFile);
 
   void setComment(const std::string &sComment);
+  // The spaces between the text of a line and the '#' of its comment, as they were in the file
+  // (one space for a comment made by code): a line with a comment is written back the way it
+  // was written
+  void set_comment_spacing(const std::string &sSpaces);
+  const std::string &comment_spacing() const {
+    return m_sSpacesBeforeComment;
+  }
   std::string getComment();
 
+  // The name of the node. A name made by code (the node was not read from a file) that can not
+  // stand in a YAML file as it is - it looks like a number or like null or a boolean, it starts
+  // with a sign of YAML, it holds ': ' or ' #' - is written in double quotes: the quotes are
+  // chosen here. A name read from a file keeps the way it was written
   void setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
   std::string getName();
   wsjcpp::WsjcppYamlQuotes getNameQuotes();
@@ -173,7 +184,16 @@ public:
 
   std::string getValue(); // contains only strings
 
+  // The value of the node, made by code. It is written so that it is read back as this text:
+  // a value that would be read as something else - a number, null, a boolean (yes, no, on, off
+  // and y, n count as booleans in YAML 1.1) - or that can not be written as it is (a line
+  // break in it, a sign of YAML in front, ': ' or ' #' in it) is written in double quotes,
+  // when no quotes were asked for
   void setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
+  // The value is written exactly with these quotes, none chosen for it: for the parser of the
+  // library (a value as it was written in the file, even when it looks like a number), and for
+  // a number or a boolean set by code as what it is (WsjcppYamlCursor::val(int) and the like)
+  void set_value_with_quotes(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes);
   wsjcpp::WsjcppYamlQuotes getValueQuotes();
 
   std::string getSerializedName();
@@ -200,6 +220,16 @@ private:
   // nothing are not in it), kept by setElement, removeElement and setName; rebuildIndex makes
   // it anew
   void rebuildIndex();
+  // The node was not read from a file: it has no line of a file (a clone keeps the line of the
+  // node it was made from)
+  bool made_by_code() const {
+    return m_placeInFile.getLine().empty();
+  }
+  // The indent of a node made by code: two spaces deeper than the node it was attached to
+  // (setElement, appendElement). The indents of a node read from a file were set by the parser
+  // (m_b_indent_set), they are kept
+  void default_indent();
+  bool m_b_indent_set;
   std::string TAG;
   IWsjcppYamlLog *m_pLog;
   WsjcppYamlNode *m_pParent;
@@ -212,6 +242,7 @@ private:
   std::string m_sName;
   wsjcpp::WsjcppYamlQuotes m_nNameQuotes;
   std::string m_sComment;
+  std::string m_sSpacesBeforeComment;
   int m_nNodeDiffIndent;
   std::string m_sNodeDiffIndent;
   int m_nNodeIndent;
@@ -396,6 +427,9 @@ private:
 
   WsjcppYamlNode *m_pRoot;
   std::vector<std::string> m_sLines;
+  // the document in the file began with '---' and ended with '...': it is written back with them
+  bool m_bStartMarker;
+  bool m_bEndMarker;
 };
 
 } // namespace wsjcpp
