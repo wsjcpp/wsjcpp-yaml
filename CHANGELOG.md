@@ -5,30 +5,21 @@ All notable changes to wsjcpp-yaml project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [v0.2.0] - 2026-12-?? (2026 Dec ??)
+## [v0.2.0] - 2026-12-29 (2026 Dec 29)
 
-- Renamed method setLogger to set_logger
-- Applied clang-format
-- The library is silent and the parser does not throw.
-- The nodes: a mapping keeps an index of its elements — `hasElement`, `getElement` and the new
-  `find_element` do not walk over all of them: a document of 18000 elements is read in a
-  fraction of a second (it took 10 seconds). `setElement` replaces the element a mapping has
-  under the name instead of throwing, and gives the element its name and its parent. `[]` and
-  `{}` are an array and a mapping without elements, written back as they are. New: `is_null`,
-  `is_int64` and `val_int64`, `get_elements` (the children without the empty lines), `clone` (a
-  deep copy — a node can not be copied: it owns its children), `append_element_map` and
-  `append_element_array`; `clear()` leaves an empty document, not a document without a root.
-  The new tests: test_perf_big_map, test_null_and_types, test_set_element_replace
-- Writer: preserve file formatting and properly quote generated values
-  * Auto-quote strings created in code if they could be misparsed as numbers, booleans, null, or invalid plain scalars (e.g., `setElementValue("port", "9999")` outputs `port: "9999"`). Values read from a file keep their original formatting, while typed `val()` overloads write unquoted primitives.
-  * Preserve `---` and `...` document markers as well as spacing before `#` comments (`doc.yml` now round-trips byte-for-byte and moves to `fixed/`).
-  * Calculate indentation for generated nodes when attaching them (`setElement`, `appendElement`), propagating it to child nodes.
-  * Fix indentation calculation for lines following an inline `--- key: value`.
-  * Add `test_write_quotes` and `test_write_read_write` tests to verify quoting and rou
-- The layer of values: `wsjcpp::yaml_value` — a document as plain values (`scalar`, `quoted`, `map`, `seq`; `find`, `set`, `remove`, `to_long_long`, `is_null`, `make_map`, `make_sequence`, `make_string`, `make_number`), `wsjcpp::parse(text, root, error)`, `wsjcpp::to_string(root)` (every key and every string in double quotes, a number as it is) and `wsjcpp::quote(text)`. A key that is there already is an error here. The new test: test_value_layer (a snapshot of 18000 files is read and written back in a fraction of a second).
-- The cursor makes the element that is not there yet (closes #40): `yaml["n1"].val("n0")` adds the element, `yaml["m"]["n1"].val("n0")` makes the mapping `m` on the way, `yaml["arr"][0].val("n0")` the array; nothing is made until a value is set through the cursor.
-- The cursor: `is_int()`, `is_float()`, `is_bool()`, `is_string()` (closes #46) — what the text of the value is; the getters `valInt()`, `valFloat()`, `valDouble()`, `valBool()` take what they say and throw on a value of another kind (a quoted `"123"` is a string now for `valInt()` too). `valBool()` takes `on` and `off` too. A float that is a whole number is written `2.0`, not `2.` (`2.` is not a number for a reader of YAML).
-- The helpers `WSJCPP_INT_TO_STR`, `WSJCPP_FLOAT_TO_STR`, `WSJCPP_DOUBLE_TO_STR` are static: the library has no symbol of its own outside `namespace wsjcpp`.
+### Highlights
+
+• 10x+ Faster Parsing: Added internal indexing for mappings — reading 18,000-element documents now takes a fraction of a second instead of 10s.
+• New Plain-Value API: Introduced wsjcpp::yaml_value along with wsjcpp::parse() and wsjcpp::to_string() for fast, lightweight data manipulation.
+• Smart Cursor Navigation: Chained assignments like yaml["map"]["arr"][0].val("x") now automatically create missing intermediate nodes (#40).
+• Byte-for-Byte Formatting Preservation: The writer now keeps --- / ... markers, comment spacing, empty []/{} blocks, and automatically quotes ambiguous strings.
+
+### Breaking Changes & Fixes
+
+• Renamed setLogger to set_logger and made the library silent (parser no longer throws).
+• Strict type checking in cursor getters (valInt() no longer accepts quoted strings like "123"), plus new is_*() type helpers (#46).
+• setElement now replaces existing keys instead of throwing, and clear() leaves an empty root.
+• Fixed indentation calculation, float serialization (2.0 instead of 2.), and eliminated global symbol leaks outside namespace wsjcpp.
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 
