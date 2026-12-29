@@ -27,6 +27,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include "wsjcpp_yaml.h"
 #include <algorithm>
 #include <cctype>
+#include <cerrno>
 #include <cstdlib>
 #include <fstream>
 #include <iomanip>
@@ -2985,6 +2986,318 @@ bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer,
     return false;
   }
   return true;
+}
+
+// ---------------------------------------------------------------------
+// the layer of values
+
+bool yaml_value::is_null() const {
+  return type == SCALAR && !quoted &&
+         (scalar.empty() || scalar == "null" || scalar == "Null" || scalar == "NULL" || scalar == "~");
+}
+
+yaml_value *yaml_value::find(const std::string &sKey) {
+  for (size_t i = 0; i < map.size(); i++) {
+    if (map[i].first == sKey) {
+      return &map[i].second;
+    }
+  }
+  return WSJCPP_NULL;
+}
+
+const yaml_value *yaml_value::find(const std::string &sKey) const {
+  for (size_t i = 0; i < map.size(); i++) {
+    if (map[i].first == sKey) {
+      return &map[i].second;
+    }
+  }
+  return WSJCPP_NULL;
+}
+
+void yaml_value::set(const std::string &sKey, const yaml_value &value) {
+  type = MAP;
+  for (size_t i = 0; i < map.size(); i++) {
+    if (map[i].first == sKey) {
+      map[i].second = value;
+      return;
+    }
+  }
+  map.push_back(std::make_pair(sKey, value));
+}
+
+bool yaml_value::remove(const std::string &sKey) {
+  for (size_t i = 0; i < map.size(); i++) {
+    if (map[i].first == sKey) {
+      map.erase(map.begin() + static_cast<long>(i));
+      return true;
+    }
+  }
+  return false;
+}
+
+bool yaml_value::to_long_long(long long &nValue) const {
+  // an integer as YAML knows it: a sign and nothing but digits (the way a number is written
+  // by make_number and by YAML), and it must fit in a long long
+  nValue = 0;
+  if (type != SCALAR || quoted || scalar.empty()) {
+    return false;
+  }
+  size_t nStart = (scalar[0] == '-' || scalar[0] == '+') ? 1 : 0;
+  if (nStart >= scalar.length()) {
+    return false; // the sign alone
+  }
+  for (size_t i = nStart; i < scalar.length(); i++) {
+    if (scalar[i] < '0' || scalar[i] > '9') {
+      return false;
+    }
+  }
+  errno = 0;
+  char *pEnd = WSJCPP_NULL;
+  long long nResult = std::strtoll(scalar.c_str(), &pEnd, 10);
+  if (errno != 0 || pEnd == WSJCPP_NULL || *pEnd != '\0') {
+    return false; // too big
+  }
+  nValue = nResult;
+  return true;
+}
+
+yaml_value yaml_value::make_map() {
+  yaml_value value;
+  value.type = MAP;
+  return value;
+}
+
+yaml_value yaml_value::make_sequence() {
+  yaml_value value;
+  value.type = SEQUENCE;
+  return value;
+}
+
+yaml_value yaml_value::make_string(const std::string &sText) {
+  yaml_value value;
+  value.type = SCALAR;
+  value.scalar = sText;
+  value.quoted = true;
+  return value;
+}
+
+yaml_value yaml_value::make_number(long long nNumber) {
+  yaml_value value;
+  value.type = SCALAR;
+  value.scalar = std::to_string(nNumber);
+  value.quoted = false;
+  return value;
+}
+
+// a number as hex, in lower case (the way the escapes of the double quoted scalar of the
+// layer of values are written)
+static std::string wsjcpp_yaml_hex_lower(unsigned int nValue, int nDigits) {
+  char sBuffer[16];
+  snprintf(sBuffer, sizeof(sBuffer), "%0*x", nDigits, nValue);
+  return std::string(sBuffer);
+}
+
+// The length of the utf-8 sequence that starts at nPos (and its code point); 0 when the bytes
+// are not a sequence
+static size_t wsjcpp_yaml_utf8_sequence_length(const std::string &s, size_t nPos, unsigned int &nCodePoint) {
+  unsigned char c = static_cast<unsigned char>(s[nPos]);
+  size_t nLength = 0;
+  unsigned int nCode = 0;
+  if (c < 0x80) {
+    nLength = 1;
+    nCode = c;
+  } else if ((c & 0xE0) == 0xC0) {
+    nLength = 2;
+    nCode = c & 0x1F;
+  } else if ((c & 0xF0) == 0xE0) {
+    nLength = 3;
+    nCode = c & 0x0F;
+  } else if ((c & 0xF8) == 0xF0) {
+    nLength = 4;
+    nCode = c & 0x07;
+  }
+  if (nLength == 0 || nPos + nLength > s.length()) {
+    return 0;
+  }
+  for (size_t i = 1; i < nLength; i++) {
+    unsigned char cNext = static_cast<unsigned char>(s[nPos + i]);
+    if ((cNext & 0xC0) != 0x80) {
+      return 0;
+    }
+    nCode = (nCode << 6) | (cNext & 0x3F);
+  }
+  nCodePoint = nCode;
+  return nLength;
+}
+
+std::string quote(const std::string &sValue) {
+  std::string sRet = "\"";
+  size_t i = 0;
+  while (i < sValue.length()) {
+    unsigned char c = static_cast<unsigned char>(sValue[i]);
+    if (c == '\\') {
+      sRet += "\\\\";
+      i++;
+    } else if (c == '"') {
+      sRet += "\\\"";
+      i++;
+    } else if (c == '\n') {
+      sRet += "\\n";
+      i++;
+    } else if (c == '\r') {
+      sRet += "\\r";
+      i++;
+    } else if (c == '\t') {
+      sRet += "\\t";
+      i++;
+    } else if (c < 0x20 || c == 0x7F) {
+      sRet += "\\x" + wsjcpp_yaml_hex_lower(c, 2);
+      i++;
+    } else if (c < 0x80) {
+      sRet += static_cast<char>(c);
+      i++;
+    } else {
+      // a sequence of utf-8: as it is, except the characters a YAML reader may take for
+      // something else (the controls of the second half, the byte order mark, the
+      // non-characters): they are written as \uXXXX
+      unsigned int nCodePoint = 0;
+      size_t nLength = wsjcpp_yaml_utf8_sequence_length(sValue, i, nCodePoint);
+      if (nLength == 0) {
+        sRet += "\\x" + wsjcpp_yaml_hex_lower(c, 2);
+        i++;
+      } else if ((nCodePoint >= 0x80 && nCodePoint <= 0x9F) || nCodePoint == 0xFEFF ||
+                 (nCodePoint >= 0xFFFE && nCodePoint <= 0xFFFF)) {
+        sRet += "\\u" + wsjcpp_yaml_hex_lower(nCodePoint, 4);
+        i += nLength;
+      } else {
+        sRet.append(sValue, i, nLength);
+        i += nLength;
+      }
+    }
+  }
+  sRet += "\"";
+  return sRet;
+}
+
+// The tree of nodes as plain values; the lines that hold nothing are left out
+static void wsjcpp_yaml_node_to_value(WsjcppYamlNode *pNode, yaml_value &value) {
+  if (pNode->isValue()) {
+    value.type = yaml_value::SCALAR;
+    value.scalar = pNode->getValue();
+    value.quoted = pNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE;
+    return;
+  }
+  if (pNode->isArray()) {
+    value.type = yaml_value::SEQUENCE;
+    std::vector<WsjcppYamlNode *> vItems = pNode->get_elements();
+    value.seq.resize(vItems.size());
+    for (size_t i = 0; i < vItems.size(); i++) {
+      wsjcpp_yaml_node_to_value(vItems[i], value.seq[i]);
+    }
+    return;
+  }
+  if (pNode->isMap()) {
+    value.type = yaml_value::MAP;
+    std::vector<WsjcppYamlNode *> vItems = pNode->get_elements();
+    for (size_t i = 0; i < vItems.size(); i++) {
+      yaml_value item;
+      wsjcpp_yaml_node_to_value(vItems[i], item);
+      value.map.push_back(std::make_pair(vItems[i]->getName(), item));
+    }
+    return;
+  }
+  // nothing after the colon: a scalar that says nothing
+  value.type = yaml_value::SCALAR;
+  value.scalar = "";
+  value.quoted = false;
+}
+
+bool parse(const std::string &sText, yaml_value &root, std::string &sError) {
+  WsjcppYaml yaml;
+  if (!yaml.loadFromString("yaml", sText, sError)) {
+    return false;
+  }
+  root = yaml_value();
+  wsjcpp_yaml_node_to_value(yaml.getRoot(), root);
+  return true;
+}
+
+// the values as a document
+
+static std::string wsjcpp_yaml_spaces(int nCount) {
+  return std::string(static_cast<size_t>(nCount), ' ');
+}
+
+static void wsjcpp_yaml_write_node(const yaml_value &node, int nIndent, std::string &sOut);
+
+static void wsjcpp_yaml_write_scalar(const yaml_value &value, std::string &sOut) {
+  sOut += value.quoted ? quote(value.scalar) : value.scalar;
+}
+
+static void wsjcpp_yaml_write_sequence(const yaml_value &node, int nIndent, std::string &sOut) {
+  for (size_t i = 0; i < node.seq.size(); i++) {
+    const yaml_value &item = node.seq[i];
+    sOut += wsjcpp_yaml_spaces(nIndent) + "- ";
+    if (item.is_scalar()) {
+      wsjcpp_yaml_write_scalar(item, sOut);
+      sOut += '\n';
+    } else if (item.is_sequence() && item.seq.empty()) {
+      sOut += "[]\n";
+    } else if (item.is_map() && item.map.empty()) {
+      sOut += "{}\n";
+    } else {
+      sOut += '\n';
+      wsjcpp_yaml_write_node(item, nIndent + 2, sOut);
+    }
+  }
+}
+
+static void wsjcpp_yaml_write_node(const yaml_value &node, int nIndent, std::string &sOut) {
+  if (node.is_scalar()) {
+    sOut += wsjcpp_yaml_spaces(nIndent);
+    wsjcpp_yaml_write_scalar(node, sOut);
+    sOut += '\n';
+    return;
+  }
+  if (node.is_sequence()) {
+    wsjcpp_yaml_write_sequence(node, nIndent, sOut);
+    return;
+  }
+  for (size_t i = 0; i < node.map.size(); i++) {
+    sOut += wsjcpp_yaml_spaces(nIndent) + quote(node.map[i].first) + ":";
+    const yaml_value &value = node.map[i].second;
+    if (value.is_scalar()) {
+      sOut += ' ';
+      wsjcpp_yaml_write_scalar(value, sOut);
+      sOut += '\n';
+    } else if (value.is_sequence()) {
+      if (value.seq.empty()) {
+        sOut += " []\n";
+      } else {
+        sOut += '\n';
+        wsjcpp_yaml_write_sequence(value, nIndent, sOut);
+      }
+    } else if (value.is_map()) {
+      if (value.map.empty()) {
+        sOut += " {}\n";
+      } else {
+        sOut += '\n';
+        wsjcpp_yaml_write_node(value, nIndent + 2, sOut);
+      }
+    }
+  }
+}
+
+std::string to_string(const yaml_value &root) {
+  std::string sOut;
+  if (root.is_map() && root.map.empty()) {
+    return "{}\n";
+  }
+  if (root.is_sequence() && root.seq.empty()) {
+    return "[]\n";
+  }
+  wsjcpp_yaml_write_node(root, 0, sOut);
+  return sOut;
 }
 
 } // namespace wsjcpp

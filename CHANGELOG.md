@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   * Calculate indentation for generated nodes when attaching them (`setElement`, `appendElement`), propagating it to child nodes.
   * Fix indentation calculation for lines following an inline `--- key: value`.
   * Add `test_write_quotes` and `test_write_read_write` tests to verify quoting and rou
+- The layer of values: `wsjcpp::yaml_value` — a document as plain values (`scalar`, `quoted`, `map`, `seq`; `find`, `set`, `remove`, `to_long_long`, `is_null`, `make_map`, `make_sequence`, `make_string`, `make_number`), `wsjcpp::parse(text, root, error)`, `wsjcpp::to_string(root)` (every key and every string in double quotes, a number as it is) and `wsjcpp::quote(text)`. A key that is there already is an error here. The new test: test_value_layer (a snapshot of 18000 files is read and written back in a fraction of a second).
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 

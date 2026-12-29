@@ -34,6 +34,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <stdlib.h>
 #include <string.h>
 #include <unordered_map>
+#include <utility>
 #include <vector>
 
 namespace wsjcpp {
@@ -431,6 +432,77 @@ private:
   bool m_bStartMarker;
   bool m_bEndMarker;
 };
+
+// ---------------------------------------------------------------------
+// the layer of values
+
+/*! \brief A document of YAML as plain values: what a program works with
+ *
+ *  Without the nodes, the comments and the way the file was written. A scalar keeps its text
+ *  without the quotes; 'quoted' says that it was quoted in the file, so it is a string,
+ *  whatever it looks like. A mapping holds its elements in the order of the document.
+ *
+ *      wsjcpp::yaml_value config;
+ *      std::string sError;
+ *      if (!wsjcpp::parse(sText, config, sError)) { ... }
+ *      if (config.find("port") != NULL) { ... }
+ *      config.set("port", wsjcpp::yaml_value::make_number(9999));
+ *      sText = wsjcpp::to_string(config);
+ */
+struct yaml_value {
+  enum type_t { SCALAR, MAP, SEQUENCE };
+
+  type_t type = SCALAR;
+  std::string scalar;                                  // SCALAR: the value without quotes
+  bool quoted = false;                                 // SCALAR: it was quoted, so it is a string, not a number
+  std::vector<std::pair<std::string, yaml_value>> map; // MAP: in the order of the document
+  std::vector<yaml_value> seq;                         // SEQUENCE
+
+  bool is_scalar() const {
+    return type == SCALAR;
+  }
+  bool is_map() const {
+    return type == MAP;
+  }
+  bool is_sequence() const {
+    return type == SEQUENCE;
+  }
+  // a scalar that says nothing: nothing after the colon, null, Null, NULL or ~ (not quoted) —
+  // what a mapping that is not written out looks like
+  bool is_null() const;
+
+  // MAP: the element with the key, or NULL when there is none
+  yaml_value *find(const std::string &sKey);
+  const yaml_value *find(const std::string &sKey) const;
+
+  // the node becomes a mapping (MAP): the element with the key is replaced, or appended
+  void set(const std::string &sKey, const yaml_value &value);
+
+  // MAP: remove the element; false when there is no such key
+  bool remove(const std::string &sKey);
+
+  // the scalar is an integer written without quotes: it is given, else false
+  bool to_long_long(long long &nValue) const;
+
+  static yaml_value make_map();
+  static yaml_value make_sequence();
+  // a string: it is written in double quotes, whatever it looks like
+  static yaml_value make_string(const std::string &sText);
+  // a number: it is written as it is
+  static yaml_value make_number(long long nNumber);
+};
+
+// A document is read into plain values. False and sError (with the line) when the document
+// can not be read — a key that is there already is an error too
+bool parse(const std::string &sText, yaml_value &root, std::string &sError);
+
+// The values as a document: every key and every string in double quotes, a number as it is,
+// a mapping two spaces deeper than its key, an array on the lines of its key, nothing as {}
+// or []. Read again, it gives the same values
+std::string to_string(const yaml_value &root);
+
+// the text as a double quoted scalar of YAML, with the escapes
+std::string quote(const std::string &sValue);
 
 } // namespace wsjcpp
 
