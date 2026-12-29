@@ -237,6 +237,14 @@ It's possible if definintion in yaml without value like a `some: ` - undefined n
 
 return `true` if node is a simple type with a value
 
+**`bool is_int() const;`**, **`bool is_float() const;`**, **`bool is_bool() const;`**, **`bool is_string() const;`**
+
+what the text of the value is: an integer written without quotes, a number with a point or an
+exponent, `yes` / `no` / `on` / `off` / `true` / `false`, or a string — a value that is none of
+the others. A quoted text is a string, whatever it looks like; null is none of them. The
+getters take what they say: `valInt()`, `valFloat()`, `valDouble()` and `valBool()` throw on a
+value of another kind
+
 **`bool isArray() const;`**
 
 return `true` if node is a array
@@ -281,7 +289,7 @@ set new string value
 
 **`int valInt();`**
 
-return value as integer
+return value as integer (`is_int()`), 0 if node is null
 
 **`WsjcppYamlCursor &val(int nValue);`**
 
@@ -289,7 +297,7 @@ set new integer value
 
 **`bool valBool();`**
 
-return value as integer
+return value as boolean: `yes`, `true`, `on` are true, `no`, `false`, `off` are false
 
 **`WsjcppYamlCursor &val(bool bValue);`**
 
@@ -310,6 +318,22 @@ example: `yaml["somearr"][0]`
 return node by index if current node is map
 
 example: `yaml["some_map"]["el1"]`
+
+An element that is not there yet gives a cursor that names it, and nothing is made until a
+value is set through it (closes #40):
+
+```cpp
+yaml["n1"].val("n0");        // n1: n0  - the element is added to the document
+yaml["m"]["n1"].val("n0");   // m:      - the mapping m is made on the way
+                             //   n1: n0
+yaml["arr"][0].val("n0");    // arr:    - and the array
+                             //   - n0
+```
+
+Until then the cursor is null (`isNull()`), as it always was for an element that is not there.
+A value set through the cursor is written the way `setValue` writes it: a string in quotes
+when it looks like something else (`yaml["n"].val("1234")` writes `n: "1234"`), a number or a
+boolean set as what it is is written as it is (`yaml["n"].val(1234)` writes `n: 1234`)
 
 ### the nodes (WsjcppYamlNode)
 

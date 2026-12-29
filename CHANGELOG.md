@@ -26,6 +26,9 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
   * Fix indentation calculation for lines following an inline `--- key: value`.
   * Add `test_write_quotes` and `test_write_read_write` tests to verify quoting and rou
 - The layer of values: `wsjcpp::yaml_value` — a document as plain values (`scalar`, `quoted`, `map`, `seq`; `find`, `set`, `remove`, `to_long_long`, `is_null`, `make_map`, `make_sequence`, `make_string`, `make_number`), `wsjcpp::parse(text, root, error)`, `wsjcpp::to_string(root)` (every key and every string in double quotes, a number as it is) and `wsjcpp::quote(text)`. A key that is there already is an error here. The new test: test_value_layer (a snapshot of 18000 files is read and written back in a fraction of a second).
+- The cursor makes the element that is not there yet (closes #40): `yaml["n1"].val("n0")` adds the element, `yaml["m"]["n1"].val("n0")` makes the mapping `m` on the way, `yaml["arr"][0].val("n0")` the array; nothing is made until a value is set through the cursor.
+- The cursor: `is_int()`, `is_float()`, `is_bool()`, `is_string()` (closes #46) — what the text of the value is; the getters `valInt()`, `valFloat()`, `valDouble()`, `valBool()` take what they say and throw on a value of another kind (a quoted `"123"` is a string now for `valInt()` too). `valBool()` takes `on` and `off` too. A float that is a whole number is written `2.0`, not `2.` (`2.` is not a number for a reader of YAML).
+- The helpers `WSJCPP_INT_TO_STR`, `WSJCPP_FLOAT_TO_STR`, `WSJCPP_DOUBLE_TO_STR` are static: the library has no symbol of its own outside `namespace wsjcpp`.
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
 
