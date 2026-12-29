@@ -309,6 +309,13 @@ public:
 
   // value
   bool isValue() const;
+  // what the text of the value is (a quoted text is a string, whatever it looks like):
+  // an integer written without quotes, a number with a point or an exponent, yes / no / on /
+  // off / true / false, or a string — a value that is none of the others (and not null)
+  bool is_int() const;
+  bool is_float() const;
+  bool is_bool() const;
+  bool is_string() const;
 
   // array
   bool isArray() const;
@@ -335,6 +342,8 @@ public:
   std::string valStr() const;
   WsjcppYamlCursor &val(const std::string &sValue);
   WsjcppYamlCursor &val(const char *sValue);
+  // the getters take what is_int, is_float, is_bool say and throw on a value of another
+  // kind (a quoted text is a string; a whole number is an int, not a float)
   int valInt() const;
   WsjcppYamlCursor &val(int nValue);
   float valFloat() const;
@@ -357,6 +366,10 @@ public:
     return valStr();
   };
 
+  // The element of a mapping (the item of an array). An element that is not there yet gives a
+  // cursor that names it: a value set through it makes the element (yaml["n1"].val("n0")),
+  // and a cursor that goes deeper through it makes a mapping (an array) of it
+  // (yaml["m"]["n1"].val("n0"), yaml["arr"][0].val("n0"))
   WsjcppYamlCursor operator[](int idx) const;
   WsjcppYamlCursor operator[](const std::string &sName) const;
   WsjcppYamlCursor operator[](const char *sName) const;
@@ -368,9 +381,22 @@ public:
 
 private:
   void initInstance(WsjcppYamlNode *pCurrentNode);
+  // a cursor for the element sName of the mapping pParent (the item idx of the array pParent)
+  // that is not there yet
+  WsjcppYamlCursor pendingElement(WsjcppYamlNode *pParent, const std::string &sName) const;
+  WsjcppYamlCursor pendingItem(WsjcppYamlNode *pParent, int idx) const;
+  // The element that was not there yet is made in its parent: a mapping (bAsArray: an array),
+  // or a value (nodeForValue); it becomes the current node. The current node, when nothing
+  // was pending
+  WsjcppYamlNode *makePending(bool bAsArray);
+  WsjcppYamlNode *nodeForValue();
 
   std::string TAG;
   WsjcppYamlNode *m_pCurrentNode;
+  bool m_bPending;
+  WsjcppYamlNode *m_pParentForNew;
+  std::string m_sNameForNew;
+  int m_nIndexForNew;
 };
 
 class WsjcppYaml : public IWsjcppYamlLog {

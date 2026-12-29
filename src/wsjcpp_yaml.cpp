@@ -38,7 +38,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 
 namespace wsjcpp {
 
-std::string WSJCPP_INT_TO_STR(int number) {
+static std::string WSJCPP_INT_TO_STR(int number) {
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   // TODO
   char buffer[] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -55,7 +55,7 @@ std::string WSJCPP_INT_TO_STR(int number) {
 #endif
 }
 
-std::string WSJCPP_FLOAT_TO_STR(float number) {
+static std::string WSJCPP_FLOAT_TO_STR(float number) {
   std::string ret;
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   // TODO
@@ -81,10 +81,13 @@ std::string WSJCPP_FLOAT_TO_STR(float number) {
     ).base(),
     ret.end()
   );
+  if (!ret.empty() && ret[ret.length() - 1] == '.') {
+    ret += "0"; // '1.' is not a number for a reader of YAML: '1.0' is
+  }
   return ret;
 }
 
-std::string WSJCPP_DOUBLE_TO_STR(double number) {
+static std::string WSJCPP_DOUBLE_TO_STR(double number) {
   std::string ret;
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   // TODO
@@ -110,6 +113,9 @@ std::string WSJCPP_DOUBLE_TO_STR(double number) {
     ).base(),
     ret.end()
   );
+  if (!ret.empty() && ret[ret.length() - 1] == '.') {
+    ret += "0"; // '1.' is not a number for a reader of YAML: '1.0' is
+  }
   return ret;
 }
 
@@ -1656,7 +1662,106 @@ WsjcppYamlCursor::~WsjcppYamlCursor() {
 
 void WsjcppYamlCursor::initInstance(WsjcppYamlNode *pCurrentNode) {
   m_pCurrentNode = pCurrentNode;
+  m_bPending = false;
+  m_pParentForNew = WSJCPP_NULL;
+  m_nIndexForNew = -1;
   TAG = "WsjcppYamlCursor";
+}
+
+WsjcppYamlCursor WsjcppYamlCursor::pendingElement(WsjcppYamlNode *pParent, const std::string &sName) const {
+  WsjcppYamlCursor cursor;
+  cursor.m_bPending = true;
+  cursor.m_pParentForNew = pParent;
+  cursor.m_sNameForNew = sName;
+  return cursor;
+}
+
+WsjcppYamlCursor WsjcppYamlCursor::pendingItem(WsjcppYamlNode *pParent, int idx) const {
+  WsjcppYamlCursor cursor;
+  cursor.m_bPending = true;
+  cursor.m_pParentForNew = pParent;
+  cursor.m_nIndexForNew = idx;
+  return cursor;
+}
+
+WsjcppYamlNode *WsjcppYamlCursor::makePending(bool bAsArray) {
+  if (!m_bPending) {
+    return m_pCurrentNode;
+  }
+  m_bPending = false;
+  yaml_place_in_file pl;
+  WsjcppYamlNode *pItem =
+    new WsjcppYamlNode(m_pParentForNew, WSJCPP_NULL, pl, bAsArray ? WSJCPP_YAML_NODE_ARRAY : WSJCPP_YAML_NODE_MAP);
+  if (m_nIndexForNew >= 0) {
+    m_pParentForNew->appendElement(pItem); // a new item of the array
+  } else {
+    m_pParentForNew->setElement(m_sNameForNew, pItem); // a new element of the mapping
+  }
+  m_pCurrentNode = pItem;
+  return m_pCurrentNode;
+}
+
+WsjcppYamlNode *WsjcppYamlCursor::nodeForValue() {
+  if (!m_bPending) {
+    return m_pCurrentNode;
+  }
+  m_bPending = false;
+  yaml_place_in_file pl;
+  WsjcppYamlNode *pItem = new WsjcppYamlNode(m_pParentForNew, WSJCPP_NULL, pl, WSJCPP_YAML_NODE_VALUE);
+  if (m_nIndexForNew >= 0) {
+    m_pParentForNew->appendElement(pItem); // a new item of the array
+  } else {
+    m_pParentForNew->setElement(m_sNameForNew, pItem); // a new element of the mapping
+  }
+  m_pCurrentNode = pItem;
+  return m_pCurrentNode;
+}
+
+bool WsjcppYamlCursor::is_int() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isValue() && m_pCurrentNode->is_int64();
+}
+
+bool WsjcppYamlCursor::is_float() const {
+  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->isValue() || this->is_int() ||
+      m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE) {
+    return false;
+  }
+  // a number with a point or an exponent, made of digits, a sign, a point and an exponent
+  std::string sValue = m_pCurrentNode->getValue();
+  bool bPointOrExponent = false;
+  for (size_t i = 0; i < sValue.length(); i++) {
+    char c = sValue[i];
+    if (c == '.' || c == 'e' || c == 'E') {
+      bPointOrExponent = true;
+    } else if (c < '0' || c > '9') {
+      if (c != '+' && c != '-') {
+        return false;
+      }
+    }
+  }
+  if (!bPointOrExponent) {
+    return false;
+  }
+  errno = 0;
+  char *pEnd = WSJCPP_NULL;
+  std::strtod(sValue.c_str(), &pEnd);
+  return pEnd != WSJCPP_NULL && *pEnd == '\0';
+}
+
+bool WsjcppYamlCursor::is_bool() const {
+  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->isValue() ||
+      m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE) {
+    return false;
+  }
+  std::string sValue = WsjcppYaml::toLower(m_pCurrentNode->getValue());
+  return sValue == "yes" || sValue == "no" || sValue == "on" || sValue == "off" || sValue == "true" ||
+         sValue == "false";
+}
+
+bool WsjcppYamlCursor::is_string() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isValue() && !m_pCurrentNode->is_null() &&
+         (m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE ||
+          (!this->is_int() && !this->is_float() && !this->is_bool()));
 }
 
 bool WsjcppYamlCursor::isNull() const {
@@ -1724,8 +1829,9 @@ std::string WsjcppYamlCursor::valStr() const {
 }
 
 WsjcppYamlCursor &WsjcppYamlCursor::val(const std::string &sValue) {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->setValue(sValue); // a string made by code: written so that it is read back as it
+  WsjcppYamlNode *pNode = this->nodeForValue(); // made, when the element was not there yet
+  if (pNode != WSJCPP_NULL) {
+    pNode->setValue(sValue); // a string made by code: written so that it is read back as it
   }
   return *this;
 }
@@ -1735,95 +1841,95 @@ WsjcppYamlCursor &WsjcppYamlCursor::val(const char *sValue) {
   return *this;
 }
 
+// the getters take what is_int, is_float and is_bool say: a quoted text is a string, a whole
+// number is an int (valInt), a number with a point or an exponent is a float (valFloat,
+// valDouble) — each of them throws on a value of another kind
+
 int WsjcppYamlCursor::valInt() const {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    std::string sValue = m_pCurrentNode->getValue();
-    sValue = WsjcppYaml::toLower(sValue);
-    int nValue = std::strtol(sValue.c_str(), WSJCPP_NULL, 10);
-    if (WSJCPP_INT_TO_STR(nValue) != sValue) {
-      throw std::runtime_error(
-        TAG + ": valInt, Element must be int but have a string" + m_pCurrentNode->getForLogFormat()
-      );
-    }
-    return nValue;
+  if (m_pCurrentNode == WSJCPP_NULL) {
+    return 0;
   }
-  return 0;
+  long long nValue = 0;
+  if (!m_pCurrentNode->isValue() || !m_pCurrentNode->is_int64()) {
+    throw std::runtime_error(
+      TAG + ": valInt, Element must be int (a plain integer) but have a string" + m_pCurrentNode->getForLogFormat()
+    );
+  }
+  m_pCurrentNode->val_int64(nValue);
+  if (nValue < -2147483648LL || nValue > 2147483647LL) {
+    throw std::runtime_error(TAG + ": valInt, the integer does not fit in an int" + m_pCurrentNode->getForLogFormat());
+  }
+  return static_cast<int>(nValue);
 }
 
 float WsjcppYamlCursor::valFloat() const {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    std::string sValue = m_pCurrentNode->getValue();
-    float nValue = std::stof(sValue);
-    std::string sExpectedValue = WSJCPP_FLOAT_TO_STR(nValue);
-    if (sExpectedValue != sValue) {
-      std::string error_msg = TAG + ": valInt, Element must be float but have a string" +
-                              m_pCurrentNode->getForLogFormat() + "', but expected value is '" + sExpectedValue + "'";
-      throw std::runtime_error(error_msg);
-    }
-    return nValue;
+  if (m_pCurrentNode == WSJCPP_NULL) {
+    return 0.0f;
   }
-  return 0.0f;
+  if (!this->is_float()) {
+    throw std::runtime_error(
+      TAG + ": valFloat, Element must be float (a plain number with a point or an exponent) but have a string" +
+      m_pCurrentNode->getForLogFormat()
+    );
+  }
+  return std::strtof(m_pCurrentNode->getValue().c_str(), WSJCPP_NULL);
+}
+
+double WsjcppYamlCursor::valDouble() const {
+  if (m_pCurrentNode == WSJCPP_NULL) {
+    return 0.0;
+  }
+  if (!this->is_float()) {
+    throw std::runtime_error(
+      TAG + ": valDouble, Element must be float (a plain number with a point or an exponent) but have a string" +
+      m_pCurrentNode->getForLogFormat()
+    );
+  }
+  return std::strtod(m_pCurrentNode->getValue().c_str(), WSJCPP_NULL);
 }
 
 WsjcppYamlCursor &WsjcppYamlCursor::val(float nValue) {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->set_value_with_quotes(WSJCPP_FLOAT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+  WsjcppYamlNode *pNode = this->nodeForValue();
+  if (pNode != WSJCPP_NULL) {
+    pNode->set_value_with_quotes(WSJCPP_FLOAT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
-double WsjcppYamlCursor::valDouble() const {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    std::string sValue = m_pCurrentNode->getValue();
-    double nValue = std::stod(sValue);
-    std::string sExpectedValue = WSJCPP_DOUBLE_TO_STR(nValue);
-    if (sExpectedValue != sValue) {
-      std::string error_msg = TAG + ": valInt, Element must be float but have a string '" +
-                              m_pCurrentNode->getForLogFormat() + "', but expected value is '" + sExpectedValue + "'";
-      throw std::runtime_error(error_msg);
-    }
-    return nValue;
-  }
-  return 0.0f;
-}
-
 WsjcppYamlCursor &WsjcppYamlCursor::val(double nValue) {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->set_value_with_quotes(WSJCPP_DOUBLE_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+  WsjcppYamlNode *pNode = this->nodeForValue();
+  if (pNode != WSJCPP_NULL) {
+    pNode->set_value_with_quotes(WSJCPP_DOUBLE_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
 WsjcppYamlCursor &WsjcppYamlCursor::val(int nValue) {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->set_value_with_quotes(WSJCPP_INT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+  WsjcppYamlNode *pNode = this->nodeForValue();
+  if (pNode != WSJCPP_NULL) {
+    pNode->set_value_with_quotes(WSJCPP_INT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
 bool WsjcppYamlCursor::valBool() const {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    std::string sValue = m_pCurrentNode->getValue();
-    sValue = WsjcppYaml::toLower(sValue);
-    if (sValue == "yes" || sValue == "true") {
-      return true;
-    } else if (sValue == "no" || sValue == "false") {
-      return false;
-    } else {
-      throw std::runtime_error(
-        TAG +
-        ": valBool, Element must be bool expected with ignore case like"
-        " 'yes', 'no', 'true', 'false' for " +
-        m_pCurrentNode->getForLogFormat()
-      );
-    }
+  if (m_pCurrentNode == WSJCPP_NULL) {
+    return false;
   }
-  return false;
+  if (!this->is_bool()) {
+    throw std::runtime_error(
+      TAG + ": valBool, Element must be bool written like 'yes', 'no', 'on', 'off', 'true', 'false'" +
+      m_pCurrentNode->getForLogFormat()
+    );
+  }
+  std::string sValue = WsjcppYaml::toLower(m_pCurrentNode->getValue());
+  return sValue == "yes" || sValue == "true" || sValue == "on";
 }
 
 WsjcppYamlCursor &WsjcppYamlCursor::val(bool bValue) {
-  if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->set_value_with_quotes((bValue ? "yes" : "no"), WSJCPP_YAML_QUOTES_NONE); // a boolean
+  WsjcppYamlNode *pNode = this->nodeForValue();
+  if (pNode != WSJCPP_NULL) {
+    pNode->set_value_with_quotes((bValue ? "yes" : "no"), WSJCPP_YAML_QUOTES_NONE); // a boolean
   }
   return *this;
 }
@@ -1833,25 +1939,33 @@ WsjcppYamlNode *WsjcppYamlCursor::node() {
 }
 
 WsjcppYamlCursor WsjcppYamlCursor::operator[](int idx) const {
-  if (m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isArray() && idx < m_pCurrentNode->getLength() && idx >= 0) {
-    return WsjcppYamlCursor(m_pCurrentNode->getElement(idx));
+  WsjcppYamlCursor cursor = *this;
+  WsjcppYamlNode *pNode = cursor.makePending(true); // the element named before is an array now
+  if (pNode != WSJCPP_NULL && pNode->isArray()) {
+    if (idx >= 0 && idx < pNode->getLength()) {
+      return WsjcppYamlCursor(pNode->getElement(idx));
+    }
+    if (idx == pNode->getLength()) {
+      return this->pendingItem(pNode, idx); // the next item, not there yet
+    }
   }
   return WsjcppYamlCursor();
 }
 
 WsjcppYamlCursor WsjcppYamlCursor::operator[](const std::string &sName) const {
-  if (m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isMap() && m_pCurrentNode->hasElement(sName)) {
-    return WsjcppYamlCursor(m_pCurrentNode->getElement(sName));
+  WsjcppYamlCursor cursor = *this;
+  WsjcppYamlNode *pNode = cursor.makePending(false); // the element named before is a mapping now
+  if (pNode != WSJCPP_NULL && (pNode->isMap() || pNode->isUndefined()) && !pNode->isEmpty()) {
+    if (pNode->isMap() && pNode->hasElement(sName)) {
+      return WsjcppYamlCursor(pNode->getElement(sName));
+    }
+    return this->pendingElement(pNode, sName); // not there yet
   }
   return WsjcppYamlCursor();
 }
 
 WsjcppYamlCursor WsjcppYamlCursor::operator[](const char *pName) const {
-  std::string sName(pName);
-  if (m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isMap() && m_pCurrentNode->hasElement(sName)) {
-    return WsjcppYamlCursor(m_pCurrentNode->getElement(sName));
-  }
-  return WsjcppYamlCursor();
+  return (*this)[std::string(pName)];
 }
 
 WsjcppYamlCursor &WsjcppYamlCursor::operator=(const char *sVal) {
