@@ -360,6 +360,61 @@ plain scalar (a line break, a tab, `: `, ` #`, an empty text), it is written in 
 The same for the name in `setName`. `set_value_with_quotes(sValue, nQuotes)` writes the value
 exactly with these quotes: the parser uses it, and `WsjcppYamlCursor::val(int)` and the like
 
+### the layer of values (yaml_value)
+
+A document as plain values — what a program works with, without the nodes, the comments and the
+way the file was written:
+
+```cpp
+#include <wsjcpp_yaml.h>
+
+wsjcpp::yaml_value config;
+std::string sError;
+if (!wsjcpp::parse(sText, config, sError)) {
+  std::cerr << "could not read the config: " << sError << std::endl; // with the line
+}
+const wsjcpp::yaml_value *pPort = config.find("port");
+long long nPort = 0;
+if (pPort != NULL && pPort->to_long_long(nPort)) {
+  std::cout << "the port is " << nPort << std::endl;
+}
+config.set("port", wsjcpp::yaml_value::make_number(9999));
+config.set("name", wsjcpp::yaml_value::make_string("1234")); // a string, whatever it looks like
+std::string sText = wsjcpp::to_string(config); // "port": 9999 ... "name": "1234"
+```
+
+**`bool parse(const std::string &sText, yaml_value &root, std::string &sError);`**
+
+the document is read into values; `false` and `sError` (with the line) when it can not be
+read — a key that is there already is an error too. A scalar keeps its text without the quotes
+(`scalar`), and `quoted` says that it was quoted: a string, whatever it looks like.
+`is_null()` is a scalar that says nothing (nothing after the colon, `null`, `~`). A mapping is
+`map` — the pairs of a key and a value, in the order of the document —, an array is `seq`.
+
+**`yaml_value *find(const std::string &sKey);`**, **`void set(const std::string &sKey, const yaml_value &value);`**, **`bool remove(const std::string &sKey);`**
+
+the element of a mapping (`NULL` when there is none; a `const` version too), replace it or
+append it, remove it
+
+**`bool to_long_long(long long &nValue) const;`**
+
+the scalar is an integer written without quotes
+
+**`static yaml_value make_map();`**, **`make_sequence();`**, **`make_string(const std::string &sText);`**, **`make_number(long long nNumber);`**
+
+a new value: a mapping, an array, a string (written in double quotes), a number (written as
+it is)
+
+**`std::string to_string(const yaml_value &root);`**
+
+the values as a document: every key and every string in double quotes, a number as it is, a
+mapping two spaces deeper than its key, an array on the lines of its key, nothing as `{}` or
+`[]`. Read again, it gives the same values
+
+**`std::string quote(const std::string &sValue);`**
+
+the text as a double quoted scalar, with the escapes
+
 ## What is read
 
 The block structure of YAML: mappings and sequences by the indentation, keys of any text
