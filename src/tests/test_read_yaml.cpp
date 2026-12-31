@@ -339,13 +339,17 @@ int main() {
     }
 
     sea5kg::yaml_node *pRedisPorts = pRedis->get_element("ports");
-    // TODO bug #17
-    if (pRedisPorts->is_value() != true) {
-      std::cerr << "services.redis.ports is value" << std::endl;
+    // a collection in one line is an array (issue #17)
+    if (pRedisPorts->is_array() != true) {
+      std::cerr << "services.redis.ports is array" << std::endl;
       return -1;
     }
-    if (pRedisPorts->get_value() != "[\"6379\"]") {
-      std::cerr << "services.redis.ports value" << std::endl;
+    if (pRedisPorts->get_length() != 1) {
+      std::cerr << "services.redis.ports size 1" << std::endl;
+      return -1;
+    }
+    if (pRedisPorts->get_element(0)->get_value() != "6379") {
+      std::cerr << "services.redis.ports val 0" << std::endl;
       return -1;
     }
 

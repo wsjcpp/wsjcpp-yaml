@@ -38,7 +38,9 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 namespace sea5kg {
 
-static std::string yaml_int_to_str(int number) {
+namespace yaml_helpers {
+
+static std::string int_to_str(int number) {
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   // TODO
   char buffer[] = {0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0, 0x0,
@@ -55,7 +57,7 @@ static std::string yaml_int_to_str(int number) {
 #endif
 }
 
-static std::string yaml_float_to_str(float number) {
+static std::string float_to_str(float number) {
   std::string ret;
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   // TODO
@@ -86,8 +88,6 @@ static std::string yaml_float_to_str(float number) {
   }
   return ret;
 }
-
-namespace yaml_helpers {
 
 static std::string double_to_str(double number) {
   std::string ret;
@@ -262,7 +262,7 @@ bool read_escape(const std::string &sValue, size_t &nPos, std::string &sRet, std
     int nDigits = c == 'x' ? 2 : (c == 'u' ? 4 : 8);
     unsigned int nCodePoint = 0;
     if (!yaml_helpers::read_hex(sValue, nPos, nDigits, nCodePoint)) {
-      sError = std::string("'\\") + c + "' is not followed by " + yaml_int_to_str(nDigits) + " hex digits";
+      sError = std::string("'\\") + c + "' is not followed by " + yaml_helpers::int_to_str(nDigits) + " hex digits";
       return false;
     }
     // a code point above 0xFFFF may be written as a pair of surrogates
@@ -407,7 +407,6 @@ void fold_break(const std::string &sRaw, size_t &nPos, std::string &sRet, size_t
   sRet += nEmptyLines == 0 ? " " : std::string(static_cast<size_t>(nEmptyLines), '\n');
 }
 
-
 // The content of a double quoted scalar: the quotes are not a part of it, the escapes are
 // decoded the way the YAML specification says (\\ \" \t \n \r \xXX \uXXXX \UXXXXXXXX and the
 // rest), and the line breaks of a scalar over several lines are folded. An unknown escape is
@@ -501,6 +500,73 @@ static std::string hex_lower(unsigned int nValue, int nDigits) {
   return std::string(sBuffer);
 }
 
+// The length of the utf-8 sequence that starts at nPos (and its code point); 0 when the bytes
+// are not a sequence
+static size_t utf8_sequence_length(const std::string &s, size_t nPos, unsigned int &nCodePoint) {
+  unsigned char c = static_cast<unsigned char>(s[nPos]);
+  size_t nLength = 0;
+  unsigned int nCode = 0;
+  if (c < 0x80) {
+    nLength = 1;
+    nCode = c;
+  } else if ((c & 0xE0) == 0xC0) {
+    nLength = 2;
+    nCode = c & 0x1F;
+  } else if ((c & 0xF0) == 0xE0) {
+    nLength = 3;
+    nCode = c & 0x0F;
+  } else if ((c & 0xF8) == 0xF0) {
+    nLength = 4;
+    nCode = c & 0x07;
+  }
+  if (nLength == 0 || nPos + nLength > s.length()) {
+    return 0;
+  }
+  for (size_t i = 1; i < nLength; i++) {
+    unsigned char cNext = static_cast<unsigned char>(s[nPos + i]);
+    if ((cNext & 0xC0) != 0x80) {
+      return 0;
+    }
+    nCode = (nCode << 6) | (cNext & 0x3F);
+  }
+  nCodePoint = nCode;
+  return nLength;
+}
+
+
+// The tree of nodes as plain values; the lines that hold nothing are left out
+static void node_to_value(yaml_node *pNode, yaml_value &value) {
+  if (pNode->is_value()) {
+    value.type = yaml_value::SCALAR;
+    value.scalar = pNode->get_value();
+    value.quoted = pNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE;
+    return;
+  }
+  if (pNode->is_array()) {
+    value.type = yaml_value::SEQUENCE;
+    std::vector<yaml_node *> vItems = pNode->get_elements();
+    value.seq.resize(vItems.size());
+    for (size_t i = 0; i < vItems.size(); i++) {
+      yaml_helpers::node_to_value(vItems[i], value.seq[i]);
+    }
+    return;
+  }
+  if (pNode->is_map()) {
+    value.type = yaml_value::MAP;
+    std::vector<yaml_node *> vItems = pNode->get_elements();
+    for (size_t i = 0; i < vItems.size(); i++) {
+      yaml_value item;
+      yaml_helpers::node_to_value(vItems[i], item);
+      value.map.push_back(std::make_pair(vItems[i]->get_name(), item));
+    }
+    return;
+  }
+  // nothing after the colon: a scalar that says nothing
+  value.type = yaml_value::SCALAR;
+  value.scalar = "";
+  value.quoted = false;
+}
+
 } // namespace yaml_helpers
 
 // ---------------------------------------------------------------------
@@ -543,7 +609,7 @@ void yaml_place_in_file::set_line(const std::string &sLine) {
 }
 
 std::string yaml_place_in_file::get_for_log_format() {
-  return "(" + m_filename + ":" + yaml_int_to_str(m_line_number + 1) + "): " + m_line;
+  return "(" + m_filename + ":" + yaml_helpers::int_to_str(m_line_number + 1) + "): " + m_line;
 }
 
 // ---------------------------------------------------------------------
@@ -568,6 +634,8 @@ yaml_node::yaml_node(
   m_nNameQuotes = SEA5KG_YAML_QUOTES_NONE;
   m_sSpacesBeforeComment = " ";
   m_b_indent_set = false;
+  m_bFlow = false;
+  m_bFlowDirty = false;
   this->default_indent(); // a node made by code: two spaces deeper than the node it is attached to
   // TODO get child indent
 
@@ -608,6 +676,7 @@ std::string yaml_node::get_comment() {
 }
 
 void yaml_node::set_name(const std::string &sName, yaml_quotes nNameQuotes) {
+  this->mark_flow_dirty(); // a collection in one line that holds this node changed
   if (nNameQuotes == SEA5KG_YAML_QUOTES_NONE && this->made_by_code() && yaml_helpers::needs_quotes(sName)) {
     nNameQuotes = SEA5KG_YAML_QUOTES_DOUBLE; // a name made by code that can not stand as it is
   }
@@ -778,6 +847,9 @@ yaml_node *yaml_node::clone(yaml_node *pParent) {
   pCopy->m_sNodeDiffIndent = m_sNodeDiffIndent;
   pCopy->m_nNodeIndent = m_nNodeIndent;
   pCopy->m_b_indent_set = m_b_indent_set;
+  pCopy->m_bFlow = m_bFlow;
+  pCopy->m_bFlowDirty = m_bFlowDirty;
+  pCopy->m_sFlowText = m_sFlowText;
   for (size_t i = 0; i < m_vObjects.size(); i++) {
     pCopy->m_vObjects.push_back(m_vObjects[i]->clone(pCopy));
   }
@@ -786,6 +858,7 @@ yaml_node *yaml_node::clone(yaml_node *pParent) {
 }
 
 bool yaml_node::set_element(const std::string &sName, yaml_node *pItem) {
+  this->mark_flow_dirty(); // the collection is changed
   if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
     m_nItemType = SEA5KG_YAML_NODE_MAP; // change item type to map on first element
   }
@@ -838,6 +911,7 @@ void yaml_node::default_indent() {
 }
 
 bool yaml_node::remove_element(const std::string &sName) {
+  this->mark_flow_dirty(); // the collection is changed
   if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": remove_element: Element must be map");
   }
@@ -868,10 +942,7 @@ std::vector<std::string> yaml_node::get_keys() {
 }
 
 bool yaml_node::set_element_value(
-  const std::string &sName,
-  const std::string &sValue,
-  yaml_quotes nNameQuotes,
-  yaml_quotes nValueQuotes
+  const std::string &sName, const std::string &sValue, yaml_quotes nNameQuotes, yaml_quotes nValueQuotes
 ) {
   if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
     m_nItemType = SEA5KG_YAML_NODE_MAP; // change item type to map on first element
@@ -975,7 +1046,7 @@ yaml_node *yaml_node::get_element(int i) {
   }
   if (pItem == YAML_NULL) {
     throw std::runtime_error(
-      TAG + ": get_element(" + yaml_int_to_str(i) + "), Out of range in array for '" +
+      TAG + ": get_element(" + yaml_helpers::int_to_str(i) + "), Out of range in array for '" +
       this->get_place_in_file().get_line() + "'"
     );
   }
@@ -996,6 +1067,7 @@ yaml_node *yaml_node::find_array_element_where_has(const std::string &sKey, cons
 }
 
 bool yaml_node::append_element(yaml_node *pNode) {
+  this->mark_flow_dirty(); // the collection is changed
   if (pNode->is_empty()) {
     m_vObjects.push_back(pNode); // TODO clone object
     return true;
@@ -1012,7 +1084,7 @@ bool yaml_node::append_element(yaml_node *pNode) {
       pNode->get_node_type_as_string() +
       "\n"
       "    line=" +
-      yaml_int_to_str(pNode->get_line_number()) +
+      yaml_helpers::int_to_str(pNode->get_line_number()) +
       ")\n"
       " To element (must be array) \n" +
       this->get_for_log_format()
@@ -1057,6 +1129,7 @@ yaml_node *yaml_node::append_element_array() {
 }
 
 bool yaml_node::remove_element(int i) {
+  this->mark_flow_dirty(); // the collection is changed
   if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": remove_element, Element must be array for " + this->get_for_log_format());
   }
@@ -1073,7 +1146,7 @@ bool yaml_node::remove_element(int i) {
   }
   if (pItem == YAML_NULL) {
     throw std::runtime_error(
-      TAG + ": remove_element(" + yaml_int_to_str(i) + "), Out of range in array for '" +
+      TAG + ": remove_element(" + yaml_helpers::int_to_str(i) + "), Out of range in array for '" +
       this->get_place_in_file().get_line() + "'"
     );
   }
@@ -1100,6 +1173,7 @@ std::string yaml_node::get_value() {
 }
 
 void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
+  this->mark_flow_dirty(); // a collection in one line that holds this node changed
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value, Element must be value for " + this->get_for_log_format());
   }
@@ -1114,6 +1188,7 @@ void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
 }
 
 void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes) {
+  this->mark_flow_dirty(); // a collection in one line that holds this node changed
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value_with_quotes, Element must be value for " + this->get_for_log_format());
   }
@@ -1124,6 +1199,20 @@ void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQu
   }
   m_nValueQuotes = nQuotes;
   m_sValue = sValue;
+}
+
+void yaml_node::set_flow_from_file(const std::string &sFlowText) {
+  m_bFlow = true;
+  m_bFlowDirty = false;
+  m_sFlowText = sFlowText;
+}
+
+void yaml_node::mark_flow_dirty() {
+  // this node and every node it is in: the text of a collection in one line that holds a
+  // changed node does not describe it any more
+  for (yaml_node *pNode = this; pNode != YAML_NULL; pNode = pNode->get_parent()) {
+    pNode->m_bFlowDirty = true;
+  }
 }
 
 yaml_quotes yaml_node::get_value_quotes() {
@@ -1144,6 +1233,15 @@ std::string yaml_node::get_serialized_name() {
 
 std::string yaml_node::toString(std::string sIndent) {
   std::string sRet = "";
+  if (this->is_flow()) {
+    // a collection in one line, not changed by code: as it was written (the comment of the
+    // line stands after it, when the node is the root)
+    sRet = m_sFlowText;
+    if (m_pParent == YAML_NULL && m_comment.length() > 0) {
+      sRet += m_sSpacesBeforeComment + "# " + m_comment;
+    }
+    return sRet;
+  }
   if (this->is_value()) {
     if (m_nValueQuotes == SEA5KG_YAML_QUOTES_DOUBLE) {
       sRet = "\"" + escaping_string(m_sValue) + "\"";
@@ -1182,6 +1280,12 @@ std::string yaml_node::toString(std::string sIndent) {
         // std::string sVal = pNode->toString(sIndent + pNode->get_string_node_last_indent());
         std::string sVal = pNode->toString(sIndent);
         sRet += sVal;
+      } else if (pNode->is_flow()) {
+        // an item that is a collection in one line, not changed by code
+        sRet += sIndent + pNode->get_string_node_last_indent() + "- " + pNode->flow_text();
+        if (pNode->get_comment().length() > 0) {
+          sRet += pNode->comment_spacing() + "# " + pNode->get_comment();
+        }
       } else if (pNode->is_map()) {
         sRet += sIndent + pNode->get_string_node_last_indent();
         if (pNode->get_keys().empty()) {
@@ -1226,6 +1330,14 @@ std::string yaml_node::toString(std::string sIndent) {
           if (pNode->has_objects()) {
             sRet += "\n" + pNode->toString();
             remove_last_char_new_line(sRet);
+          }
+        } else if (pNode->is_flow()) {
+          // the value is a collection in one line, not changed by code: as it was written,
+          // the comment of the line after it
+          sRet += sIndent + pNode->get_string_node_last_indent() + pNode->get_serialized_name() + ":" + " " +
+                  pNode->flow_text();
+          if (pNode->get_comment().length() > 0) {
+            sRet += pNode->comment_spacing() + "# " + pNode->get_comment();
           }
         } else if (pNode->is_array() || pNode->is_map()) {
           sRet += sIndent + pNode->get_string_node_last_indent() + pNode->get_serialized_name() + ":";
@@ -1610,7 +1722,9 @@ int yaml_cursor::val_int() const {
   }
   m_pCurrentNode->val_int64(nValue);
   if (nValue < -2147483648LL || nValue > 2147483647LL) {
-    throw std::runtime_error(TAG + ": val_int, the integer does not fit in an int" + m_pCurrentNode->get_for_log_format());
+    throw std::runtime_error(
+      TAG + ": val_int, the integer does not fit in an int" + m_pCurrentNode->get_for_log_format()
+    );
   }
   return static_cast<int>(nValue);
 }
@@ -1644,7 +1758,7 @@ double yaml_cursor::val_double() const {
 yaml_cursor &yaml_cursor::val(float nValue) {
   yaml_node *pNode = this->node_for_value();
   if (pNode != YAML_NULL) {
-    pNode->set_value_with_quotes(yaml_float_to_str(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
+    pNode->set_value_with_quotes(yaml_helpers::float_to_str(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
@@ -1660,7 +1774,7 @@ yaml_cursor &yaml_cursor::val(double nValue) {
 yaml_cursor &yaml_cursor::val(int nValue) {
   yaml_node *pNode = this->node_for_value();
   if (pNode != YAML_NULL) {
-    pNode->set_value_with_quotes(yaml_int_to_str(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
+    pNode->set_value_with_quotes(yaml_helpers::int_to_str(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
@@ -1685,6 +1799,36 @@ yaml_cursor &yaml_cursor::val(bool bValue) {
     pNode->set_value_with_quotes((bValue ? "yes" : "no"), SEA5KG_YAML_QUOTES_NONE); // a boolean
   }
   return *this;
+}
+
+std::string yaml_cursor::get_current_node_path() {
+  // from the node up to the root, then the other way round
+  std::vector<std::string> vParts;
+  yaml_node *pNode = m_pCurrentNode;
+  while (pNode != NULL && pNode->get_parent() != NULL) {
+    yaml_node *pParent = pNode->get_parent();
+    if (pParent->is_array()) {
+      // the index of the item among the items (the lines that hold nothing are not items),
+      // the way the array gives it to operator[]
+      std::vector<yaml_node *> vItems = pParent->get_elements();
+      int nIndex = -1;
+      for (size_t i = 0; i < vItems.size(); i++) {
+        if (vItems[i] == pNode) {
+          nIndex = static_cast<int>(i);
+          break;
+        }
+      }
+      vParts.push_back("[" + std::to_string(nIndex) + "]");
+    } else {
+      vParts.push_back("/" + pNode->get_name());
+    }
+    pNode = pParent;
+  }
+  std::string sRet;
+  for (int i = static_cast<int>(vParts.size()) - 1; i >= 0; i--) {
+    sRet += vParts[i];
+  }
+  return sRet.empty() ? "" : sRet.substr(1);
 }
 
 yaml_node *yaml_cursor::node() {
@@ -1931,18 +2075,305 @@ struct WsjcppYamlSourceLine {
   bool bHasKey;                     // the line is 'key: …' (or an array item holds a mapping: '- key: …')
   std::string sValue; // the value as written, with the quotes when it is quoted; a scalar over several lines holds '\n'
   bool bHasValue;     // there is a scalar on the line: after the key, or the line is a scalar
-  bool bEmptyArray;   // the value on the line is '[]'
-  bool bEmptyMap;     // the value on the line is '{}'
+  bool bFlow; // the value on the line is a collection in one line: sValue is its text, from the bracket to its pair
 
   WsjcppYamlSourceLine()
       : nLine(0), nIndent(0), bEmpty(true), bExplicitKey(false), bExplicitValue(false), nContentColumn(0),
-        bHasKey(false), bHasValue(false), bEmptyArray(false), bEmptyMap(false) {
+        bHasKey(false), bHasValue(false), bFlow(false) {
   }
 
-  // the line holds a value: a scalar, or an empty array or mapping
+  // the line holds a value: a scalar, or a collection in one line
   bool hasValue() const {
-    return bHasValue || bEmptyArray || bEmptyMap;
+    return bHasValue;
   }
+};
+
+// A collection written in one line (issue #17): '["6379"]', '{a: 1}', '[a, {b: 1}]', with the
+// scalars plain, in single and in double quotes, and a mapping of one pair inside an array
+// ('[a: 1, b: 2]'). The text is taken apart from the bracket to its pair. pParent is NULL when
+// the text is only checked (the reader does it, to name the line of an error); else the
+// collection becomes an array (a mapping) with its elements, as the node pParent
+class WsjcppYamlFlowParser {
+public:
+  WsjcppYamlFlowParser(
+    const std::string &sText, yaml_node *pParent, yaml_logger *pLog, const yaml_place_in_file &placeInFile
+  )
+      : m_sText(sText), m_nPos(0), m_pParent(pParent), m_pLog(pLog), m_placeInFile(placeInFile) {
+  }
+
+  // The collection from the first character; false and sWhat when the text is not one
+  bool parse(std::string &sWhat) {
+    return this->parseCollection(m_pParent, sWhat);
+  }
+
+  // the position just after the collection
+  size_t pos() const {
+    return m_nPos;
+  }
+
+private:
+  void skipSpaces() {
+    while (m_nPos < m_sText.length() && (m_sText[m_nPos] == ' ' || m_sText[m_nPos] == '\t')) {
+      m_nPos++;
+    }
+  }
+
+  bool isFlowIndicator(char c) const {
+    return c == ',' || c == '[' || c == ']' || c == '{' || c == '}';
+  }
+
+  // A new node of the collection in one line, on the line of it (so it is not a node made by
+  // code: the way it was written is kept)
+  yaml_node *newNode(yaml_node *pParent, yaml_node_type nType) const {
+    return new yaml_node(pParent, m_pLog, m_placeInFile, nType);
+  }
+
+  // The element of an array is attached to it
+  void attachItem(yaml_node *pArray, yaml_node *pItem) const {
+    pArray->append_element(pItem);
+  }
+
+  // The value of a key is attached to the mapping, with the name and the quotes of the key
+  void attachValue(yaml_node *pMap, const std::string &sKey, yaml_quotes nKeyQuotes, yaml_node *pValue) const {
+    pValue->set_name(sKey, nKeyQuotes);
+    pMap->set_element(sKey, pValue);
+  }
+
+  // '[' … ']' makes pNode an array, '{' … '}' a mapping, with the elements between the
+  // brackets (NULL: the text is only checked). What stands between the brackets of the whole
+  // text is kept on the node (from the first character to the closing bracket)
+  bool parseCollection(yaml_node *pNode, std::string &sWhat) {
+    size_t nStart = m_nPos;
+    char cOpen = m_sText[m_nPos];
+    char cClose = (cOpen == '[') ? ']' : '}';
+    std::vector<std::string> vKeys; // the keys read so far: a key twice is an error
+    m_nPos++;
+    if (pNode != YAML_NULL) {
+      if (cOpen == '[') {
+        pNode->do_array();
+      } else {
+        pNode->do_map();
+      }
+    }
+    this->skipSpaces();
+    if (m_nPos < m_sText.length() && m_sText[m_nPos] == cClose) {
+      m_nPos++; // nothing between the brackets: an array (a mapping) without elements
+      return this->nodeRead(pNode, nStart);
+    }
+    for (;;) {
+      this->skipSpaces();
+      if (m_nPos >= m_sText.length()) {
+        sWhat = std::string("a collection in one line is not closed: '") + cClose + "' is missing";
+        return false;
+      }
+      if (m_sText[m_nPos] == cClose) {
+        m_nPos++; // the comma before the closing bracket: the last element is the one before
+        break;
+      }
+      bool bOk = (cOpen == '[') ? this->parseEntry(pNode, sWhat) : this->parsePair(pNode, vKeys, sWhat);
+      if (!bOk) {
+        return false;
+      }
+      this->skipSpaces();
+      if (m_nPos >= m_sText.length()) {
+        sWhat = std::string("a collection in one line is not closed: '") + cClose + "' is missing";
+        return false;
+      }
+      char c = m_sText[m_nPos];
+      if (c == ',') {
+        m_nPos++; // the next element (a comma before the closing bracket is allowed too)
+        continue;
+      }
+      if (c == cClose) {
+        m_nPos++;
+        break;
+      }
+      sWhat = std::string("expected ',' or '") + cClose + "' in the collection in one line, but found '" + c + "'";
+      return false;
+    }
+    return this->nodeRead(pNode, nStart);
+  }
+
+  bool nodeRead(yaml_node *pNode, size_t nStart) {
+    if (pNode != YAML_NULL) {
+      pNode->set_flow_from_file(m_sText.substr(nStart, m_nPos - nStart));
+    }
+    return true;
+  }
+
+  // An element of an array: a scalar, a collection — or 'key: value', a mapping of one pair
+  bool parseEntry(yaml_node *pArray, std::string &sWhat) {
+    char c = m_sText[m_nPos];
+    if (c == '[' || c == '{') {
+      yaml_node *pItem = this->newNode(pArray, SEA5KG_YAML_NODE_UNDEFINED);
+      if (pArray != YAML_NULL) {
+        this->attachItem(pArray, pItem);
+      }
+      return this->parseCollection(pItem, sWhat);
+    }
+    std::string sValue;
+    yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE;
+    if (!this->parseScalar(sValue, nQuotes, sWhat)) {
+      return false;
+    }
+    this->skipSpaces();
+    if (m_nPos < m_sText.length() && m_sText[m_nPos] == ':' &&
+        (m_nPos + 1 >= m_sText.length() || m_sText[m_nPos + 1] == ' ' || isFlowIndicator(m_sText[m_nPos + 1]))) {
+      // 'key: value': the element is a mapping of one pair
+      m_nPos++;
+      yaml_node *pItem = YAML_NULL;
+      if (pArray != YAML_NULL) {
+        pItem = this->newNode(pArray, SEA5KG_YAML_NODE_UNDEFINED);
+        this->attachItem(pArray, pItem);
+        pItem->do_map();
+      }
+      return this->parsePairValue(pItem, sValue, nQuotes, sWhat);
+    }
+    if (pArray != YAML_NULL) {
+      yaml_node *pItem = this->newNode(pArray, SEA5KG_YAML_NODE_VALUE);
+      this->attachItem(pArray, pItem);
+      pItem->set_value_with_quotes(sValue, nQuotes);
+    }
+    return true;
+  }
+
+  // 'key: value' of a mapping in one line: the key is a scalar (a collection as a key is not
+  // read), the value is a scalar, a collection, or nothing (null)
+  bool parsePair(yaml_node *pMap, std::vector<std::string> &vKeys, std::string &sWhat) {
+    char c = m_sText[m_nPos];
+    if (c == '[' || c == '{') {
+      sWhat = "a key of a mapping in one line must be a scalar, not a collection";
+      return false;
+    }
+    std::string sKey;
+    yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE;
+    if (!this->parseScalar(sKey, nQuotes, sWhat)) {
+      return false;
+    }
+    if (std::find(vKeys.begin(), vKeys.end(), sKey) != vKeys.end()) {
+      sWhat = "the key '" + sKey + "' is already there in the mapping in one line";
+      return false;
+    }
+    vKeys.push_back(sKey);
+    this->skipSpaces();
+    if (m_nPos >= m_sText.length() || m_sText[m_nPos] != ':') {
+      sWhat = "expected ': value' in the mapping in one line";
+      return false;
+    }
+    m_nPos++;
+    return this->parsePairValue(pMap, sKey, nQuotes, sWhat);
+  }
+
+  // What stands after 'key:' — the value is attached to pMap (NULL: only checked)
+  bool parsePairValue(yaml_node *pMap, const std::string &sKey, yaml_quotes nKeyQuotes, std::string &sWhat) {
+    this->skipSpaces();
+    if (m_nPos < m_sText.length() && (m_sText[m_nPos] == '[' || m_sText[m_nPos] == '{')) {
+      yaml_node *pValue = YAML_NULL;
+      if (pMap != YAML_NULL) {
+        pValue = this->newNode(pMap, SEA5KG_YAML_NODE_UNDEFINED);
+        this->attachValue(pMap, sKey, nKeyQuotes, pValue);
+      }
+      return this->parseCollection(pValue, sWhat);
+    }
+    // nothing before the comma or the closing bracket: a scalar that says nothing
+    if (m_nPos >= m_sText.length() || m_sText[m_nPos] == ',' || m_sText[m_nPos] == '}') {
+      if (pMap != YAML_NULL) {
+        yaml_node *pValue = this->newNode(pMap, SEA5KG_YAML_NODE_VALUE);
+        this->attachValue(pMap, sKey, nKeyQuotes, pValue);
+        pValue->set_value_with_quotes("", SEA5KG_YAML_QUOTES_NONE);
+      }
+      return true;
+    }
+    std::string sValue;
+    yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE;
+    if (!this->parseScalar(sValue, nQuotes, sWhat)) {
+      return false;
+    }
+    if (pMap != YAML_NULL) {
+      yaml_node *pValue = this->newNode(pMap, SEA5KG_YAML_NODE_VALUE);
+      this->attachValue(pMap, sKey, nKeyQuotes, pValue);
+      pValue->set_value_with_quotes(sValue, nQuotes);
+    }
+    return true;
+  }
+
+  // A scalar of a collection in one line: in double quotes (with the escapes), in single
+  // quotes (with '' for a quote), or plain — up to a comma, a bracket, ': ' or ' #'
+  bool parseScalar(std::string &sValue, yaml_quotes &nQuotes, std::string &sWhat) {
+    char c = m_sText[m_nPos];
+    if (c == '"' || c == '\'') {
+      size_t nEnd = m_nPos + 1;
+      bool bClosed = false;
+      while (nEnd < m_sText.length()) {
+        char d = m_sText[nEnd];
+        if (c == '"' && d == '\\' && nEnd + 1 < m_sText.length()) {
+          nEnd += 2; // an escape: the next character belongs to it
+          continue;
+        }
+        if (c == '\'' && d == '\'' && nEnd + 1 < m_sText.length() && m_sText[nEnd + 1] == '\'') {
+          nEnd += 2; // '' is a quote inside the single quotes
+          continue;
+        }
+        nEnd++;
+        if (d == c) {
+          bClosed = true;
+          break;
+        }
+      }
+      if (!bClosed) {
+        sWhat = (c == '"') ? "a double quoted scalar in the collection in one line is not closed"
+                           : "a single quoted scalar in the collection in one line is not closed";
+        return false;
+      }
+      std::string sRaw = m_sText.substr(m_nPos, nEnd - m_nPos);
+      std::string sDecodeError;
+      if (c == '"') {
+        if (!yaml_helpers::decode_double_quoted(sRaw, sValue, sDecodeError)) {
+          sWhat = sDecodeError;
+          return false;
+        }
+        nQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
+      } else {
+        sValue = yaml_helpers::decode_single_quoted(sRaw);
+        nQuotes = SEA5KG_YAML_QUOTES_SINGLE;
+      }
+      m_nPos = nEnd;
+      return true;
+    }
+    if (isFlowIndicator(c)) {
+      // nothing: a scalar that says nothing (between commas, or before a closing bracket)
+      sValue = "";
+      nQuotes = SEA5KG_YAML_QUOTES_NONE;
+      return true;
+    }
+    size_t nEnd = m_nPos;
+    while (nEnd < m_sText.length()) {
+      char d = m_sText[nEnd];
+      if (isFlowIndicator(d)) {
+        break;
+      }
+      if (d == ':' &&
+          (nEnd + 1 >= m_sText.length() || m_sText[nEnd + 1] == ' ' || isFlowIndicator(m_sText[nEnd + 1]))) {
+        break; // the ':' after a key
+      }
+      if (d == '#' && nEnd > m_nPos && m_sText[nEnd - 1] == ' ') {
+        sWhat = "a comment inside a collection in one line is not read: the collection has to end on its line";
+        return false;
+      }
+      nEnd++;
+    }
+    std::string sPlain = m_sText.substr(m_nPos, nEnd - m_nPos);
+    sValue = yaml::trim(sPlain);
+    nQuotes = SEA5KG_YAML_QUOTES_NONE;
+    m_nPos = nEnd;
+    return true;
+  }
+
+  std::string m_sText;
+  size_t m_nPos;
+  yaml_node *m_pParent;
+  yaml_logger *m_pLog;
+  yaml_place_in_file m_placeInFile;
 };
 
 // Reads the lines of the file one by one
@@ -1973,7 +2404,7 @@ public:
         return true;
       }
       if (sContent[0] == '\t') {
-        sError = "line " + yaml_int_to_str(line.nLine + 1) + ": a tab may not be used for indentation";
+        sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a tab may not be used for indentation";
         return false;
       }
       if (sContent[0] == '#') {
@@ -1990,7 +2421,7 @@ public:
           return false;
         }
         if (m_bContentSeen) {
-          sError = "line " + yaml_int_to_str(line.nLine + 1) + ": a second document in the file is not supported";
+          sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a second document in the file is not supported";
           return false;
         }
         if (sContent == "---") {
@@ -2017,7 +2448,7 @@ public:
         line.nIndent = 0;
       } else if (m_nBaseIndent > 0) {
         if (line.nIndent < m_nBaseIndent) {
-          sError = "line " + yaml_int_to_str(line.nLine + 1) +
+          sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) +
                    ": the line is less indented than the start of the document (after '---')";
           return false;
         }
@@ -2053,6 +2484,11 @@ public:
         return true; // '-' alone: the item is a block on the following lines, or nothing
       }
       if (line.bExplicitKey) {
+        if (m_sRest[0] == '[' || m_sRest[0] == '{') {
+          sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) +
+                   ": a collection in one line as a key ('? [a, b]') is not read: the key has to be a scalar";
+          return false;
+        }
         // the key takes the rest of the line
         line.bHasKey = true;
         if (m_sRest[0] == '"' || m_sRest[0] == '\'') {
@@ -2093,6 +2529,11 @@ public:
         line.sValue = sRaw;
         line.bHasValue = true;
         return true;
+      }
+      // a collection in one line as the root of the document (or as an item of an array): the
+      // colons inside it are not the colons of keys
+      if (m_sRest[0] == '[' || m_sRest[0] == '{') {
+        return this->readValuePart(line, sError);
       }
       // a plain line: 'key: value' — the colon is followed by a space or ends the
       // line — or a scalar (a comment ends it: ' #')
@@ -2163,7 +2604,7 @@ public:
       return true;
     }
     if (m_sRest[0] != '#') {
-      sError = "line " + yaml_int_to_str(line.nLine + 1) + ": a text stands after a quoted scalar";
+      sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a text stands after a quoted scalar";
       return false;
     }
     std::string sComment = m_sRest.substr(1);
@@ -2211,14 +2652,14 @@ public:
         std::string sValue;
         std::string sDecodeError;
         if (cQuote == '"' && !yaml_helpers::decode_double_quoted(sRaw, sValue, sDecodeError)) {
-          sError = "line " + yaml_int_to_str(nLine + 1) + ": " + sDecodeError;
+          sError = "line " + yaml_helpers::int_to_str(nLine + 1) + ": " + sDecodeError;
           return false;
         }
         return true;
       }
       // the scalar goes over the next line of the file
       if (m_nPos >= m_vLines.size()) {
-        sError = "line " + yaml_int_to_str(nLine + 1) + ": the quoted scalar is not closed";
+        sError = "line " + yaml_helpers::int_to_str(nLine + 1) + ": the quoted scalar is not closed";
         return false;
       }
       m_sRest = m_vLines[m_nPos];
@@ -2255,21 +2696,22 @@ public:
       return true;
     }
     if (m_sRest[0] == '[' || m_sRest[0] == '{') {
-      if (m_sRest == "[]") {
-        line.bEmptyArray = true; // an empty array
-      } else if (m_sRest == "{}") {
-        line.bEmptyMap = true; // an empty mapping
-      } else {
-        // a collection in one line ('["6379"]'): it is kept as it is written — the
-        // value is the text of it (a collection in one line is not taken apart yet)
-        line.sValue = m_sRest;
-        line.bHasValue = true;
+      // a collection in one line ('["6379"]', '{a: 1}'): from the bracket to its pair; the
+      // tree builder takes it apart. Here it is checked, to name the line of an error
+      std::string sWhat;
+      WsjcppYamlFlowParser parser(m_sRest, YAML_NULL, YAML_NULL, yaml_place_in_file());
+      if (!parser.parse(sWhat)) {
+        sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": " + sWhat;
+        return false;
       }
-      m_sRest = "";
-      return true;
+      line.sValue = m_sRest.substr(0, parser.pos());
+      line.bHasValue = true;
+      line.bFlow = true;
+      m_sRest = m_sRest.substr(parser.pos());
+      return this->skipSpacesAndComment(line, sError);
     }
     if ((m_sRest[0] == '|' || m_sRest[0] == '>') && m_sRest.find_first_not_of("|>0123456789+- ") == std::string::npos) {
-      sError = "line " + yaml_int_to_str(line.nLine + 1) + ": a block scalar (| or >) is not supported yet";
+      sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a block scalar (| or >) is not supported yet";
       return false;
     }
     // a plain scalar: up to ' #', maybe over several lines of the file
@@ -2363,9 +2805,7 @@ public:
 // Builds the tree from the lines of the file
 class WsjcppYamlTreeBuilder {
 public:
-  WsjcppYamlTreeBuilder(
-    yaml *pYaml, const std::string &sFileName, const std::vector<WsjcppYamlSourceLine> &vLines
-  )
+  WsjcppYamlTreeBuilder(yaml *pYaml, const std::string &sFileName, const std::vector<WsjcppYamlSourceLine> &vLines)
       : m_pYaml(pYaml), m_sFileName(sFileName), m_vLines(vLines), m_nPos(0) {
   }
 
@@ -2439,7 +2879,7 @@ private:
 
   void fail(const WsjcppYamlSourceLine &line, const std::string &sWhat) {
     if (m_sError.empty()) {
-      m_sError = "line " + yaml_int_to_str(line.nLine + 1) + ": " + sWhat;
+      m_sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": " + sWhat;
     }
   }
 
@@ -2451,16 +2891,14 @@ private:
   }
 
   // The scalar of the line (it has one) as the value of pNode
-  // The value the line holds becomes the value of pNode (a fresh undefined node): '[]' is an
-  // empty array, '{}' is an empty mapping, the rest is a scalar
+  // The value the line holds becomes the value of pNode (a fresh undefined node): a scalar,
+  // or a collection in one line — an array (a mapping) with its elements, which keeps the text
+  // of the collection to be written back the way it was (it was checked by the reader)
   void applyScalar(yaml_node *pNode, const WsjcppYamlSourceLine &line) {
-    if (line.bEmptyArray) {
-      pNode->do_array();
-      this->commentFromLine(pNode, line);
-      return;
-    }
-    if (line.bEmptyMap) {
-      pNode->do_map();
+    if (line.bFlow) {
+      std::string sWhat;
+      WsjcppYamlFlowParser parser(line.sValue, pNode, m_pYaml, this->place(line));
+      parser.parse(sWhat);
       this->commentFromLine(pNode, line);
       return;
     }
@@ -2563,7 +3001,7 @@ private:
       this->fail(
         line,
         "the key '" + sName + "' is already there, on the line " +
-          yaml_int_to_str(pMap->get_element(sName)->get_line_number() + 1)
+          yaml_helpers::int_to_str(pMap->get_element(sName)->get_line_number() + 1)
       );
       return false;
     }
@@ -2598,7 +3036,7 @@ private:
       this->fail(
         keyLine,
         "the key '" + sName + "' is already there, on the line " +
-          yaml_int_to_str(pMap->get_element(sName)->get_line_number() + 1)
+          yaml_helpers::int_to_str(pMap->get_element(sName)->get_line_number() + 1)
       );
       return false;
     }
@@ -2738,11 +3176,7 @@ private:
   // is the array of the items: the array begins on this line, its first item stands
   // after that '-'
   bool startArrayOnLine(
-    yaml_node *pNode,
-    const WsjcppYamlSourceLine &line,
-    int nNodeColumn,
-    const std::vector<int> &vIndents,
-    size_t nDash
+    yaml_node *pNode, const WsjcppYamlSourceLine &line, int nNodeColumn, const std::vector<int> &vIndents, size_t nDash
   ) {
     pNode->do_array();
     int nItemColumn = line.vDashes[nDash];
@@ -2760,8 +3194,7 @@ private:
   // nNodeColumn): its value is what stands on the following lines, deeper — or an array
   // on the same column as the node (bArrayOnColumn: PyYAML writes an array under its key
   // this way); or there is nothing, and the node stays undefined (null)
-  bool
-  fillFromNextLines(yaml_node *pNode, int nNodeColumn, const std::vector<int> &vIndents, bool bArrayOnColumn) {
+  bool fillFromNextLines(yaml_node *pNode, int nNodeColumn, const std::vector<int> &vIndents, bool bArrayOnColumn) {
     size_t nNext = m_nPos;
     while (nNext < m_vLines.size() && m_vLines[nNext].bEmpty) {
       nNext++;
@@ -2941,39 +3374,6 @@ yaml_value yaml_value::make_number(long long nNumber) {
   return value;
 }
 
-// The length of the utf-8 sequence that starts at nPos (and its code point); 0 when the bytes
-// are not a sequence
-static size_t wsjcpp_yaml_utf8_sequence_length(const std::string &s, size_t nPos, unsigned int &nCodePoint) {
-  unsigned char c = static_cast<unsigned char>(s[nPos]);
-  size_t nLength = 0;
-  unsigned int nCode = 0;
-  if (c < 0x80) {
-    nLength = 1;
-    nCode = c;
-  } else if ((c & 0xE0) == 0xC0) {
-    nLength = 2;
-    nCode = c & 0x1F;
-  } else if ((c & 0xF0) == 0xE0) {
-    nLength = 3;
-    nCode = c & 0x0F;
-  } else if ((c & 0xF8) == 0xF0) {
-    nLength = 4;
-    nCode = c & 0x07;
-  }
-  if (nLength == 0 || nPos + nLength > s.length()) {
-    return 0;
-  }
-  for (size_t i = 1; i < nLength; i++) {
-    unsigned char cNext = static_cast<unsigned char>(s[nPos + i]);
-    if ((cNext & 0xC0) != 0x80) {
-      return 0;
-    }
-    nCode = (nCode << 6) | (cNext & 0x3F);
-  }
-  nCodePoint = nCode;
-  return nLength;
-}
-
 std::string quote(const std::string &sValue) {
   std::string sRet = "\"";
   size_t i = 0;
@@ -3005,7 +3405,7 @@ std::string quote(const std::string &sValue) {
       // something else (the controls of the second half, the byte order mark, the
       // non-characters): they are written as \uXXXX
       unsigned int nCodePoint = 0;
-      size_t nLength = wsjcpp_yaml_utf8_sequence_length(sValue, i, nCodePoint);
+      size_t nLength = yaml_helpers::utf8_sequence_length(sValue, i, nCodePoint);
       if (nLength == 0) {
         sRet += "\\x" + yaml_helpers::hex_lower(c, 2);
         i++;
@@ -3023,46 +3423,13 @@ std::string quote(const std::string &sValue) {
   return sRet;
 }
 
-// The tree of nodes as plain values; the lines that hold nothing are left out
-static void wsjcpp_yaml_node_to_value(yaml_node *pNode, yaml_value &value) {
-  if (pNode->is_value()) {
-    value.type = yaml_value::SCALAR;
-    value.scalar = pNode->get_value();
-    value.quoted = pNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE;
-    return;
-  }
-  if (pNode->is_array()) {
-    value.type = yaml_value::SEQUENCE;
-    std::vector<yaml_node *> vItems = pNode->get_elements();
-    value.seq.resize(vItems.size());
-    for (size_t i = 0; i < vItems.size(); i++) {
-      wsjcpp_yaml_node_to_value(vItems[i], value.seq[i]);
-    }
-    return;
-  }
-  if (pNode->is_map()) {
-    value.type = yaml_value::MAP;
-    std::vector<yaml_node *> vItems = pNode->get_elements();
-    for (size_t i = 0; i < vItems.size(); i++) {
-      yaml_value item;
-      wsjcpp_yaml_node_to_value(vItems[i], item);
-      value.map.push_back(std::make_pair(vItems[i]->get_name(), item));
-    }
-    return;
-  }
-  // nothing after the colon: a scalar that says nothing
-  value.type = yaml_value::SCALAR;
-  value.scalar = "";
-  value.quoted = false;
-}
-
 bool parse(const std::string &sText, yaml_value &root, std::string &sError) {
   yaml yaml;
   if (!yaml.load_from_string("yaml", sText, sError)) {
     return false;
   }
   root = yaml_value();
-  wsjcpp_yaml_node_to_value(yaml.get_root(), root);
+  yaml_helpers::node_to_value(yaml.get_root(), root);
   return true;
 }
 

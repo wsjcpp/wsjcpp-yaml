@@ -9,3 +9,4 @@
 handmade/block_scalar.yml nothing
 handmade/broken.yml refused
 handmade/tabs.yml refused
+pyyaml/flow_style_wrapped.yml nothing

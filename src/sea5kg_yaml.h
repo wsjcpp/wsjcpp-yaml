@@ -80,9 +80,7 @@ public:
 
 class yaml_node {
 public:
-  yaml_node(
-    yaml_node *pParent, yaml_logger *pLog, const yaml_place_in_file &placeInFile, yaml_node_type nItemType
-  );
+  yaml_node(yaml_node *pParent, yaml_logger *pLog, const yaml_place_in_file &placeInFile, yaml_node_type nItemType);
   ~yaml_node();
   // the node owns its children: a copy would delete them twice — there is clone()
   yaml_node(const yaml_node &) = delete;
@@ -185,6 +183,19 @@ public:
   void set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes);
   yaml_quotes get_value_quotes();
 
+  // The node was read as a collection written in one line ('["6379"]', '{a: 1}'): it is an
+  // array (a mapping) with its elements, and it is written back the way it was written — as
+  // long as nothing in it is changed by code; then it is written the block way, like a
+  // collection made by code
+  bool is_flow() const {
+    return m_bFlow && !m_bFlowDirty;
+  }
+  const std::string &flow_text() const {
+    return m_sFlowText;
+  }
+  // For the parser of the library: the text of the collection in one line the node was read as
+  void set_flow_from_file(const std::string &sFlowText);
+
   std::string get_serialized_name();
   std::string toString(std::string sIndent = "");
   std::string get_node_type_as_string();
@@ -219,6 +230,12 @@ private:
   // (m_b_indent_set), they are kept
   void default_indent();
   bool m_b_indent_set;
+  // the collection in one line the node was read as, and whether it was changed by code since
+  // (then every collection in one line it is a part of is changed too)
+  void mark_flow_dirty();
+  bool m_bFlow;
+  bool m_bFlowDirty;
+  std::string m_sFlowText;
   std::string TAG;
   yaml_logger *m_pLog;
   yaml_node *m_pParent;
@@ -295,6 +312,11 @@ public:
 
   // node
   yaml_node *node();
+
+  // The way from the root of the document to the node: the names of the mappings through a
+  // slash, an item of an array as [index] — 'server/ports[1]', 'list[3]/name'. Nothing for the
+  // root, and for an element that is not there
+  std::string get_current_node_path();
 
   operator int() const {
     return int(val_int());

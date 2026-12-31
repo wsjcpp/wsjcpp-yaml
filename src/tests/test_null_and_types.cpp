@@ -28,8 +28,8 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 // array and a mapping without elements — written back as they are
 
 #include <iostream>
-#include <string>
 #include <sea5kg_yaml.h>
+#include <string>
 
 #include "helpers.h"
 
@@ -71,7 +71,9 @@ int main() {
   check(pRoot->get_element("tilde")->is_null(), "~ is a value that is not there");
   check(!pRoot->get_element("quoted_null")->is_null(), "'null' in quotes is the text null, a value");
   check(!pRoot->get_element("quoted_empty")->is_null(), "\"\" in quotes is an empty text, a value");
-  check(!pRoot->get_element("zero")->is_null() && !pRoot->get_element("false_text")->is_null(), "0 and false are values");
+  check(
+    !pRoot->get_element("zero")->is_null() && !pRoot->get_element("false_text")->is_null(), "0 and false are values"
+  );
   check(
     !pRoot->get_element("empty_array")->is_null() && !pRoot->get_element("empty_map")->is_null(),
     "an empty array and an empty mapping are values"
@@ -124,12 +126,22 @@ int main() {
     );
   }
 
-  // a collection in one line that is not empty is kept as the text of the value
+  // a collection in one line that is not empty is an array (a mapping) with its elements
   {
     sea5kg::yaml flow;
     loadYaml(flow, "ports: [\"6379\"]\nsome: {a: 1, b: 2}\n", "collections in one line");
-    checkValue(flow, "ports", "[\"6379\"]");
-    checkValue(flow, "some", "{a: 1, b: 2}");
+    check(
+      flow.get_root()->get_element("ports") != NULL && flow.get_root()->get_element("ports")->is_array() &&
+        flow.get_root()->get_element("ports")->get_length() == 1 &&
+        flow.get_root()->get_element("ports")->get_element(0)->get_value() == "6379",
+      "a collection in one line is an array"
+    );
+    check(
+      flow.get_root()->get_element("some") != NULL && flow.get_root()->get_element("some")->is_map() &&
+        flow.get_root()->get_element("some")->get_element("b") != NULL &&
+        flow.get_root()->get_element("some")->get_element("b")->get_value() == "2",
+      "a mapping in one line is a mapping"
+    );
   }
 
   // the integers
@@ -179,7 +191,8 @@ int main() {
     "abc, 12a, 1.5 and the sign alone are not integers"
   );
   check(
-    !pNumbers->get_element("nothing")->is_int64() && !pNumbers->get_element("nothing")->val_int64(nValue) && nValue == 0,
+    !pNumbers->get_element("nothing")->is_int64() && !pNumbers->get_element("nothing")->val_int64(nValue) &&
+      nValue == 0,
     "a value that is not there is not an integer (and val_int64 gives 0)"
   );
   check(!pNumbers->get_element("quoted")->is_int64(), "'123' in quotes is the text 123, not an integer");

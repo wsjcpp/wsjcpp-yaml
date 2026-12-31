@@ -324,6 +324,12 @@ set new boolean value
 
 return pointer to node
 
+**`std::string get_current_node_path();`**
+
+the way from the root of the document to the node the cursor is on: the names of the mappings
+through a slash, an item of an array as `[index]` — `server/ports[1]`, `list[3]/name`. Nothing
+for the root, and for an element that is not there
+
 **`yaml_cursor operator[](int idx) const;`**
 
 return node by index if current node is array
@@ -466,9 +472,17 @@ The block structure of YAML: mappings and sequences by the indentation, keys of 
 (quoted too, or written as `? key` with `: value` on the next line), scalars plain, in single
 and in double quotes with all the escapes, a scalar over several lines of the file. `---` and
 `...` may stand around the document, and the document may be a mapping, an array or a scalar.
-What is not read yet: a block scalar (`|`, `>`), and a collection written in one line (`[a, b]`,
-`{a: 1}`) is kept as the text of the value. A key that is there already is an error, and every
-error of a file names its line.
+
+A collection written in one line (closes #17): `ports: ["6379"]`, `expose: [5432, 6379]`,
+`environment: {A: 1, "b c": [x, {d: e}]}`, nested as deep as it goes, with the scalars plain, in
+single and in double quotes, and a mapping of one pair inside an array (`[a: 1, b: 2]`) — it is
+an array (a mapping) with its elements, as the value of a key, as an item of an array, or as the
+root of the document. A key that is there already is an error (in one line too), and every error
+of a file names its line.
+
+What is not read yet: a block scalar (`|`, `>`); a collection in one line that goes over
+several lines of the file (PyYAML wraps one longer than 80 columns — `yaml.dump(...,
+width=1000)` does not); a collection as a key (`? [a, b]`).
 
 ## What is written
 
@@ -480,6 +494,12 @@ boolean set as what it is (`yaml["port"].val(9999)`, `val(true)`) is written as 
 indent of a node made by code is two spaces deeper than the node it is attached to with
 `set_element`, `append_element`, `set_element_value` — a mapping made by hand and attached later
 gets its indent there, and its elements too.
+
+A collection in one line that was read from the file is written back the way it was written —
+`[ 1 , 2 ]` with its spaces, `["6379"]` with the quotes — as long as nothing in it is changed by
+code; as soon as an element is added, removed or changed (in a collection inside it too), the
+collection is written the block way, like one made by code. `is_flow()` says whether a node is
+still written in one line, `flow_text()` is its text.
 
 So what a program does with its file of settings goes right: read, change a value, add an
 element, write — and read it again, write it again: the same text (`test_write_read_write`, over

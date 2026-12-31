@@ -1,0 +1,1 @@
+{empty_list: [], empty_map: {}, mapping: {a: 1, b: [2, 3]}, mixed: [1, 2.5, a b, null, true], ports: ['6379']}

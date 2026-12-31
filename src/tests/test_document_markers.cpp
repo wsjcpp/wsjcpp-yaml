@@ -29,8 +29,8 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 // a file is skipped
 
 #include <iostream>
-#include <string>
 #include <sea5kg_yaml.h>
+#include <string>
 
 #include "helpers.h"
 
@@ -117,7 +117,9 @@ int main() {
     sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.load_from_string("empty.yml", "", sError);
-    check(bLoaded && yaml.get_root()->is_map() && yaml.get_root()->get_keys().empty(), "an empty file is an empty mapping");
+    check(
+      bLoaded && yaml.get_root()->is_map() && yaml.get_root()->get_keys().empty(), "an empty file is an empty mapping"
+    );
     bLoaded = yaml.load_from_string("empty.yml", "\n\n  \n", sError);
     check(
       bLoaded && yaml.get_root()->is_map() && yaml.get_root()->get_keys().empty(),
@@ -153,7 +155,8 @@ int main() {
     if (bLoaded) {
       checkValue(yaml, "bo_version", "v0.2.2");
       check(
-        yaml.get_root()->get_element("bo_version")->get_comment() == "a trailing comment", "doc.yml: the trailing comment"
+        yaml.get_root()->get_element("bo_version")->get_comment() == "a trailing comment",
+        "doc.yml: the trailing comment"
       );
       check(
         yaml.get_root()->get_element("empty")->is_undefined(),
@@ -165,8 +168,18 @@ int main() {
         yaml.get_root()->get_element("list")->is_array() && yaml.get_root()->get_element("list")->get_length() == 2,
         "doc.yml: the list"
       );
-      checkValue(yaml, "flow", "[a, b]");
-      checkValue(yaml, "mapflow", "{x: 1}");
+      check(
+        yaml.get_root()->get_element("flow") != NULL && yaml.get_root()->get_element("flow")->is_array() &&
+          yaml.get_root()->get_element("flow")->get_length() == 2 &&
+          yaml.get_root()->get_element("flow")->get_element(0)->get_value() == "a",
+        "doc.yml: a collection in one line is an array"
+      );
+      check(
+        yaml.get_root()->get_element("mapflow") != NULL && yaml.get_root()->get_element("mapflow")->is_map() &&
+          yaml.get_root()->get_element("mapflow")->get_element("x") != NULL &&
+          yaml.get_root()->get_element("mapflow")->get_element("x")->get_value() == "1",
+        "doc.yml: a mapping in one line is a mapping"
+      );
     }
   }
   return testResult();

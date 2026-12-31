@@ -31,10 +31,10 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include <cstdio>
 #include <iostream>
+#include <sea5kg_yaml.h>
 #include <sstream>
 #include <string>
 #include <vector>
-#include <sea5kg_yaml.h>
 
 #include "helpers.h"
 
@@ -153,6 +153,8 @@ int main() {
     "a: |\n  text\n",
     "list:\n- a: 1\n  a: 2\n",
     "a: 1\n---\nb: 2\n",
+    "a: [1, 2\n",
+    "a: [1 2: 3\n",
   };
   for (unsigned int i = 0; i < sizeof(aBad) / sizeof(aBad[0]); i++) {
     bool bLoaded = true;

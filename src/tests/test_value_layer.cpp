@@ -30,10 +30,10 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include <chrono>
 #include <iostream>
+#include <sea5kg_yaml.h>
 #include <sstream>
 #include <string>
 #include <vector>
-#include <sea5kg_yaml.h>
 
 #include "helpers.h"
 
@@ -136,8 +136,9 @@ int main() {
         "[] is an empty array"
       );
       check(
-        root.find("flow") != NULL && root.find("flow")->is_scalar() && root.find("flow")->scalar == "[a, b]",
-        "a collection in one line is the text of the value"
+        root.find("flow") != NULL && root.find("flow")->is_sequence() && root.find("flow")->seq.size() == 2 &&
+          root.find("flow")->seq[0].scalar == "a",
+        "a collection in one line is an array"
       );
       // an array with everything in it
       const yaml_value *pList = root.find("list");
