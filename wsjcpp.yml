@@ -1,14 +1,14 @@
 wsjcpp_version: v0.2.4
 cmake_minimum_required: 3.16
 cmake_cxx_standard: 11
-name: wsjcpp-yaml
+name: sea5kg-yaml
 version: v0.2.0
 description: Read/Write yaml files
-issues: https://github.com/wsjcpp/wsjcpp-yaml/issues
+issues: https://github.com/sea5kg/sea5kg-yaml/issues
 
 repositories:
   - type: main
-    url: "https://github.com/wsjcpp/wsjcpp-yaml"
+    url: "https://github.com/sea5kg/sea5kg-yaml"
 keywords:
   - c++
   - yaml
@@ -21,10 +21,10 @@ authors:
     email: mrseakg@gmail.com
 
 distribution:
-  - source-file: src/wsjcpp_yaml.cpp
-    target-file: wsjcpp_yaml.cpp
+  - source-file: src/sea5kg_yaml.cpp
+    target-file: sea5kg_yaml.cpp
     type: "source-code"
-  - source-file: src/wsjcpp_yaml.h
-    target-file: wsjcpp_yaml.h
+  - source-file: src/sea5kg_yaml.h
+    target-file: sea5kg_yaml.h
     type: "source-code"
 

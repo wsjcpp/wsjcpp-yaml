@@ -6,7 +6,7 @@
         <Base>True</Base>
         <Config Condition="'$(Config)'==''">Debug</Config>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
-        <ProjectName Condition="'$(ProjectName)'==''">wsjcpp-yaml</ProjectName>
+        <ProjectName Condition="'$(ProjectName)'==''">sea5kg-yaml</ProjectName>
         <TargetedPlatforms>1048579</TargetedPlatforms>
         <AppType>Console</AppType>
     </PropertyGroup>
@@ -64,7 +64,7 @@
         <Multithreaded>true</Multithreaded>
         <ILINK_LibraryPath>src\examples\;src\;$(ILINK_LibraryPath)</ILINK_LibraryPath>
         <_TCHARMapping>wchar_t</_TCHARMapping>
-        <SanitizedProjectName>wsjcpp-yaml</SanitizedProjectName>
+        <SanitizedProjectName>sea5kg-yaml</SanitizedProjectName>
         <VerInfo_Locale>1033</VerInfo_Locale>
         <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
         <BPILibOutputDir>.\tmp\$(Platform)\$(Config)</BPILibOutputDir>
@@ -141,10 +141,10 @@
         <CppCompile Include="src\main.cpp">
             <BuildOrder>1</BuildOrder>
         </CppCompile>
-        <CppCompile Include="src\wsjcpp_yaml.cpp">
+        <CppCompile Include="src\sea5kg_yaml.cpp">
             <BuildOrder>2</BuildOrder>
         </CppCompile>
-        <None Include="src\wsjcpp_yaml.h">
+        <None Include="src\sea5kg_yaml.h">
             <BuildOrder>2</BuildOrder>
         </None>
         <BuildConfiguration Include="Base">

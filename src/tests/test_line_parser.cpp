@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2019-2026 wsjcpp
+Copyright (c) 2019-2026 sea5kg
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,13 +21,13 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
+Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <wsjcpp_yaml.h>
+#include <sea5kg_yaml.h>
 
 std::string test_line_parser_WSJCPP_INT_TO_STR(int number) {
 #if defined(__CODEGEARC__) && !defined(_WIN64)
@@ -144,12 +144,12 @@ int main() {
   ));
   vTestLines.push_back(LineTest(
     7,
-    "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues",
+    "issues: https://github.com/sea5kg/sea5kg-yaml/issues",
     "",
     false, // array node
     "issues",
     wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
-    "https://github.com/wsjcpp/wsjcpp-yaml/issues",
+    "https://github.com/sea5kg/sea5kg-yaml/issues",
     wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));

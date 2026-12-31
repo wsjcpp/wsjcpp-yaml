@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2019-2026 wsjcpp
+Copyright (c) 2019-2026 sea5kg
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,11 +21,11 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
+Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
 #include <iostream>
-#include <wsjcpp_yaml.h>
+#include <sea5kg_yaml.h>
 
 int main() {
   std::string sTestYaml = "# Some comment 1\n"
@@ -34,8 +34,8 @@ int main() {
                           "\" param3 olala\" : val 3 # val 3*** \n"
                           "param4: ' #$!!!value4' # val 4\n"
                           "'param5 aha': ' #$!!!value5' # val 5\n"
-                          "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
-                          "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
+                          "url: \"https://github.com/sea5kg/sea5kg-yaml\"\n"
+                          "issues: https://github.com/sea5kg/sea5kg-yaml/issues\n"
                           "empty: \"\"\n"
                           "array:\n"
                           "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n";
@@ -91,12 +91,12 @@ int main() {
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("url")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml") {
+  if (yaml.getRoot()->getElement("url")->getValue() != "https://github.com/sea5kg/sea5kg-yaml") {
     std::cerr << "Check failed: param4 url-value" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("issues")->getValue() != "https://github.com/wsjcpp/wsjcpp-yaml/issues") {
+  if (yaml.getRoot()->getElement("issues")->getValue() != "https://github.com/sea5kg/sea5kg-yaml/issues") {
     std::cerr << "Check failed: param4 issues-value" << std::endl;
     ret = -1;
   }
@@ -124,8 +124,8 @@ int main() {
                           "\" param3 olala\": val 3 # val 3***\n"
                           "param4: ' #$!!!value4' # val 4\n"
                           "'param5 aha': ' #$!!!value5' # val 5\n"
-                          "url: \"https://github.com/wsjcpp/wsjcpp-yaml\"\n"
-                          "issues: https://github.com/wsjcpp/wsjcpp-yaml/issues\n"
+                          "url: \"https://github.com/sea5kg/sea5kg-yaml\"\n"
+                          "issues: https://github.com/sea5kg/sea5kg-yaml/issues\n"
                           "empty: \"\"\n"
                           "array:\n"
                           "  - \"https://github.com/wsjcpp/wsjcpp-core:v0.0.1\"\n";

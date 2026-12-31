@@ -1,6 +1,6 @@
-# wsjcpp-yaml
+# sea5kg-yaml
 
-[![Github Stars](https://img.shields.io/github/stars/wsjcpp/wsjcpp-yaml.svg?label=github%20%E2%98%85)](https://github.com/wsjcpp/wsjcpp-yaml) [![Github Stars](https://img.shields.io/github/contributors/wsjcpp/wsjcpp-yaml.svg)](https://github.com/wsjcpp/wsjcpp-yaml) [![Github Forks](https://img.shields.io/github/forks/wsjcpp/wsjcpp-yaml.svg?label=github%20forks)](https://github.com/wsjcpp/wsjcpp-yaml/network/members) [![wsjcpp-yaml C++](https://img.shields.io/badge/C++-11-green.svg)](https://github.com/wsjcpp/wsjcpp-yaml) [![wsjcpp-yaml C++](https://img.shields.io/badge/C++-17-green.svg)](https://github.com/wsjcpp/wsjcpp-yaml)
+[![Github Stars](https://img.shields.io/github/stars/sea5kg/sea5kg-yaml.svg?label=github%20%E2%98%85)](https://github.com/sea5kg/sea5kg-yaml) [![Github Stars](https://img.shields.io/github/contributors/sea5kg/sea5kg-yaml.svg)](https://github.com/sea5kg/sea5kg-yaml) [![Github Forks](https://img.shields.io/github/forks/sea5kg/sea5kg-yaml.svg?label=github%20forks)](https://github.com/sea5kg/sea5kg-yaml/network/members) [![sea5kg-yaml C++](https://img.shields.io/badge/C++-11-green.svg)](https://github.com/sea5kg/sea5kg-yaml) [![sea5kg-yaml C++](https://img.shields.io/badge/C++-17-green.svg)](https://github.com/sea5kg/sea5kg-yaml)
 
 C++ YAML parser/reader and writer of *.yaml/*.yml files with keeping user formatting 
 
@@ -8,13 +8,13 @@ C++ YAML parser/reader and writer of *.yaml/*.yml files with keeping user format
 
 include files:
 
-- src/wsjcpp_yaml.cpp
-- src/wsjcpp_yaml.h
+- src/sea5kg_yaml.cpp
+- src/sea5kg_yaml.h
 
 or just
 
 ```
-$ wsjcpp install https://github.com/wsjcpp/wsjcpp-yaml:master
+$ wsjcpp install https://github.com/sea5kg/sea5kg-yaml:master
 ```
 
 ## Example usage:
@@ -25,7 +25,7 @@ In you main file configure logger:
 
 #include <string.h>
 #include <iostream>
-#include "wsjcpp_yaml.h"
+#include "sea5kg_yaml.h"
 
 int main(int argc, char* argv[]) {
   std::string TAG = "MAIN";
@@ -390,7 +390,7 @@ A document as plain values — what a program works with, without the nodes, the
 way the file was written:
 
 ```cpp
-#include <wsjcpp_yaml.h>
+#include <sea5kg_yaml.h>
 
 wsjcpp::yaml_value config;
 std::string sError;

@@ -1,7 +1,7 @@
 /*
 MIT License
 
-Copyright (c) 2019-2026 wsjcpp
+Copyright (c) 2019-2026 sea5kg
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,7 +21,7 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
-Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
+Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
 // The corpus of YAML files against the library: every file of src/tests/data/corpus is read
@@ -39,7 +39,7 @@ Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
 #include <iostream>
 #include <sstream>
 #include <string>
-#include <wsjcpp_yaml.h>
+#include <sea5kg_yaml.h>
 
 #include "helpers.h"
 #include "test_corpus_files.h" // made by cmake: the list of the files of the corpus

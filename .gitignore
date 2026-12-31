@@ -1,10 +1,10 @@
-wsjcpp-yaml
+sea5kg-yaml
 /tmp
 /build
-.wsjcpp-yaml-logs/*
-.wsjcpp-cache/*
-.wsjcpp-logs/*
-.wsjcpp/*
+.sea5kg-yaml-logs/*
+.sea5kg-cache/*
+.sea5kg-logs/*
+.wsjcpp
 unit-tests.wsjcpp/data-tests/read-write-file/docker-compose.output.yml
 *.local
 __history

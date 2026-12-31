@@ -2,5 +2,5 @@
 
 rm -rf tmp
 rm -rf Makefile
-rm -f wsjcpp-yaml
+rm -f sea5kg-yaml
 

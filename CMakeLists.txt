@@ -1,6 +1,6 @@
 # MIT License
 #
-# Copyright (c) 2019-2026 wsjcpp
+# Copyright (c) 2019-2026 sea5kg
 #
 # Permission is hereby granted, free of charge, to any person obtaining a copy
 # of this software and associated documentation files (the "Software"), to deal
@@ -20,14 +20,14 @@
 # OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 #
-# Official Source Code: https://github.com/wsjcpp/wsjcpp-yaml
+# Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 cmake_minimum_required(VERSION 3.16)
 
-project(wsjcpp-yaml)
+project(sea5kg-yaml)
 
 set(CMAKE_CXX_STANDARD 11)
-set(EXECUTABLE_OUTPUT_PATH ${wsjcpp-yaml_SOURCE_DIR})
+set(EXECUTABLE_OUTPUT_PATH ${sea5kg-yaml_SOURCE_DIR})
 
 # Sources
 
@@ -38,25 +38,25 @@ set (WSJCPP_SOURCES "")
 # include header dirs
 list (APPEND WSJCPP_INCLUDE_DIRS "src")
 
-list (APPEND WSJCPP_SOURCES "src/wsjcpp_yaml.h")
-list (APPEND WSJCPP_SOURCES "src/wsjcpp_yaml.cpp")
+list (APPEND WSJCPP_SOURCES "src/sea5kg_yaml.h")
+list (APPEND WSJCPP_SOURCES "src/sea5kg_yaml.cpp")
 list (APPEND WSJCPP_SOURCES "src/main.cpp")
 list (APPEND WSJCPP_SOURCES "src/examples/example_iterate_array.cpp")
 list (APPEND WSJCPP_SOURCES "src/examples/example_operators.cpp")
 
 include_directories(${WSJCPP_INCLUDE_DIRS})
 
-add_executable ("wsjcpp-yaml" ${WSJCPP_SOURCES})
+add_executable ("sea5kg-yaml" ${WSJCPP_SOURCES})
 
 if(WIN32)
-    target_link_libraries("wsjcpp-yaml" ${WSJCPP_LIBRARIES} )
+    target_link_libraries("sea5kg-yaml" ${WSJCPP_LIBRARIES} )
 else()
-    target_link_libraries("wsjcpp-yaml" -lpthread ${WSJCPP_LIBRARIES} )
+    target_link_libraries("sea5kg-yaml" -lpthread ${WSJCPP_LIBRARIES} )
 endif()
 
 install(
     TARGETS
-        "wsjcpp-yaml"
+        "sea5kg-yaml"
     RUNTIME DESTINATION
         /usr/bin
 )

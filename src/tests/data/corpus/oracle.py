@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""The oracle of the corpus: what wsjcpp-yaml reads and writes back against what PyYAML reads
+"""The oracle of the corpus: what sea5kg-yaml reads and writes back against what PyYAML reads
 in the same files.
 
     python3 src/tests/data/corpus/oracle.py --results <build>/src/tests/corpus-results
@@ -166,7 +166,7 @@ def check_fixed(fixed):
 def main():
     corpus = os.path.join(DATA_DIR, "corpus")
     fixed = os.path.join(DATA_DIR, "fixed")
-    parser = argparse.ArgumentParser(description="the corpus of wsjcpp-yaml against PyYAML")
+    parser = argparse.ArgumentParser(description="the corpus of sea5kg-yaml against PyYAML")
     parser.add_argument("--results", help="corpus-results in the build directory (test_corpus)")
     parser.add_argument("--score", default=os.path.join(corpus, "score.txt"), help="score.txt")
     parser.add_argument("--update", action="store_true", help="write the levels that grew into score.txt")
