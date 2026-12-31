@@ -58,7 +58,7 @@ int main() {
   if (g_nFailedChecks > 0) {
     return testResult();
   }
-  sea5kg::yaml_node *pRoot = yaml.getRoot();
+  sea5kg::yaml_node *pRoot = yaml.get_root();
 
   // nothing is there
   check(
@@ -79,18 +79,18 @@ int main() {
 
   // '[]' and '{}' are an array and a mapping without elements
   check(
-    pRoot->get_element("empty_array")->is_array() && pRoot->get_element("empty_array")->getLength() == 0,
+    pRoot->get_element("empty_array")->is_array() && pRoot->get_element("empty_array")->get_length() == 0,
     "[] is an array without elements"
   );
   check(
-    pRoot->get_element("empty_map")->is_map() && pRoot->get_element("empty_map")->getKeys().empty(),
+    pRoot->get_element("empty_map")->is_map() && pRoot->get_element("empty_map")->get_keys().empty(),
     "{} is a mapping without elements"
   );
   sea5kg::yaml_node *pList = pRoot->get_element("nested")->get_element("list");
   check(
-    pList->is_array() && pList->getLength() == 3 && pList->get_element(0)->is_array() &&
-      pList->get_element(0)->getLength() == 0 && pList->get_element(1)->is_map() &&
-      pList->get_element(1)->getKeys().empty() && pList->get_element(2)->get_value() == "one",
+    pList->is_array() && pList->get_length() == 3 && pList->get_element(0)->is_array() &&
+      pList->get_element(0)->get_length() == 0 && pList->get_element(1)->is_map() &&
+      pList->get_element(1)->get_keys().empty() && pList->get_element(2)->get_value() == "one",
     "[] and {} as items of a list"
   );
   check(
@@ -102,24 +102,24 @@ int main() {
   // written back: an empty array is [], an empty mapping is {}
   std::string sWritten;
   std::string sError;
-  bool bSaved = yaml.saveToString(sWritten, sError);
+  bool bSaved = yaml.save_to_string(sWritten, sError);
   check(bSaved && sWritten == S_DOCUMENT, "written back the same:\n" + sWritten);
 
   // the whole document is an empty array (an empty mapping)
   {
     sea5kg::yaml empty;
     std::string sError2;
-    bool bLoaded = empty.loadFromString("empty.yml", "[]\n", sError2);
+    bool bLoaded = empty.load_from_string("empty.yml", "[]\n", sError2);
     std::string sWritten2;
-    bool bSaved2 = bLoaded && empty.saveToString(sWritten2, sError2);
+    bool bSaved2 = bLoaded && empty.save_to_string(sWritten2, sError2);
     check(
-      bSaved2 && empty.getRoot()->is_array() && empty.getRoot()->getLength() == 0 && sWritten2 == "[]\n",
+      bSaved2 && empty.get_root()->is_array() && empty.get_root()->get_length() == 0 && sWritten2 == "[]\n",
       "a document that is an empty array is read and written back as []"
     );
-    bLoaded = empty.loadFromString("empty.yml", "{}\n", sError2);
-    bSaved2 = bLoaded && empty.saveToString(sWritten2, sError2);
+    bLoaded = empty.load_from_string("empty.yml", "{}\n", sError2);
+    bSaved2 = bLoaded && empty.save_to_string(sWritten2, sError2);
     check(
-      bSaved2 && empty.getRoot()->is_map() && empty.getRoot()->getKeys().empty() && sWritten2 == "{}\n",
+      bSaved2 && empty.get_root()->is_map() && empty.get_root()->get_keys().empty() && sWritten2 == "{}\n",
       "a document that is an empty mapping is read and written back as {}"
     );
   }
@@ -157,7 +157,7 @@ int main() {
   if (g_nFailedChecks > 0) {
     return testResult();
   }
-  sea5kg::yaml_node *pNumbers = numbers.getRoot();
+  sea5kg::yaml_node *pNumbers = numbers.get_root();
   long long nValue = 0;
   check(
     pNumbers->get_element("a")->is_int64() && pNumbers->get_element("a")->val_int64(nValue) && nValue == 123,

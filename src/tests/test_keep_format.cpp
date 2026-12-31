@@ -57,13 +57,13 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("input.yml", sInput, sError)) {
+  if (!yaml.load_from_string("input.yml", sInput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
   std::string sOutput = "";
-  if (!yaml.saveToString(sOutput, sError)) {
+  if (!yaml.save_to_string(sOutput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
@@ -78,13 +78,13 @@ int main() {
 
   // try again
 
-  if (!yaml.loadFromString("output.yml", sOutput, sError)) {
+  if (!yaml.load_from_string("output.yml", sOutput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
   sOutput = "";
-  if (!yaml.saveToString(sOutput, sError)) {
+  if (!yaml.save_to_string(sOutput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }

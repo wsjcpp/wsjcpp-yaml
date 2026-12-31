@@ -40,10 +40,10 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 // the document 'a: <the value>' made by code, as the library writes it
 static std::string writtenValue(const std::string &sValue) {
   sea5kg::yaml yaml;
-  yaml.getRoot()->setElementValue("a", sValue);
+  yaml.get_root()->set_element_value("a", sValue);
   std::string sWritten;
   std::string sError;
-  if (!yaml.saveToString(sWritten, sError)) {
+  if (!yaml.save_to_string(sWritten, sError)) {
     check(false, "could not write the value '" + shown(sValue) + "': " + sError);
     return "<not written>";
   }
@@ -53,10 +53,10 @@ static std::string writtenValue(const std::string &sValue) {
 // the document '<the name>: x' made by code, as the library writes it
 static std::string writtenName(const std::string &sName) {
   sea5kg::yaml yaml;
-  yaml.getRoot()->setElementValue(sName, "x");
+  yaml.get_root()->set_element_value(sName, "x");
   std::string sWritten;
   std::string sError;
-  if (!yaml.saveToString(sWritten, sError)) {
+  if (!yaml.save_to_string(sWritten, sError)) {
     check(false, "could not write the name '" + shown(sName) + "': " + sError);
     return "<not written>";
   }
@@ -89,7 +89,7 @@ static void checkPlain(const std::vector<std::string> &vValues, const std::strin
 static std::string textOf(sea5kg::yaml &yaml) {
   std::string sText;
   std::string sError;
-  if (!yaml.saveToString(sText, sError)) {
+  if (!yaml.save_to_string(sText, sError)) {
     check(false, "could not write the document: " + sError);
     return "<not written>";
   }
@@ -224,10 +224,10 @@ int main() {
   // the quotes asked for are kept
   {
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue("a", "1234", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
+    yaml.get_root()->set_element_value("a", "1234", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
-    bool bSaved = yaml.saveToString(sWritten, sError);
+    bool bSaved = yaml.save_to_string(sWritten, sError);
     check(bSaved && sWritten == "a: '1234'\n", "a value with single quotes asked for (got " + shown(sWritten) + ")");
   }
 
@@ -247,7 +247,7 @@ int main() {
     if (loadYaml(yaml, sDocument, "the way of writing")) {
       std::string sWritten;
       std::string sError;
-      bool bSaved = yaml.saveToString(sWritten, sError);
+      bool bSaved = yaml.save_to_string(sWritten, sError);
       check(bSaved && sWritten == sDocument, "a file is written back the way it was written:\n" + sWritten);
     }
   }
@@ -256,12 +256,12 @@ int main() {
   {
     sea5kg::yaml yaml;
     if (loadYaml(yaml, "port: 1234\nhost: localhost\n", "a config")) {
-      yaml.getRoot()->get_element("port")->setValue("9999");
-      yaml.getRoot()->get_element("host")->setValue("");
-      yaml.getRoot()->setElementValue("new", "true");
+      yaml.get_root()->get_element("port")->set_value("9999");
+      yaml.get_root()->get_element("host")->set_value("");
+      yaml.get_root()->set_element_value("new", "true");
       std::string sWritten;
       std::string sError;
-      bool bSaved = yaml.saveToString(sWritten, sError);
+      bool bSaved = yaml.save_to_string(sWritten, sError);
       check(
         bSaved && sWritten == "port: \"9999\"\nhost: \"\"\nnew: \"true\"\n",
         "a value changed by code in a document read from a file:\n" + sWritten
@@ -272,17 +272,17 @@ int main() {
   // a number or a boolean set as what it is: written as it is; a string is a string
   {
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue("port", "0");
-    yaml.getRoot()->setElementValue("ratio", "0");
-    yaml.getRoot()->setElementValue("enabled", "x");
-    yaml.getRoot()->setElementValue("name", "x");
+    yaml.get_root()->set_element_value("port", "0");
+    yaml.get_root()->set_element_value("ratio", "0");
+    yaml.get_root()->set_element_value("enabled", "x");
+    yaml.get_root()->set_element_value("name", "x");
     yaml["port"].val(9999);
     yaml["ratio"].val(1.5);
     yaml["enabled"].val(true);
     yaml["name"].val("1234");
     std::string sWritten;
     std::string sError;
-    bool bSaved = yaml.saveToString(sWritten, sError);
+    bool bSaved = yaml.save_to_string(sWritten, sError);
     check(
       bSaved && sWritten == "port: 9999\nratio: 1.5\nenabled: yes\nname: \"1234\"\n",
       "a number and a boolean set as what they are, and a string:\n" + sWritten
@@ -293,23 +293,23 @@ int main() {
   // library, two spaces deeper at every level
   {
     sea5kg::yaml yaml;
-    sea5kg::yaml_node *pRoot = yaml.getRoot();
-    pRoot->setElementValue("app_version", "v0.2.2");
-    pRoot->createElementMap("server");
+    sea5kg::yaml_node *pRoot = yaml.get_root();
+    pRoot->set_element_value("app_version", "v0.2.2");
+    pRoot->create_element_map("server");
     sea5kg::yaml_node *pServer = pRoot->get_element("server");
-    pServer->setElementValue("host", "localhost");
-    pServer->setElementValue("port", "9999");
-    pServer->createElementArray("dirs");
+    pServer->set_element_value("host", "localhost");
+    pServer->set_element_value("port", "9999");
+    pServer->create_element_array("dirs");
     sea5kg::yaml_node *pDirs = pServer->get_element("dirs");
-    pDirs->appendElementValue("/var/lib/demo");
-    pDirs->appendElementValue("/tmp");
-    // a map made by hand, without a parent at first, and attached with setElement
+    pDirs->append_element_value("/var/lib/demo");
+    pDirs->append_element_value("/tmp");
+    // a map made by hand, without a parent at first, and attached with set_element
     sea5kg::yaml_place_in_file place;
     sea5kg::yaml_node *pUser = new sea5kg::yaml_node(NULL, &yaml, place, sea5kg::SEA5KG_YAML_NODE_MAP);
-    pUser->setElementValue("login", "1234");
-    pUser->setElementValue("password", "a b #c");
-    pServer->setElement("user", pUser);
-    pRoot->setElementValue("startup", "yes");
+    pUser->set_element_value("login", "1234");
+    pUser->set_element_value("password", "a b #c");
+    pServer->set_element("user", pUser);
+    pRoot->set_element_value("startup", "yes");
     std::string sExpected = ""
                             "app_version: v0.2.2\n"
                             "server:\n"
@@ -330,11 +330,11 @@ int main() {
     std::vector<std::string> vTexts = trickyTexts();
     sea5kg::yaml yaml;
     for (size_t i = 0; i < vTexts.size(); i++) {
-      yaml.getRoot()->setElementValue("k" + std::to_string(i), vTexts[i]);
+      yaml.get_root()->set_element_value("k" + std::to_string(i), vTexts[i]);
     }
     std::string sWritten;
     std::string sError;
-    if (yaml.saveToString(sWritten, sError)) {
+    if (yaml.save_to_string(sWritten, sError)) {
       sea5kg::yaml again;
       if (loadYaml(again, sWritten, "the document made by code")) {
         for (size_t i = 0; i < vTexts.size(); i++) {
@@ -346,14 +346,14 @@ int main() {
     }
     sea5kg::yaml yaml2;
     for (size_t i = 0; i < vTexts.size(); i++) {
-      yaml2.getRoot()->setElementValue(vTexts[i], "v");
+      yaml2.get_root()->set_element_value(vTexts[i], "v");
     }
     std::string sWritten2;
-    if (yaml2.saveToString(sWritten2, sError)) {
+    if (yaml2.save_to_string(sWritten2, sError)) {
       sea5kg::yaml again;
       if (loadYaml(again, sWritten2, "the document with the names made by code")) {
         for (size_t i = 0; i < vTexts.size(); i++) {
-          sea5kg::yaml_node *pNode = again.getRoot()->get_element(vTexts[i]);
+          sea5kg::yaml_node *pNode = again.get_root()->get_element(vTexts[i]);
           check(
             pNode != NULL && pNode->is_value() && pNode->get_value() == "v",
             "the name '" + shown(vTexts[i]) + "' is read back as it was set"
@@ -373,7 +373,7 @@ int main() {
     if (loadYaml(yaml, sDocument, "the spaces before a comment")) {
       std::string sWritten = textOf(yaml);
       check(sWritten == sDocument, "the spaces before a comment are kept:\n" + sWritten);
-      yaml.getRoot()->get_element("a")->set_comment("new");
+      yaml.get_root()->get_element("a")->set_comment("new");
       std::string sWrittenNew = textOf(yaml);
       check(
         sWrittenNew.find("a: 1   # new\n") != std::string::npos,
@@ -382,8 +382,8 @@ int main() {
     }
     // a comment made by code: one space
     sea5kg::yaml made;
-    made.getRoot()->setElementValue("a", "1");
-    made.getRoot()->get_element("a")->set_comment("made by code");
+    made.get_root()->set_element_value("a", "1");
+    made.get_root()->get_element("a")->set_comment("made by code");
     check(textOf(made) == "a: \"1\" # made by code\n", "a comment made by code:\n" + textOf(made));
   }
 
@@ -408,7 +408,7 @@ int main() {
       if (loadYaml(yaml, aCases[i].sDocument, "a document with markers")) {
         std::string sWritten;
         std::string sError;
-        bool bSaved = yaml.saveToString(sWritten, sError);
+        bool bSaved = yaml.save_to_string(sWritten, sError);
         check(
           bSaved && sWritten == aCases[i].sWritten,
           std::string("the document '") + shown(aCases[i].sDocument) + "' is written back as '" +
@@ -420,7 +420,7 @@ int main() {
     {
       sea5kg::yaml yaml;
       std::string sError;
-      bool bLoaded = yaml.loadFromString("less.yml", "--- a: 1\n  b: 2\n", sError);
+      bool bLoaded = yaml.load_from_string("less.yml", "--- a: 1\n  b: 2\n", sError);
       check(
         !bLoaded && sError.find("line 2") != std::string::npos && sError.find("less indented") != std::string::npos,
         "a line less indented than the start of the document: an error (got: " + sError + ")"
@@ -428,7 +428,7 @@ int main() {
     }
     // a document made by code has no markers, and clear() forgets them
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue("a", "b");
+    yaml.get_root()->set_element_value("a", "b");
     check(textOf(yaml) == "a: b\n", "a document made by code has no markers:\n" + textOf(yaml));
     loadYaml(yaml, "---\na: 1\n...\n", "a document with markers");
     yaml.clear();

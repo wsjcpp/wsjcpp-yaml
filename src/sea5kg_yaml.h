@@ -52,22 +52,22 @@ enum yaml_quotes { SEA5KG_YAML_QUOTES_NONE, SEA5KG_YAML_QUOTES_DOUBLE, SEA5KG_YA
 class yaml_place_in_file {
 public:
   yaml_place_in_file();
-  yaml_place_in_file(const std::string &sFilename, int nNumberOfLine, const std::string &sLine);
+  yaml_place_in_file(const std::string &sFilename, int line_number, const std::string &sLine);
 
-  std::string getFilename() const;
-  void setFilename(const std::string &sFilename);
+  std::string get_filename() const;
+  void set_filename(const std::string &sFilename);
 
-  int getNumberOfLine() const;
-  void setNumberOfLine(int nNumberOfLine);
+  int get_line_number() const;
+  void set_line_number(int line_number);
 
-  std::string getLine() const;
-  void setLine(const std::string &sLine);
-  std::string getForLogFormat();
+  std::string get_line() const;
+  void set_line(const std::string &sLine);
+  std::string get_for_log_format();
 
 private:
-  std::string m_sFilename;
-  int m_nNumberOfLine;
-  std::string m_sLine;
+  std::string m_filename;
+  int m_line_number;
+  std::string m_line;
 };
 
 class yaml_logger {
@@ -87,7 +87,7 @@ public:
   // the node owns its children: a copy would delete them twice — there is clone()
   yaml_node(const yaml_node &) = delete;
   yaml_node &operator=(const yaml_node &) = delete;
-  yaml_node *getParent();
+  yaml_node *get_parent();
 
   yaml_place_in_file get_place_in_file();
   void set_place_in_file(const yaml_place_in_file &placeInFile);
@@ -110,8 +110,8 @@ public:
   std::string get_name();
   yaml_quotes get_name_quotes();
 
-  bool isEmpty();
-  void doEmpty();
+  bool is_empty();
+  void do_empty();
 
   bool is_undefined();
 
@@ -141,26 +141,26 @@ public:
   yaml_node *clone(yaml_node *pParent);
   // Adds the element to the map, or replaces the element the map has under this name (it is
   // deleted); the element gets the name when it has none. The map owns the element from now on
-  bool setElement(const std::string &sName, yaml_node *pItem);
+  bool set_element(const std::string &sName, yaml_node *pItem);
   bool remove_element(const std::string &sName);
-  std::vector<std::string> getKeys();
+  std::vector<std::string> get_keys();
 
-  bool setElementValue(
+  bool set_element_value(
     const std::string &sName,
     const std::string &sValue,
     yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE,
     yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE
   );
 
-  bool createElementMap(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
-  yaml_node *createElementMap();
-  bool createElementArray(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
+  bool create_element_map(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
+  yaml_node *create_element_map();
+  bool create_element_array(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
 
   bool is_array();
-  int getLength();
+  int get_length();
   yaml_node *get_element(int i);
-  bool appendElement(yaml_node *pItem);
-  bool appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE);
+  bool append_element(yaml_node *pItem);
+  bool append_element_value(const std::string &sValue, yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE);
   // a new mapping (a new array) as the last item of the array
   yaml_node *append_element_map();
   yaml_node *append_element_array();
@@ -175,44 +175,44 @@ public:
   // and y, n count as booleans in YAML 1.1) - or that can not be written as it is (a line
   // break in it, a sign of YAML in front, ': ' or ' #' in it) is written in double quotes,
   // when no quotes were asked for
-  void setValue(const std::string &sValue, yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);
+  void set_value(const std::string &sValue, yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);
   // The value is written exactly with these quotes, none chosen for it: for the parser of the
   // library (a value as it was written in the file, even when it looks like a number), and for
   // a number or a boolean set by code as what it is (yaml_cursor::val(int) and the like)
   void set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes);
   yaml_quotes get_value_quotes();
 
-  std::string getSerializedName();
+  std::string get_serialized_name();
   std::string toString(std::string sIndent = "");
-  std::string getNodeTypeAsString();
+  std::string get_node_type_as_string();
 
-  std::string getForLogFormat();
-  int getNodeLastIndent();
-  std::string getStringNodeLastIndent();
-  void setNodeIndents(const std::vector<int> &vNodeIndents);
-  int getNodeIndent();
+  std::string get_for_log_format();
+  int get_node_last_indent();
+  std::string get_string_node_last_indent();
+  void set_node_indents(const std::vector<int> &vNodeIndents);
+  int get_node_indent();
 
-  int getNumberOfLine() const;
-  void setNumberOfLine(int nNumberOfLine);
+  int get_line_number() const;
+  void set_line_number(int line_number);
 
 private:
   void throw_error(const std::string &sError);
-  void removeLastCharNewLine(std::string &sLine);
-  std::string escapingString(const std::string &sVal);
-  std::string singleQuotedString(const std::string &sVal);
-  bool hasContent(const std::string &sVal);
-  bool hasObjects();
+  void remove_last_char_new_line(std::string &sLine);
+  std::string escaping_string(const std::string &sVal);
+  std::string single_quoted_string(const std::string &sVal);
+  bool has_content(const std::string &sVal);
+  bool has_objects();
   // the index of a map: the name of an element -> its place in m_vObjects (the lines that hold
-  // nothing are not in it), kept by setElement, remove_element and set_name; rebuildIndex makes
+  // nothing are not in it), kept by set_element, remove_element and set_name; rebuild_index makes
   // it anew
-  void rebuildIndex();
+  void rebuild_index();
   // The node was not read from a file: it has no line of a file (a clone keeps the line of the
   // node it was made from)
   bool made_by_code() const {
-    return m_placeInFile.getLine().empty();
+    return m_placeInFile.get_line().empty();
   }
   // The indent of a node made by code: two spaces deeper than the node it was attached to
-  // (setElement, appendElement). The indents of a node read from a file were set by the parser
+  // (set_element, append_element). The indents of a node read from a file were set by the parser
   // (m_b_indent_set), they are kept
   void default_indent();
   bool m_b_indent_set;
@@ -291,8 +291,6 @@ public:
   // node
   yaml_node *node();
 
-  std::string getCurrentNodePath();
-
   operator int() const {
     return int(val_int());
   };
@@ -318,13 +316,13 @@ private:
   void init_instance(yaml_node *pCurrentNode);
   // a cursor for the element sName of the mapping pParent (the item idx of the array pParent)
   // that is not there yet
-  yaml_cursor pendingElement(yaml_node *pParent, const std::string &sName) const;
-  yaml_cursor pendingItem(yaml_node *pParent, int idx) const;
+  yaml_cursor pending_element(yaml_node *pParent, const std::string &sName) const;
+  yaml_cursor pending_item(yaml_node *pParent, int idx) const;
   // The element that was not there yet is made in its parent: a mapping (bAsArray: an array),
-  // or a value (nodeForValue); it becomes the current node. The current node, when nothing
+  // or a value (node_for_value); it becomes the current node. The current node, when nothing
   // was pending
-  yaml_node *makePending(bool bAsArray);
-  yaml_node *nodeForValue();
+  yaml_node *make_pending(bool bAsArray);
+  yaml_node *node_for_value();
 
   std::string TAG;
   yaml_node *m_pCurrentNode;
@@ -344,13 +342,13 @@ public:
   // makes the document empty again: an empty mapping (the root is not NULL after it)
   void clear();
   void set_logger(yaml_logger *pLog);
-  bool loadFromFile(const std::string &sFileName, std::string &sError);
-  bool saveToFile(const std::string &sFileName, std::string &sError);
-  bool loadFromString(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);
-  bool saveToString(std::string &sBuffer, std::string &sError);
-  yaml_node *getRoot();
+  bool load_from_file(const std::string &sFileName, std::string &sError);
+  bool save_to_file(const std::string &sFileName, std::string &sError);
+  bool load_from_string(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);
+  bool save_to_string(std::string &sBuffer, std::string &sError);
+  yaml_node *get_root();
 
-  yaml_cursor getCursor() const;
+  yaml_cursor get_cursor() const;
   yaml_cursor operator[](int idx) const;
   yaml_cursor operator[](const std::string &sName) const;
 

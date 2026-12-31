@@ -33,15 +33,15 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromFile(sFilepath, sError)) {
+  if (!yaml.load_from_file(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   int ret = 0;
 
-  sea5kg::yaml_node *pArr1 = yaml.getRoot()->get_element("arr1");
-  if (pArr1->getLength() != 4) {
+  sea5kg::yaml_node *pArr1 = yaml.get_root()->get_element("arr1");
+  if (pArr1->get_length() != 4) {
     std::cerr << "Check failed: arr1 len" << std::endl;
     ret = -1;
   }
@@ -68,7 +68,7 @@ int main() {
 
   pArr1->remove_element(1);
 
-  if (pArr1->getLength() != 3) {
+  if (pArr1->get_length() != 3) {
     std::cerr << "Check failed: arr1 len (2)" << std::endl;
     ret = -1;
   }

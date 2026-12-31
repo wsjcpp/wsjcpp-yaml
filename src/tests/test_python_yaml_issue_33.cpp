@@ -102,19 +102,19 @@ int main() {
     "  focusstr: ''\n"
   ;
 
-  if (!yaml.loadFromString("python_yaml_issue_33.yml", input, sError)) {
+  if (!yaml.load_from_string("python_yaml_issue_33.yml", input, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   int ret = 0;
 
-  if (!yaml.getRoot()->has_element("2021-10-08")) {
+  if (!yaml.get_root()->has_element("2021-10-08")) {
     std::cerr << "Element '2021-10-08' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("2021-10-11")) {
+  if (!yaml.get_root()->has_element("2021-10-11")) {
     std::cerr << "Element '2021-10-08' not found" << std::endl;
     ret = -1;
   }

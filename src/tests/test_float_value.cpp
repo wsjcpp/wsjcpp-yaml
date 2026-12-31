@@ -37,18 +37,18 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromFile(sFilepath, sError)) {
+  if (!yaml.load_from_file(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   int ret = 0;
-  if (!yaml.getRoot()->has_element("float")) {
+  if (!yaml.get_root()->has_element("float")) {
     std::cerr << "Parameter 'float' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("float")) {
+  if (!yaml.get_root()->has_element("float")) {
     std::cerr << "Parameter 'float' has not value" << std::endl;
     ret = -1;
   }

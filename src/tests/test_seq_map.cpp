@@ -71,11 +71,11 @@ same_indent:
 int main() {
   sea5kg::yaml yaml;
   loadYaml(yaml, S_DOCUMENT, "the sequences");
-  sea5kg::yaml_node *pRoot = yaml.getRoot();
+  sea5kg::yaml_node *pRoot = yaml.get_root();
 
   sea5kg::yaml_node *pList = pRoot->get_element("list");
-  check(pList->is_array() && pList->getLength() == 4, "list: an array of 4 items on the indent of its key");
-  if (pList->is_array() && pList->getLength() == 4) {
+  check(pList->is_array() && pList->get_length() == 4, "list: an array of 4 items on the indent of its key");
+  if (pList->is_array() && pList->get_length() == 4) {
     check(pList->get_element(0)->get_value() == "make -j8", "list[0]");
     check(pList->get_element(1)->get_value() == "echo \"hello world\"", "list[1]: a plain scalar with quotes inside it");
     check(
@@ -86,22 +86,22 @@ int main() {
   }
 
   sea5kg::yaml_node *pItems = pRoot->get_element("items");
-  check(pItems->is_array() && pItems->getLength() == 2, "items: an array of 2 items on a deeper indent");
-  if (pItems->is_array() && pItems->getLength() == 2) {
+  check(pItems->is_array() && pItems->get_length() == 2, "items: an array of 2 items on a deeper indent");
+  if (pItems->is_array() && pItems->get_length() == 2) {
     sea5kg::yaml_node *pOne = pItems->get_element(0);
     check(
-      pOne->is_map() && pOne->getKeys().size() == 2 && pOne->get_element("name")->get_value() == "one" &&
+      pOne->is_map() && pOne->get_keys().size() == 2 && pOne->get_element("name")->get_value() == "one" &&
         pOne->get_element("x")->get_value() == "1",
       "items[0]: a mapping that begins on the line of the '-'"
     );
     sea5kg::yaml_node *pTwo = pItems->get_element(1);
     check(
-      pTwo->is_map() && pTwo->getKeys().size() == 3 && pTwo->get_element("name")->get_value() == "two",
+      pTwo->is_map() && pTwo->get_keys().size() == 3 && pTwo->get_element("name")->get_value() == "two",
       "items[1]: a mapping with 3 keys"
     );
     sea5kg::yaml_node *pNested = pTwo->get_element("nested");
     check(
-      pNested->is_array() && pNested->getLength() == 2 && pNested->get_element(0)->get_value() == "a" &&
+      pNested->is_array() && pNested->get_length() == 2 && pNested->get_element(0)->get_value() == "a" &&
         pNested->get_element(1)->get_value() == "b",
       "items[1].nested: an array under a key of the item"
     );
@@ -109,7 +109,7 @@ int main() {
 
   sea5kg::yaml_node *pBlocks = pRoot->get_element("blocks");
   check(
-    pBlocks->is_array() && pBlocks->getLength() == 2 && pBlocks->get_element(0)->is_map() &&
+    pBlocks->is_array() && pBlocks->get_length() == 2 && pBlocks->get_element(0)->is_map() &&
       pBlocks->get_element(0)->get_element("a")->get_value() == "1" &&
       pBlocks->get_element(0)->get_element("b")->get_value() == "2" && pBlocks->get_element(1)->is_value() &&
       pBlocks->get_element(1)->get_value() == "c",
@@ -118,16 +118,16 @@ int main() {
 
   sea5kg::yaml_node *pInline = pRoot->get_element("inline");
   check(
-    pInline->is_array() && pInline->getLength() == 2 && pInline->get_element(0)->is_array() &&
-      pInline->get_element(0)->getLength() == 2 && pInline->get_element(0)->get_element(0)->get_value() == "1" &&
+    pInline->is_array() && pInline->get_length() == 2 && pInline->get_element(0)->is_array() &&
+      pInline->get_element(0)->get_length() == 2 && pInline->get_element(0)->get_element(0)->get_value() == "1" &&
       pInline->get_element(0)->get_element(1)->get_value() == "2" && pInline->get_element(1)->is_array() &&
-      pInline->get_element(1)->getLength() == 1 && pInline->get_element(1)->get_element(0)->get_value() == "3",
+      pInline->get_element(1)->get_length() == 1 && pInline->get_element(1)->get_element(0)->get_value() == "3",
     "inline: an array inside the array, on one line ('- - 1')"
   );
 
   sea5kg::yaml_node *pUnder = pRoot->get_element("under_key");
   check(
-    pUnder->is_array() && pUnder->getLength() == 1 && pUnder->get_element(0)->get_element("a")->get_value() == "1" &&
+    pUnder->is_array() && pUnder->get_length() == 1 && pUnder->get_element(0)->get_element("a")->get_value() == "1" &&
       pUnder->get_element(0)->get_element("sub")->is_array() &&
       pUnder->get_element(0)->get_element("sub")->get_element(0)->get_value() == "1",
     "under_key: an array under a key of an item, on the indent of the key"
@@ -135,7 +135,7 @@ int main() {
 
   sea5kg::yaml_node *pEmpty = pRoot->get_element("empty_item");
   check(
-    pEmpty->is_array() && pEmpty->getLength() == 3 && pEmpty->get_element(0)->get_value() == "a" &&
+    pEmpty->is_array() && pEmpty->get_length() == 3 && pEmpty->get_element(0)->get_value() == "a" &&
       pEmpty->get_element(1)->is_value() && pEmpty->get_element(1)->get_value().empty() &&
       pEmpty->get_element(2)->get_value() == "b",
     "empty_item: '-' alone is an empty value, and the next '-' is the next item"
@@ -143,7 +143,7 @@ int main() {
 
   sea5kg::yaml_node *pSame = pRoot->get_element("same_indent");
   check(
-    pSame->is_array() && pSame->getLength() == 1 && pSame->get_element(0)->get_value() == "first",
+    pSame->is_array() && pSame->get_length() == 1 && pSame->get_element(0)->get_value() == "first",
     "same_indent: an array on a deeper indent than its key"
   );
 
@@ -151,15 +151,15 @@ int main() {
   // does not change (the writer puts an array in an array on the lines a little differently)
   std::string sWritten;
   std::string sError;
-  bool bSaved = yaml.saveToString(sWritten, sError);
+  bool bSaved = yaml.save_to_string(sWritten, sError);
   sea5kg::yaml again;
-  bool bLoadedAgain = bSaved && again.loadFromString("seq_map_written.yml", sWritten, sError);
+  bool bLoadedAgain = bSaved && again.load_from_string("seq_map_written.yml", sWritten, sError);
   std::string sWrittenAgain;
-  bool bSavedAgain = bLoadedAgain && again.saveToString(sWrittenAgain, sError);
+  bool bSavedAgain = bLoadedAgain && again.save_to_string(sWrittenAgain, sError);
   check(
     bSavedAgain && sWrittenAgain == sWritten &&
-      again.getRoot()->get_element("inline")->get_element(0)->get_element(1)->get_value() == "2" &&
-      again.getRoot()->get_element("empty_item")->get_element(1)->get_value().empty(),
+      again.get_root()->get_element("inline")->get_element(0)->get_element(1)->get_value() == "2" &&
+      again.get_root()->get_element("empty_item")->get_element(1)->get_value().empty(),
     "written back, read again and written back once more: the text does not change"
   );
 

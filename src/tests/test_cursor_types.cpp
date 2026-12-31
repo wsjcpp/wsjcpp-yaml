@@ -193,7 +193,7 @@ int main() {
     );
     std::string sText;
     std::string sError;
-    bool bSaved = made.saveToString(sText, sError);
+    bool bSaved = made.save_to_string(sText, sError);
     check(
       bSaved && sText == "s: \"1234\"\ni: 7\nb: yes\nf: 1.5\nwhole: 2.0\nwhole2: 3.0\n",
       "a float that is a whole number is written with its point:\n" + sText

@@ -37,23 +37,23 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("test_append_element_issue_30.yml", sInput, sError)) {
+  if (!yaml.load_from_string("test_append_element_issue_30.yml", sInput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
-  sea5kg::yaml_node *pSome = yaml.getRoot()->get_element("some");
+  sea5kg::yaml_node *pSome = yaml.get_root()->get_element("some");
   sea5kg::yaml_node *pSome0 = pSome->get_element(0);
-  pSome0->setElementValue("n3", "3");
+  pSome0->set_element_value("n3", "3");
 
-  // sea5kg::yaml_node *pDist = m_yamlPackageInfo.getRoot()->get_element("distribution");
+  // sea5kg::yaml_node *pDist = m_yamlPackageInfo.get_root()->get_element("distribution");
   sea5kg::yaml_place_in_file placeInFile;
 
   sea5kg::yaml_node *pItemMap =
     new sea5kg::yaml_node(pSome, &yaml, placeInFile, sea5kg::SEA5KG_YAML_NODE_MAP);
-  pSome->appendElement(pItemMap);
-  pItemMap->setElementValue("p4", "val4");
-  pItemMap->setElementValue("p5", "val5");
+  pSome->append_element(pItemMap);
+  pItemMap->set_element_value("p4", "val4");
+  pItemMap->set_element_value("p5", "val5");
 
   std::string sExpectedYaml = "some:\n"
                               "  - n1: 1\n"
@@ -64,7 +64,7 @@ int main() {
                               "\n"
                               "some2: r";
 
-  std::string sSaved = yaml.getRoot()->toString();
+  std::string sSaved = yaml.get_root()->toString();
 
   if (sSaved != sExpectedYaml) {
     std::cerr << "ERROR (1). Not equal. Expected: \n---\n"

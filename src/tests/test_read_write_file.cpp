@@ -37,38 +37,38 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromFile(sFilepath, sError)) {
+  if (!yaml.load_from_file(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   int ret = 0;
 
-  if (!yaml.getRoot()->has_element("version")) {
+  if (!yaml.get_root()->has_element("version")) {
     std::cerr << "Check failed: version" << std::endl;
     ret = -1;
   }
-  if (!yaml.getRoot()->has_element("volumes")) {
+  if (!yaml.get_root()->has_element("volumes")) {
     std::cerr << "Check failed: volumes" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("networks")) {
+  if (!yaml.get_root()->has_element("networks")) {
     std::cerr << "Check failed: networks" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("services")) {
+  if (!yaml.get_root()->has_element("services")) {
     std::cerr << "Check failed: services" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("version")->get_value() != "3") {
+  if (yaml.get_root()->get_element("version")->get_value() != "3") {
     std::cerr << "Check failed: version-value" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.saveToFile(sFilepathOutput, sError)) {
+  if (!yaml.save_to_file(sFilepathOutput, sError)) {
     std::cerr << "Error save: " << sError << std::endl;
     return -1;
   }

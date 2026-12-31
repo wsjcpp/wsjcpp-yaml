@@ -37,27 +37,27 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("simple_map", sTestYaml, sError)) {
+  if (!yaml.load_from_string("simple_map", sTestYaml, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   sea5kg::yaml_node *pItem = nullptr;
-  if (yaml.getRoot()->get_element("param1")->get_value() != "value1") {
+  if (yaml.get_root()->get_element("param1")->get_value() != "value1") {
     std::cerr << "param1" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->get_element("param2")->get_value() != "value2") {
+  if (yaml.get_root()->get_element("param2")->get_value() != "value2") {
     std::cerr << "param2" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->get_element("param2")->get_comment() != "some comment 2") {
+  if (yaml.get_root()->get_element("param2")->get_comment() != "some comment 2") {
     std::cerr << "param2" << std::endl;
     return -1;
   }
 
   std::string sSaved = "";
-  bool bResult = yaml.saveToString(sSaved, sError);
+  bool bResult = yaml.save_to_string(sSaved, sError);
   if (bResult != true) {
     std::cerr << "save yaml" << std::endl;
     return -1;

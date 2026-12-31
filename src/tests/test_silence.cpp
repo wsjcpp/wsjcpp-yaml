@@ -101,16 +101,16 @@ static bool tryDocument(const std::string &sText, const std::string &sName, bool
   bool bThrew = false;
   try {
     sea5kg::yaml yaml;
-    bLoaded = yaml.loadFromString(sName, sText, sError);
+    bLoaded = yaml.load_from_string(sName, sText, sError);
     if (bLoaded) {
       std::string sWritten;
-      yaml.saveToString(sWritten, sError);
+      yaml.save_to_string(sWritten, sError);
       // and once more: what was written back is read and written again
       sea5kg::yaml again;
-      bLoaded = again.loadFromString(sName + " (written back)", sWritten, sError);
+      bLoaded = again.load_from_string(sName + " (written back)", sWritten, sError);
       if (bLoaded) {
         std::string sWrittenAgain;
-        again.saveToString(sWrittenAgain, sError);
+        again.save_to_string(sWrittenAgain, sError);
       }
     }
   } catch (const std::exception &e) {
@@ -169,7 +169,7 @@ int main() {
     Captured captured;
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromFile("no-such-file-for-the-test.yml", sError);
+    bool bLoaded = yaml.load_from_file("no-such-file-for-the-test.yml", sError);
     bNotFound = !bLoaded && sError.find("no-such-file-for-the-test.yml") != std::string::npos;
     bPrinted = !captured.printed().empty();
   }
@@ -189,14 +189,14 @@ int main() {
     Captured captured;
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromString("file.yml", "a: 1\n", sError);
+    bool bLoaded = yaml.load_from_string("file.yml", "a: 1\n", sError);
     std::string sFile = "test_silence_written.yml";
-    bool bSaved = bLoaded && yaml.saveToFile(sFile, sError);
+    bool bSaved = bLoaded && yaml.save_to_file(sFile, sError);
     std::string sContent;
     bool bRead = bSaved && sea5kg::yaml::readTextFile(sFile, sContent, sError);
     bool bRemoved = std::remove(sFile.c_str()) == 0;
     bWritten = bRead && sContent == "a: 1\n\n" && bRemoved; // the library ends a file with an empty line
-    bNotWritten = bLoaded && !yaml.saveToFile("no-such-directory-for-the-test/out.yml", sError) && !sError.empty();
+    bNotWritten = bLoaded && !yaml.save_to_file("no-such-directory-for-the-test/out.yml", sError) && !sError.empty();
     bPrinted = !captured.printed().empty();
   }
   check(
@@ -209,7 +209,7 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError;
-    yaml.loadFromString("cursor.yml", "a: 1\nlist:\n  - one\n", sError);
+    yaml.load_from_string("cursor.yml", "a: 1\nlist:\n  - one\n", sError);
     check(
       yaml["list"].size() == 1 && yaml["a"].size() == 0 && yaml["no-such-key"].size() == 0,
       "the cursor: the size of an array, and 0 for a value and for a key that is not there"

@@ -45,7 +45,7 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("map_in_array", sTestYaml, sError)) {
+  if (!yaml.load_from_string("map_in_array", sTestYaml, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
@@ -53,40 +53,40 @@ int main() {
   sea5kg::yaml_node *pItem = nullptr;
 
   int ret = 0;
-  if (yaml.getRoot()->get_element("param1")->get_value() != "none value1") {
+  if (yaml.get_root()->get_element("param1")->get_value() != "none value1") {
     std::cerr << "Failed check 'param1-value' " << std::endl;
     ret = -1;
   }
 
   if (
-    yaml.getRoot()->get_element("param1")->get_place_in_file().getLine() !=
+    yaml.get_root()->get_element("param1")->get_place_in_file().get_line() !=
     "param1: none value1 # it's value for something # olala  "
   ) {
     std::cerr << "Failed check 'param1-line' " << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param1")->get_place_in_file().getNumberOfLine() != 1) {
+  if (yaml.get_root()->get_element("param1")->get_place_in_file().get_line_number() != 1) {
     std::cerr << "Failed check 'param1-original-number-of-line' " << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param1")->get_comment() != "it's value for something # olala") {
+  if (yaml.get_root()->get_element("param1")->get_comment() != "it's value for something # olala") {
     std::cerr << "Failed check 'param1-original-number-of-line' " << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("array-test2")->getLength() != 3) {
+  if (yaml.get_root()->get_element("array-test2")->get_length() != 3) {
     std::cerr << "Failed check 'array-test2-length' " << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("array-test2")->get_comment() != "some comment 2") {
+  if (yaml.get_root()->get_element("array-test2")->get_comment() != "some comment 2") {
     std::cerr << "Failed check 'array-test2-comment' " << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array-test2")->get_element(0);
+  pItem = yaml.get_root()->get_element("array-test2")->get_element(0);
 
   if (pItem->get_value() != "value21") {
     std::cerr << "Failed check 'array-test2-element0-value' " << std::endl;
@@ -98,19 +98,19 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array-test2")->get_element(1);
+  pItem = yaml.get_root()->get_element("array-test2")->get_element(1);
 
-  if (yaml.getRoot()->get_element("array-test2")->get_element(1)->get_value() != "value22") {
+  if (yaml.get_root()->get_element("array-test2")->get_element(1)->get_value() != "value22") {
     std::cerr << "Failed check 'array-test2-element1-value' " << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("array-test2")->get_element(1)->get_comment() != "comment v22") {
+  if (yaml.get_root()->get_element("array-test2")->get_element(1)->get_comment() != "comment v22") {
     std::cerr << "Failed check 'array-test2-element1-comment' " << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array-test2")->get_element(2);
+  pItem = yaml.get_root()->get_element("array-test2")->get_element(2);
 
   if (pItem->get_value() != "true") {
     std::cerr << "Failed check 'array-test2-element2-value' " << std::endl;
@@ -122,12 +122,12 @@ int main() {
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("array-and-map")->getLength() != 2) {
+  if (yaml.get_root()->get_element("array-and-map")->get_length() != 2) {
     std::cerr << "Failed check 'array-and-map-length' " << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array-and-map")->get_element(0);
+  pItem = yaml.get_root()->get_element("array-and-map")->get_element(0);
 
   if (pItem->get_element("submap-param1")->get_value() != "v01") {
     std::cerr << "Failed check 'array-and-map-element0-value' " << std::endl;
@@ -139,7 +139,7 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array-and-map")->get_element(1);
+  pItem = yaml.get_root()->get_element("array-and-map")->get_element(1);
 
   if (pItem->get_element("submap-param1")->get_value() != "v11") {
     std::cerr << "Failed check 'array-and-map-element1-value' " << std::endl;
@@ -151,14 +151,14 @@ int main() {
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_value() != "v2") {
+  if (yaml.get_root()->get_element("param2")->get_value() != "v2") {
     std::cerr << "Failed check 'param2-value' " << std::endl;
     ret = -1;
   }
 
   std::string sSaved = "";
-  if (!yaml.saveToString(sSaved, sError)) {
-    std::cerr << "Failed check 'saveToString' " << std::endl;
+  if (!yaml.save_to_string(sSaved, sError)) {
+    std::cerr << "Failed check 'save_to_string' " << std::endl;
     ret = -1;
   } else {
     std::string sExpected = "# test array included map\n" // expected

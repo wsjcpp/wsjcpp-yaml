@@ -38,7 +38,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 static std::string textOf(sea5kg::yaml &yaml) {
   std::string sText;
   std::string sError;
-  if (!yaml.saveToString(sText, sError)) {
+  if (!yaml.save_to_string(sText, sError)) {
     check(false, "could not write the document: " + sError);
     return "<not written>";
   }
@@ -51,7 +51,7 @@ int main() {
     sea5kg::yaml yaml;
     yaml["n1"].val("n0");
     check(
-      yaml.getRoot()->has_element("n1") && yaml.getRoot()->get_element("n1")->get_value() == "n0",
+      yaml.get_root()->has_element("n1") && yaml.get_root()->get_element("n1")->get_value() == "n0",
       "yaml[\"n1\"].val(\"n0\") makes the element"
     );
     yaml["n2"] = "x";
@@ -112,14 +112,14 @@ int main() {
   // until a value is set, nothing is made: the cursor of an element that is not there is null
   {
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue("a", "1");
+    yaml.get_root()->set_element_value("a", "1");
     check(
       yaml["missing"].is_null() && !yaml["missing"].is_undefined() && yaml["missing"].node() == NULL,
       "the cursor of an element that is not there is null"
     );
     sea5kg::yaml_cursor cursor = yaml["missing"];
     check(cursor.is_null() && cursor.val_str() == "", "kept as it is, the cursor is still null");
-    check(!yaml.getRoot()->has_element("missing"), "and the element is not made");
+    check(!yaml.get_root()->has_element("missing"), "and the element is not made");
     check(yaml["a"]["x"].is_null() && !yaml["a"].is_map(), "under a value there is no element: the cursor is null");
   }
 

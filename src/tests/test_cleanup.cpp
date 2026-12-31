@@ -41,54 +41,54 @@ int main() {
   std::string sError;
   int ret = 0;
 
-  if (!yaml.loadFromString("parse1", sTestYaml1, sError)) {
+  if (!yaml.load_from_string("parse1", sTestYaml1, sError)) {
     std::cerr << "Error parsing 1 " << sError << std::endl;
     return -1;
   }
 
-  if (!yaml.getRoot()->has_element("test10")) {
+  if (!yaml.get_root()->has_element("test10")) {
     std::cerr << "Failed check '(1) has test10'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->has_element("test11")) {
+  if (yaml.get_root()->has_element("test11")) {
     std::cerr << "Failed check '(1) has test11'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("test20")) {
+  if (!yaml.get_root()->has_element("test20")) {
     std::cerr << "Failed check '(1) has test20'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->has_element("test22")) {
+  if (yaml.get_root()->has_element("test22")) {
     std::cerr << "Failed check '(1) has test22'" << std::endl;
     ret = -1;
   }
 
   // 2
 
-  if (!yaml.loadFromString("parse2", sTestYaml2, sError)) {
+  if (!yaml.load_from_string("parse2", sTestYaml2, sError)) {
     std::cerr << "Error parsing 2 " << sError << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->has_element("test10")) {
+  if (yaml.get_root()->has_element("test10")) {
     std::cerr << "Failed check '(2) has test10'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("test11")) {
+  if (!yaml.get_root()->has_element("test11")) {
     std::cerr << "Failed check '(2) has test11'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("test20")) {
+  if (!yaml.get_root()->has_element("test20")) {
     std::cerr << "Failed check '(2) has test20'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("test22")) {
+  if (!yaml.get_root()->has_element("test22")) {
     std::cerr << "Failed check '(2) has test22'" << std::endl;
     ret = -1;
   }
@@ -97,7 +97,7 @@ int main() {
 
   yaml.clear();
 
-  if (yaml.getRoot() == nullptr || !yaml.getRoot()->is_map() || !yaml.getRoot()->getKeys().empty()) {
+  if (yaml.get_root() == nullptr || !yaml.get_root()->is_map() || !yaml.get_root()->get_keys().empty()) {
     std::cerr << "Failed check '(3) after clear() the root is an empty mapping'" << std::endl;
     ret = -1;
   }

@@ -52,7 +52,7 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("hard_map", sTestYaml, sError)) {
+  if (!yaml.load_from_string("hard_map", sTestYaml, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
@@ -61,7 +61,7 @@ int main() {
 
   sea5kg::yaml_node *pItem = nullptr;
 
-  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map111");
+  pItem = yaml.get_root()->get_element("map1")->get_element("map11")->get_element("map111");
 
   if (pItem->get_element("param1111")->get_value() != "v1111") {
     std::cerr << "Check failed: param1111" << std::endl;
@@ -73,7 +73,7 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map112");
+  pItem = yaml.get_root()->get_element("map1")->get_element("map11")->get_element("map112");
 
   if (pItem->get_element("param1121")->get_value() != "v1121") {
     std::cerr << "Check failed: param1121" << std::endl;
@@ -85,7 +85,7 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map113");
+  pItem = yaml.get_root()->get_element("map1")->get_element("map11")->get_element("map113");
 
   if (pItem->get_element("param1131")->get_value() != "v1131") {
     std::cerr << "Check failed: param1131" << std::endl;
@@ -97,7 +97,7 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map1")->get_element("map12");
+  pItem = yaml.get_root()->get_element("map1")->get_element("map12");
 
   if (pItem->get_element("param121")->get_value() != "v121") {
     std::cerr << "Check failed: param121" << std::endl;
@@ -109,7 +109,7 @@ int main() {
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map1")->get_element("map12")->get_element("map123");
+  pItem = yaml.get_root()->get_element("map1")->get_element("map12")->get_element("map123");
 
   if (pItem->get_element("param1231")->get_value() != "v1231") {
     std::cerr << "Check failed: param1231" << std::endl;
@@ -121,18 +121,18 @@ int main() {
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_value() != "v2") {
+  if (yaml.get_root()->get_element("param2")->get_value() != "v2") {
     std::cerr << "Check failed: param2" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_comment() != "some comment 2") {
+  if (yaml.get_root()->get_element("param2")->get_comment() != "some comment 2") {
     std::cerr << "Check failed: param2-comment" << std::endl;
     ret = -1;
   }
 
   std::string sSaved = "";
-  if (!yaml.saveToString(sSaved, sError)) {
+  if (!yaml.save_to_string(sSaved, sError)) {
     std::cerr << "Error save: " << sError << std::endl;
     return -1;
   }

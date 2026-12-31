@@ -42,7 +42,7 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("parse_quotes", sTestYaml, sError)) {
+  if (!yaml.load_from_string("parse_quotes", sTestYaml, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
@@ -51,70 +51,70 @@ int main() {
 
   // TODO: .findLine(0)
 
-  if (yaml.getRoot()->get_element("param1")->get_value() != "value1") {
+  if (yaml.get_root()->get_element("param1")->get_value() != "value1") {
     std::cerr << "Check failed: param1" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param1")->get_comment() != "v1") {
+  if (yaml.get_root()->get_element("param1")->get_comment() != "v1") {
     std::cerr << "Check failed: param1-comment" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_value() != " #$!!!value2") {
+  if (yaml.get_root()->get_element("param2")->get_value() != " #$!!!value2") {
     std::cerr << "Check failed: param2" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_comment() != "val 2") {
+  if (yaml.get_root()->get_element("param2")->get_comment() != "val 2") {
     std::cerr << "Check failed: param2-comment" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element(" param3 olala")->get_value() != "val 3") {
+  if (yaml.get_root()->get_element(" param3 olala")->get_value() != "val 3") {
     std::cerr << "Check failed: param3 olala" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element(" param3 olala")->get_comment() != "val 3***") {
+  if (yaml.get_root()->get_element(" param3 olala")->get_comment() != "val 3***") {
     std::cerr << "Check failed: param3 olala comment" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param4")->get_value() != " #$!!!value4") {
+  if (yaml.get_root()->get_element("param4")->get_value() != " #$!!!value4") {
     std::cerr << "Check failed: param4 val" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param4")->get_comment() != "val 4") {
+  if (yaml.get_root()->get_element("param4")->get_comment() != "val 4") {
     std::cerr << "Check failed: param4 val" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("url")->get_value() != "https://github.com/sea5kg/sea5kg-yaml") {
+  if (yaml.get_root()->get_element("url")->get_value() != "https://github.com/sea5kg/sea5kg-yaml") {
     std::cerr << "Check failed: param4 url-value" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("issues")->get_value() != "https://github.com/sea5kg/sea5kg-yaml/issues") {
+  if (yaml.get_root()->get_element("issues")->get_value() != "https://github.com/sea5kg/sea5kg-yaml/issues") {
     std::cerr << "Check failed: param4 issues-value" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("empty")->get_value() != "") {
+  if (yaml.get_root()->get_element("empty")->get_value() != "") {
     std::cerr << "Check failed: param4 empty-value" << std::endl;
     ret = -1;
   }
 
   if (
-    yaml.getRoot()->get_element("array")->get_element(0)->get_value() != "https://github.com/wsjcpp/wsjcpp-core:v0.0.1"
+    yaml.get_root()->get_element("array")->get_element(0)->get_value() != "https://github.com/wsjcpp/wsjcpp-core:v0.0.1"
   ) {
     std::cerr << "Check failed: array-element0-value" << std::endl;
     ret = -1;
   }
 
   std::string sSaved = "";
-  if (!yaml.saveToString(sSaved, sError)) {
+  if (!yaml.save_to_string(sSaved, sError)) {
     std::cerr << "Error save: " << sError << std::endl;
     return -1;
   }

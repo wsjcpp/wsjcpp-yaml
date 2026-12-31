@@ -74,12 +74,12 @@ int main() {
   checkValue(yaml, "key.with-many.chars_and/slashes", "x");
   checkValue(yaml, "a#b", "c#d");
   check(
-    yaml.getRoot()->getKeys().size() == 10,
-    "the number of the keys of the root (got " + std::to_string(yaml.getRoot()->getKeys().size()) + ")"
+    yaml.get_root()->get_keys().size() == 10,
+    "the number of the keys of the root (got " + std::to_string(yaml.get_root()->get_keys().size()) + ")"
   );
 
-  sea5kg::yaml_node *pWorkdirs = yaml.getRoot()->get_element("workdirs");
-  check(pWorkdirs->is_map() && pWorkdirs->getKeys().size() == 2, "workdirs: a mapping with the two directories");
+  sea5kg::yaml_node *pWorkdirs = yaml.get_root()->get_element("workdirs");
+  check(pWorkdirs->is_map() && pWorkdirs->get_keys().size() == 2, "workdirs: a mapping with the two directories");
   check(
     pWorkdirs->has_element("/home/user/develop/bo") && pWorkdirs->has_element("C:\\Users\\sea\\proj"),
     "workdirs: the keys are the paths, as they are written"
@@ -95,12 +95,12 @@ int main() {
     pBase->get_element("path_win")->get_value() == "C:\\Users\\sea\\proj", "a value with a colon in it: a path of windows"
   );
   sea5kg::yaml_node *pWin = pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("ignore");
-  check(pWin->is_array() && pWin->getLength() == 0, "[]: an empty array of a directory");
+  check(pWin->is_array() && pWin->get_length() == 0, "[]: an empty array of a directory");
 
   // the quotes a key was written with are kept
   std::string sWritten;
   std::string sError;
-  bool bSaved = yaml.saveToString(sWritten, sError);
+  bool bSaved = yaml.save_to_string(sWritten, sError);
   check(
     bSaved && sWritten.find("\"./te\": 11\n\"./tf\": 11\n") != std::string::npos,
     "written back: the quotes of the keys are kept, and the space before the colon is not:\n" + sWritten
@@ -109,14 +109,14 @@ int main() {
   // a colon that is not followed by a space makes the whole line a scalar: the document is one
   sea5kg::yaml scalar;
   loadYaml(scalar, "a:1\n", "a document of one scalar");
-  check(scalar.getRoot()->is_value() && scalar.getRoot()->get_value() == "a:1", "'a:1' is a scalar, not a key");
+  check(scalar.get_root()->is_value() && scalar.get_root()->get_value() == "a:1", "'a:1' is a scalar, not a key");
 
   // the values of a list with colons in them
   sea5kg::yaml list;
   loadYaml(list, "list:\n  - C:\\Windows\\System32\n  - http://h:80/p\n  - 12:30\n", "a list of scalars with colons");
-  sea5kg::yaml_node *pList = list.getRoot()->get_element("list");
+  sea5kg::yaml_node *pList = list.get_root()->get_element("list");
   check(
-    pList->is_array() && pList->getLength() == 3 && pList->get_element(0)->get_value() == "C:\\Windows\\System32" &&
+    pList->is_array() && pList->get_length() == 3 && pList->get_element(0)->get_value() == "C:\\Windows\\System32" &&
       pList->get_element(1)->get_value() == "http://h:80/p" && pList->get_element(2)->get_value() == "12:30",
     "the items of the list are scalars, not mappings"
   );

@@ -67,20 +67,20 @@ int main() {
   std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
   sea5kg::yaml yaml;
   std::string sError;
-  bool bLoaded = yaml.loadFromString("snapshot.yml", sText, sError);
+  bool bLoaded = yaml.load_from_string("snapshot.yml", sText, sError);
   double nReadMs = msSince(t0);
   check(bLoaded, "the snapshot is read: " + sError);
   check(nReadMs < 3000.0, "18000 entries are read in less than 3 seconds (took " + std::to_string(nReadMs) + " ms)");
   if (!bLoaded) {
     return testResult();
   }
-  check(yaml.getRoot()->getKeys().size() == static_cast<size_t>(nFiles), "the snapshot has 18000 keys");
+  check(yaml.get_root()->get_keys().size() == static_cast<size_t>(nFiles), "the snapshot has 18000 keys");
 
   // a look-up of every element
   t0 = std::chrono::steady_clock::now();
   int nFound = 0;
   for (int i = 0; i < nFiles; i++) {
-    sea5kg::yaml_node *pFile = yaml.getRoot()->find_element(keyOf(i));
+    sea5kg::yaml_node *pFile = yaml.get_root()->find_element(keyOf(i));
     if (pFile != NULL && pFile->get_element("size")->get_value() == std::to_string(i)) {
       nFound++;
     }
@@ -88,12 +88,12 @@ int main() {
   double nLookupsMs = msSince(t0);
   check(nFound == nFiles, "every element is found with its value");
   check(nLookupsMs < 1000.0, "18000 look-ups take less than a second (took " + std::to_string(nLookupsMs) + " ms)");
-  check(yaml.getRoot()->find_element("src/no-such-file.cpp") == NULL, "an element that is not there: NULL");
+  check(yaml.get_root()->find_element("src/no-such-file.cpp") == NULL, "an element that is not there: NULL");
 
   // written back
   t0 = std::chrono::steady_clock::now();
   std::string sWritten;
-  bool bSaved = yaml.saveToString(sWritten, sError);
+  bool bSaved = yaml.save_to_string(sWritten, sError);
   double nWriteMs = msSince(t0);
   check(
     bSaved && nWriteMs < 3000.0,
@@ -104,7 +104,7 @@ int main() {
   // a document with a key twice, far from each other, is still refused at once
   std::string sTwice = snapshot(100) + "\"" + keyOf(50) + "\":\n  \"size\": 1\n";
   sea5kg::yaml twice;
-  bool bTwiceLoaded = twice.loadFromString("twice.yml", sTwice, sError);
+  bool bTwiceLoaded = twice.load_from_string("twice.yml", sTwice, sError);
   check(
     !bTwiceLoaded && sError.find("already there, on the line 401") != std::string::npos,
     "a key twice in a big document: refused with both lines (got: " + sError + ")"

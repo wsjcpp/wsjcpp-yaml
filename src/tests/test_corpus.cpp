@@ -62,19 +62,19 @@ static void dump(sea5kg::yaml_node *pNode, int nIndent, std::ostream &out) {
     out << spaces(nIndent) << "value(" << quotes(pNode->get_value_quotes()) << ") '" << shown(pNode->get_value()) << "'\n";
   } else if (pNode->is_map()) {
     out << spaces(nIndent) << "map\n";
-    std::vector<std::string> vKeys = pNode->getKeys();
+    std::vector<std::string> vKeys = pNode->get_keys();
     for (unsigned int i = 0; i < vKeys.size(); i++) {
       sea5kg::yaml_node *pElement = pNode->get_element(vKeys[i]);
       out << spaces(nIndent + 2) << "key(" << quotes(pElement->get_name_quotes()) << ") '" << shown(vKeys[i]) << "' ->\n";
       dump(pElement, nIndent + 4, out);
     }
   } else if (pNode->is_array()) {
-    out << spaces(nIndent) << "array(" << pNode->getLength() << ")\n";
-    for (int i = 0; i < pNode->getLength(); i++) {
+    out << spaces(nIndent) << "array(" << pNode->get_length() << ")\n";
+    for (int i = 0; i < pNode->get_length(); i++) {
       out << spaces(nIndent + 2) << "[" << i << "] ->\n";
       dump(pNode->get_element(i), nIndent + 4, out);
     }
-  } else if (pNode->isEmpty()) {
+  } else if (pNode->is_empty()) {
     out << spaces(nIndent) << "<empty>\n";
   } else {
     out << spaces(nIndent) << "<undefined>\n";
@@ -133,16 +133,16 @@ int main() {
     std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
     try {
       sea5kg::yaml yaml;
-      bOk = yaml.loadFromString(sRelativePath, sText, sError);
+      bOk = yaml.load_from_string(sRelativePath, sText, sError);
       std::string sWrittenBack;
       if (bOk) {
-        bOk = yaml.saveToString(sWrittenBack, sError);
+        bOk = yaml.save_to_string(sWrittenBack, sError);
         std::ofstream outFile((sResultsDir + "/" + sStem + ".out.yml").c_str());
         outFile << sWrittenBack;
       }
       std::ofstream treeFile((sResultsDir + "/" + sStem + ".tree").c_str());
       if (bOk) {
-        dump(yaml.getRoot(), 0, treeFile);
+        dump(yaml.get_root(), 0, treeFile);
       } else {
         treeFile << "not parsed: " << sError << "\n";
       }

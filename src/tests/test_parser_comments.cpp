@@ -45,7 +45,7 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("comments.yaml", sTestYaml, sError)) {
+  if (!yaml.load_from_string("comments.yaml", sTestYaml, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
@@ -67,12 +67,12 @@ int main() {
 
   // param1 via node element
 
-  if (yaml.getRoot()->get_element("param1")->get_value() != "value1") {
+  if (yaml.get_root()->get_element("param1")->get_value() != "value1") {
     std::cerr << "Element 'param2' expected 'value1'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param1")->get_comment() != "comment 2 # comment") {
+  if (yaml.get_root()->get_element("param1")->get_comment() != "comment 2 # comment") {
     std::cerr << "For element 'param1' expected comment 'comment 2 # comment'" << std::endl;
     ret = -1;
   }
@@ -91,33 +91,33 @@ int main() {
 
   // param2 via node element
 
-  if (yaml.getRoot()->get_element("param2")->get_value() != "111 #22") {
+  if (yaml.get_root()->get_element("param2")->get_value() != "111 #22") {
     std::cerr << "Element 'param2' expected '111 #22'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("param2")->get_comment() != "some \"comment 3\"") {
+  if (yaml.get_root()->get_element("param2")->get_comment() != "some \"comment 3\"") {
     std::cerr << "For element 'param2' expected comment 'some \"comment 3\"'" << std::endl;
     ret = -1;
   }
 
   // commets by arrays
 
-  if (yaml.getRoot()->get_element("array1")->get_comment() != "comment 5") {
+  if (yaml.get_root()->get_element("array1")->get_comment() != "comment 5") {
     std::cerr << "Element 'array1' expected comment 'comment 5'" << std::endl;
     ret = -1;
   }
 
   // array size
 
-  if (yaml.getRoot()->get_element("array1")->getLength() != 2) {
+  if (yaml.get_root()->get_element("array1")->get_length() != 2) {
     std::cerr << "Element 'array1' expected length equal 2" << std::endl;
     ret = -1;
   }
 
   // array 0-element
 
-  if (yaml.getRoot()->get_element("array1")->get_element(0)->get_value() != "val1") {
+  if (yaml.get_root()->get_element("array1")->get_element(0)->get_value() != "val1") {
     std::cerr << "Element 'array1' expected value of 0-element 'val1'" << std::endl;
     ret = -1;
   }
@@ -136,7 +136,7 @@ int main() {
 
   // array 1-element
 
-  if (yaml.getRoot()->get_element("array1")->get_element(1)->get_value() != "val2") {
+  if (yaml.get_root()->get_element("array1")->get_element(1)->get_value() != "val2") {
     std::cerr << "Element 'array1' expected value of 1-element 'val2'" << std::endl;
     ret = -1;
   }
@@ -146,7 +146,7 @@ int main() {
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("array1")->get_element(1)->get_comment() != "comment 8") {
+  if (yaml.get_root()->get_element("array1")->get_element(1)->get_comment() != "comment 8") {
     std::cerr << "Element 'array1' expected comment of 1-element 'comment 8'" << std::endl;
     ret = -1;
   }
@@ -158,17 +158,17 @@ int main() {
 
   // map comments
 
-  if (yaml.getRoot()->get_element("map1")->get_comment() != "comment 9") {
+  if (yaml.get_root()->get_element("map1")->get_comment() != "comment 9") {
     std::cerr << "Element 'map1' expected comment 'comment 9'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("map1")->get_element("p1")->get_comment() != "comment 10") {
+  if (yaml.get_root()->get_element("map1")->get_element("p1")->get_comment() != "comment 10") {
     std::cerr << "Element 'map1' expected comment of p1-element 'comment 10'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("map1")->get_element("p2")->get_comment() != "comment 12") {
+  if (yaml.get_root()->get_element("map1")->get_element("p2")->get_comment() != "comment 12") {
     std::cerr << "Element 'map1' expected comment of p2-element 'comment 10'" << std::endl;
     ret = -1;
   }
@@ -191,7 +191,7 @@ int main() {
   }
 
   std::string saved_yaml = "";
-  if (!yaml.saveToString(saved_yaml, sError)) {
+  if (!yaml.save_to_string(saved_yaml, sError)) {
     std::cerr << "Could not save yaml to string" << std::endl;
     ret = -1;
   }

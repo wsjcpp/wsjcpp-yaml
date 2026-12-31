@@ -51,11 +51,11 @@ void example_iterate_array() {
 
   sea5kg::yaml yaml2;
   std::string sError;
-  if (!yaml2.loadFromString("test", sTest, sError)) {
+  if (!yaml2.load_from_string("test", sTest, sError)) {
     std::cerr << sError.c_str() << std::endl;
     return;
   }
-  sea5kg::yaml_cursor cur = yaml2.getCursor();
+  sea5kg::yaml_cursor cur = yaml2.get_cursor();
   std::vector<std::string> vKeys = cur.keys();
   for (unsigned int i = 0; i < vKeys.size(); i++) {
     std::string sKey = vKeys[i];

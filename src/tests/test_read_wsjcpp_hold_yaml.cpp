@@ -32,7 +32,7 @@ int main() {
   sea5kg::yaml yaml;
   std::string sFilepath = find_test_data_file("data/read-wsjcpp-hold-yml/wsjcpp.hold.yml");
   std::string sError;
-  if (!yaml.loadFromFile(sFilepath, sError)) {
+  if (!yaml.load_from_file(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }

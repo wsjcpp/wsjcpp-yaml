@@ -43,16 +43,16 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 // what the library reads for the value of 'a' in the line
 static bool readValue(const std::string &sLine, std::string &sValue, std::string &sError, std::string *pComment) {
   sea5kg::yaml yaml;
-  if (!yaml.loadFromString("scalars.yml", sLine + "\n", sError)) {
+  if (!yaml.load_from_string("scalars.yml", sLine + "\n", sError)) {
     return false;
   }
-  if (!yaml.getRoot()->has_element("a") || !yaml.getRoot()->get_element("a")->is_value()) {
+  if (!yaml.get_root()->has_element("a") || !yaml.get_root()->get_element("a")->is_value()) {
     sError = "there is no value 'a'";
     return false;
   }
-  sValue = yaml.getRoot()->get_element("a")->get_value();
+  sValue = yaml.get_root()->get_element("a")->get_value();
   if (pComment != NULL) {
-    *pComment = yaml.getRoot()->get_element("a")->get_comment();
+    *pComment = yaml.get_root()->get_element("a")->get_comment();
   }
   return true;
 }
@@ -83,23 +83,23 @@ static void mustRefuse(const std::string &sLine) {
 // The value written in the quotes and read back must be the value again
 static void mustWriteBack(sea5kg::yaml_quotes nQuotes, const std::string &sValue) {
   sea5kg::yaml yaml;
-  yaml.getRoot()->setElementValue("a", sValue, sea5kg::SEA5KG_YAML_QUOTES_NONE, nQuotes);
+  yaml.get_root()->set_element_value("a", sValue, sea5kg::SEA5KG_YAML_QUOTES_NONE, nQuotes);
   std::string sWritten;
   std::string sError;
-  if (!yaml.saveToString(sWritten, sError)) {
+  if (!yaml.save_to_string(sWritten, sError)) {
     check(false, "write '" + shown(sValue) + "': " + sError);
     return;
   }
   sea5kg::yaml again;
-  if (!again.loadFromString("written.yml", sWritten, sError)) {
+  if (!again.load_from_string("written.yml", sWritten, sError)) {
     check(false, "written '" + shown(sValue) + "' can not be read back: " + sError);
     return;
   }
-  if (!again.getRoot()->has_element("a")) {
+  if (!again.get_root()->has_element("a")) {
     check(false, "written '" + shown(sValue) + "': there is no 'a' in it:\n" + sWritten);
     return;
   }
-  std::string sBack = again.getRoot()->get_element("a")->get_value();
+  std::string sBack = again.get_root()->get_element("a")->get_value();
   check(sBack == sValue, "written '" + shown(sValue) + "' is read back as '" + shown(sBack) + "'");
 }
 
@@ -144,11 +144,11 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromString("plain.yml", "list:\n  - echo \"hi\"\n  - it's*\n  - \"quoted\"\n", sError);
-    bool bOk = bLoaded && yaml.getRoot()->get_element("list")->getLength() == 3 &&
-               yaml.getRoot()->get_element("list")->get_element(0)->get_value() == "echo \"hi\"" &&
-               yaml.getRoot()->get_element("list")->get_element(1)->get_value() == "it's*" &&
-               yaml.getRoot()->get_element("list")->get_element(2)->get_value() == "quoted";
+    bool bLoaded = yaml.load_from_string("plain.yml", "list:\n  - echo \"hi\"\n  - it's*\n  - \"quoted\"\n", sError);
+    bool bOk = bLoaded && yaml.get_root()->get_element("list")->get_length() == 3 &&
+               yaml.get_root()->get_element("list")->get_element(0)->get_value() == "echo \"hi\"" &&
+               yaml.get_root()->get_element("list")->get_element(1)->get_value() == "it's*" &&
+               yaml.get_root()->get_element("list")->get_element(2)->get_value() == "quoted";
     check(
       bOk, "a plain value of a list with quotes inside it is read as it is" + std::string(bLoaded ? "" : ": " + sError)
     );
@@ -159,10 +159,10 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromString("name.yml", "\"key name\": one\n'a''b': two\n", sError);
-    bool bOk = bLoaded && yaml.getRoot()->has_element("key name") &&
-               yaml.getRoot()->get_element("key name")->get_value() == "one" && yaml.getRoot()->has_element("a'b") &&
-               yaml.getRoot()->get_element("a'b")->get_value() == "two";
+    bool bLoaded = yaml.load_from_string("name.yml", "\"key name\": one\n'a''b': two\n", sError);
+    bool bOk = bLoaded && yaml.get_root()->has_element("key name") &&
+               yaml.get_root()->get_element("key name")->get_value() == "one" && yaml.get_root()->has_element("a'b") &&
+               yaml.get_root()->get_element("a'b")->get_value() == "two";
     check(bOk, "a quoted name is read" + std::string(bLoaded ? "" : ": " + sError));
   }
 
@@ -188,13 +188,13 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromString(
+    bool bLoaded = yaml.load_from_string(
       "bom.yml",
       "\xEF\xBB\xBF"
       "a: one\n",
       sError
     );
-    bool bOk = bLoaded && yaml.getRoot()->has_element("a") && yaml.getRoot()->get_element("a")->get_value() == "one";
+    bool bOk = bLoaded && yaml.get_root()->has_element("a") && yaml.get_root()->get_element("a")->get_value() == "one";
     check(
       bOk,
       "the byte order mark before a file is not a part of the first name" + std::string(bLoaded ? "" : ": " + sError)
@@ -229,38 +229,38 @@ int main() {
   {
     // the text itself: the escapes are in it, not the control characters; the quote is doubled
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue(
+    yaml.get_root()->set_element_value(
       "d", "tab\there\n\"q\"", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_DOUBLE
     );
-    yaml.getRoot()->setElementValue("s", "it's", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
+    yaml.get_root()->set_element_value("s", "it's", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
-    bool bSaved = yaml.saveToString(sWritten, sError);
+    bool bSaved = yaml.save_to_string(sWritten, sError);
     check(bSaved && sWritten == "d: \"tab\\there\\n\\\"q\\\"\"\ns: 'it''s'\n", "the text written:\n" + sWritten);
   }
   {
     // names with quotes
     sea5kg::yaml yaml;
     sea5kg::yaml_node *pNode1 = new sea5kg::yaml_node(
-      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
+      yaml.get_root(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
     );
     pNode1->set_name("a \"quoted\" name", sea5kg::SEA5KG_YAML_QUOTES_DOUBLE);
-    pNode1->setValue("one");
-    yaml.getRoot()->setElement("a \"quoted\" name", pNode1);
+    pNode1->set_value("one");
+    yaml.get_root()->set_element("a \"quoted\" name", pNode1);
     sea5kg::yaml_node *pNode2 = new sea5kg::yaml_node(
-      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
+      yaml.get_root(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
     );
     pNode2->set_name("it's", sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
-    pNode2->setValue("two");
-    yaml.getRoot()->setElement("it's", pNode2);
+    pNode2->set_value("two");
+    yaml.get_root()->set_element("it's", pNode2);
     std::string sWritten;
     std::string sError;
-    bool bSaved = yaml.saveToString(sWritten, sError);
+    bool bSaved = yaml.save_to_string(sWritten, sError);
     sea5kg::yaml again;
-    bool bLoaded = bSaved && again.loadFromString("names.yml", sWritten, sError);
-    bool bOk = bLoaded && again.getRoot()->has_element("a \"quoted\" name") &&
-               again.getRoot()->get_element("a \"quoted\" name")->get_value() == "one" &&
-               again.getRoot()->has_element("it's") && again.getRoot()->get_element("it's")->get_value() == "two";
+    bool bLoaded = bSaved && again.load_from_string("names.yml", sWritten, sError);
+    bool bOk = bLoaded && again.get_root()->has_element("a \"quoted\" name") &&
+               again.get_root()->get_element("a \"quoted\" name")->get_value() == "one" &&
+               again.get_root()->has_element("it's") && again.get_root()->get_element("it's")->get_value() == "two";
     check(
       bOk, "names with quotes are written and read back" + std::string(bLoaded ? "" : ": " + sError + "\n" + sWritten)
     );
@@ -269,9 +269,9 @@ int main() {
     // the style of the quotes a value had is kept
     sea5kg::yaml yaml;
     std::string sError;
-    bool bLoaded = yaml.loadFromString("styles.yml", "a: 'x'\nb: \"y\"\nc: z\n", sError);
+    bool bLoaded = yaml.load_from_string("styles.yml", "a: 'x'\nb: \"y\"\nc: z\n", sError);
     std::string sWritten;
-    bool bSaved = bLoaded && yaml.saveToString(sWritten, sError);
+    bool bSaved = bLoaded && yaml.save_to_string(sWritten, sError);
     check(bSaved && sWritten == "a: 'x'\nb: \"y\"\nc: z\n", "the style of the quotes is kept:\n" + sWritten);
   }
 

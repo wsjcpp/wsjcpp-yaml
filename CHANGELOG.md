@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 • Renamed setLogger to set_logger and made the library silent (parser no longer throws).
 • Strict type checking in cursor getters (val_int() no longer accepts quoted strings like "123"), plus new is_*() type helpers (#46).
-• setElement now replaces existing keys instead of throwing, and clear() leaves an empty root.
+• set_element now replaces existing keys instead of throwing, and clear() leaves an empty root.
 • Fixed indentation calculation, float serialization (2.0 instead of 2.), and eliminated global symbol leaks outside namespace wsjcpp.
 
 ## [v0.1.11] - 2026-12-25 (2026 Dec 25)
@@ -41,7 +41,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Downgrade min c++ standart to C++11
 - Fixed #38: TODO escaping names
-- Fixed #24: Auto detect quotes on setValue set_name
+- Fixed #24: Auto detect quotes on set_value set_name
 - Fixed #30: fixing pushing after empty lines
 
 ## [v0.1.9] - 2025-12-18 (2025 Dec 18)

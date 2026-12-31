@@ -37,25 +37,25 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromFile(sFilepath, sError)) {
+  if (!yaml.load_from_file(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
   int ret = 0;
-  if (!yaml.getRoot()->has_element("double")) {
+  if (!yaml.get_root()->has_element("double")) {
     std::cerr << "Parameter 'float' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->has_element("double")) {
+  if (!yaml.get_root()->has_element("double")) {
     std::cerr << "Parameter 'double' has not value" << std::endl;
     ret = -1;
   }
 
   std::string expected_val_str = "1.0002";
-  if (yaml.getRoot()->get_element("double")->get_value() != expected_val_str) {
-    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->get_element("double")->get_value()
+  if (yaml.get_root()->get_element("double")->get_value() != expected_val_str) {
+    std::cerr << "Parameter 'double' has value string '" << yaml.get_root()->get_element("double")->get_value()
               << "', but expected '" << expected_val_str << "'" << std::endl;
     ret = -1;
   }
@@ -74,8 +74,8 @@ int main() {
   yaml["double"].val(1.0003f);
 
   expected_val_str = "1.0003";
-  if (yaml.getRoot()->get_element("double")->get_value() != expected_val_str) {
-    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->get_element("double")->get_value()
+  if (yaml.get_root()->get_element("double")->get_value() != expected_val_str) {
+    std::cerr << "Parameter 'double' has value string '" << yaml.get_root()->get_element("double")->get_value()
               << "', but expected '" << expected_val_str << "'" << std::endl;
     ret = -1;
   }

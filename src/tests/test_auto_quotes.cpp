@@ -35,16 +35,16 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("input.yml", sInput, sError)) {
+  if (!yaml.load_from_string("input.yml", sInput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
   yaml["val1"].val("some\nsome");
-  yaml.getRoot()->setElementValue("v\ng", "opa\ndone");
+  yaml.get_root()->set_element_value("v\ng", "opa\ndone");
 
   std::string sOutput = "";
-  if (!yaml.saveToString(sOutput, sError)) {
+  if (!yaml.save_to_string(sOutput, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }

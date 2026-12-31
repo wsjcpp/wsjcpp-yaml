@@ -65,7 +65,7 @@ static bool firstValue(sea5kg::yaml_node *pNode, Path &path) {
     return true;
   }
   if (pNode->is_map()) {
-    std::vector<std::string> vKeys = pNode->getKeys();
+    std::vector<std::string> vKeys = pNode->get_keys();
     for (size_t i = 0; i < vKeys.size(); i++) {
       PathStep step;
       step.bIndex = false;
@@ -77,7 +77,7 @@ static bool firstValue(sea5kg::yaml_node *pNode, Path &path) {
       path.pop_back();
     }
   } else if (pNode->is_array()) {
-    for (int i = 0; i < pNode->getLength(); i++) {
+    for (int i = 0; i < pNode->get_length(); i++) {
       PathStep step;
       step.bIndex = true;
       step.nIndex = i;
@@ -115,26 +115,26 @@ static void checkChanged(const std::string &sName, const std::string &sText, int
   bool bOk = false;
   try {
     sea5kg::yaml yaml;
-    bOk = yaml.loadFromString(sName, sText, sError);
+    bOk = yaml.load_from_string(sName, sText, sError);
     if (bOk) {
-      sea5kg::yaml_node *pRoot = yaml.getRoot();
+      sea5kg::yaml_node *pRoot = yaml.get_root();
       if (pRoot->is_value()) {
-        pRoot->setValue(S_CHANGED); // the root of the document is a scalar
+        pRoot->set_value(S_CHANGED); // the root of the document is a scalar
         bRootChanged = true;
       } else {
         firstValue(pRoot, path);
         if (!path.empty()) {
-          nodeAt(pRoot, path)->setValue(S_CHANGED);
+          nodeAt(pRoot, path)->set_value(S_CHANGED);
         }
         if (pRoot->is_map()) {
-          pRoot->setElementValue("added_by_code", S_ADDED);
+          pRoot->set_element_value("added_by_code", S_ADDED);
           nAddedTo = 1;
         } else if (pRoot->is_array()) {
-          pRoot->appendElementValue(S_ADDED);
+          pRoot->append_element_value(S_ADDED);
           nAddedTo = 2;
         }
       }
-      bOk = yaml.saveToString(sWritten, sError);
+      bOk = yaml.save_to_string(sWritten, sError);
     }
   } catch (const std::exception &e) {
     bOk = false;
@@ -147,13 +147,13 @@ static void checkChanged(const std::string &sName, const std::string &sText, int
 
   // the written text is read again: the change is there, as it was set
   sea5kg::yaml again;
-  bool bLoaded = again.loadFromString(sName + " (changed)", sWritten, sError);
+  bool bLoaded = again.load_from_string(sName + " (changed)", sWritten, sError);
   check(bLoaded, sName + ": could not read the changed document: " + sError + "\n" + sWritten);
   if (!bLoaded) {
     return;
   }
   sea5kg::yaml_node *pNode =
-    bRootChanged ? again.getRoot() : (path.empty() ? NULL : nodeAt(again.getRoot(), path));
+    bRootChanged ? again.get_root() : (path.empty() ? NULL : nodeAt(again.get_root(), path));
   if (pNode != NULL) {
     check(
       pNode->is_value() && pNode->get_value() == S_CHANGED,
@@ -164,15 +164,15 @@ static void checkChanged(const std::string &sName, const std::string &sText, int
   if (nAddedTo == 1) {
     checkValue(again, "added_by_code", S_ADDED);
   } else if (nAddedTo == 2) {
-    int nLength = again.getRoot()->getLength();
+    int nLength = again.get_root()->get_length();
     check(
-      nLength > 0 && again.getRoot()->get_element(nLength - 1)->get_value() == S_ADDED,
+      nLength > 0 && again.get_root()->get_element(nLength - 1)->get_value() == S_ADDED,
       sName + ": the added item is read back as it was set"
     );
   }
   // and written again it is the same text
   std::string sWrittenAgain;
-  bool bSavedAgain = again.saveToString(sWrittenAgain, sError);
+  bool bSavedAgain = again.save_to_string(sWrittenAgain, sError);
   check(
     bSavedAgain && sWrittenAgain == sWritten,
     sName + ": written once more, the text changed.\n----- once\n" + sWritten + "-----\nonce more:\n" + sWrittenAgain +
@@ -196,7 +196,7 @@ static void checkDirectory(const std::string &sDir, const char *aFiles[], const 
     // the corpus holds files the library can not read yet: they are skipped
     sea5kg::yaml yaml;
     std::string sError;
-    if (!yaml.loadFromString(sRelativePath, sWrittenForm, sError)) {
+    if (!yaml.load_from_string(sRelativePath, sWrittenForm, sError)) {
       continue;
     }
     checkChanged(std::string(sWhat) + "/" + sRelativePath, sWrittenForm, nChanged);

@@ -80,15 +80,15 @@ int main() {
     bool bOk = false;
     try {
       sea5kg::yaml yaml;
-      bOk = yaml.loadFromString(sRelativePath, sText, sError);
+      bOk = yaml.load_from_string(sRelativePath, sText, sError);
       if (bOk) {
-        bOk = yaml.saveToString(sWrittenBack, sError);
+        bOk = yaml.save_to_string(sWrittenBack, sError);
       }
       if (bOk) {
         sea5kg::yaml again;
-        bOk = again.loadFromString(sRelativePath + " (written back)", sWrittenBack, sError);
+        bOk = again.load_from_string(sRelativePath + " (written back)", sWrittenBack, sError);
         if (bOk) {
-          bOk = again.saveToString(sWrittenBackAgain, sError);
+          bOk = again.save_to_string(sWrittenBackAgain, sError);
         }
       }
     } catch (const std::exception &e) {

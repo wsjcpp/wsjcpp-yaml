@@ -117,7 +117,7 @@ static std::string shown(const std::string &sValue) {
 // A document is read; when it is not, it is a failed check (and false is returned)
 static bool loadYaml(sea5kg::yaml &yaml, const std::string &sText, const std::string &sWhat) {
   std::string sError;
-  bool bLoaded = yaml.loadFromString("test.yml", sText, sError);
+  bool bLoaded = yaml.load_from_string("test.yml", sText, sError);
   check(bLoaded, sWhat + ": could not read the document: " + sError);
   return bLoaded;
 }
@@ -125,11 +125,11 @@ static bool loadYaml(sea5kg::yaml &yaml, const std::string &sText, const std::st
 // the value of an element of the root; when there is no such element, or it is not a value,
 // it is a failed check
 static std::string valueOf(sea5kg::yaml &yaml, const char *sName) {
-  if (!yaml.getRoot()->has_element(sName)) {
+  if (!yaml.get_root()->has_element(sName)) {
     check(false, std::string("there is no element '") + sName + "'");
     return "<none>";
   }
-  sea5kg::yaml_node *pNode = yaml.getRoot()->get_element(sName);
+  sea5kg::yaml_node *pNode = yaml.get_root()->get_element(sName);
   if (!pNode->is_value()) {
     check(false, std::string("the element '") + sName + "' is not a value");
     return "<not a value>";

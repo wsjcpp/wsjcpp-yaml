@@ -53,34 +53,34 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("parse_all", sTestYaml, sError)) {
+  if (!yaml.load_from_string("parse_all", sTestYaml, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
   std::string sSaved1 = "";
-  if (!yaml.saveToString(sSaved1, sError)) {
+  if (!yaml.save_to_string(sSaved1, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }
 
   sea5kg::yaml_node *pItem = nullptr;
-  if (yaml.getRoot()->get_element("test10")->get_value() != "one") {
+  if (yaml.get_root()->get_element("test10")->get_value() != "one") {
     std::cerr << "Failed check element 'test10'" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->get_element("test20")->get_value() != "two") {
+  if (yaml.get_root()->get_element("test20")->get_value() != "two") {
     std::cerr << "Failed check element 'test20'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array30");
-  if (pItem->getLength() != 3) {
+  pItem = yaml.get_root()->get_element("array30");
+  if (pItem->get_length() != 3) {
     std::cerr << "Failed check element 'array30_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array30")->get_element(0);
+  pItem = yaml.get_root()->get_element("array30")->get_element(0);
   if (pItem->get_value() != "one31") {
     std::cerr << "Failed check element 'test30_value'" << std::endl;
     return -1;
@@ -90,7 +90,7 @@ int main() {
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array30")->get_element(1);
+  pItem = yaml.get_root()->get_element("array30")->get_element(1);
   if (pItem->get_value() != "two32") {
     std::cerr << "Failed check element 'test40_value'" << std::endl;
     return -1;
@@ -100,32 +100,32 @@ int main() {
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array40");
-  if (pItem->getLength() != 2) {
+  pItem = yaml.get_root()->get_element("array40");
+  if (pItem->get_length() != 2) {
     std::cerr << "Failed check element 'array40_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("array50");
-  if (pItem->getLength() != 2) {
+  pItem = yaml.get_root()->get_element("array50");
+  if (pItem->get_length() != 2) {
     std::cerr << "Failed check element 'array50_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map60")->get_element("test70");
+  pItem = yaml.get_root()->get_element("map60")->get_element("test70");
   if (pItem->get_value() != "opa1") {
     std::cerr << "Failed check element 'test70_value'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->get_element("map60")->get_element("test80");
+  pItem = yaml.get_root()->get_element("map60")->get_element("test80");
   if (pItem->get_value() != "opa2") {
     std::cerr << "Failed check element 'test80_comment'" << std::endl;
     return -1;
   }
 
   std::string sSaved2 = "";
-  if (!yaml.saveToString(sSaved2, sError)) {
+  if (!yaml.save_to_string(sSaved2, sError)) {
     std::cerr << sError << std::endl;
     return -1;
   }

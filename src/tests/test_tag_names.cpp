@@ -33,29 +33,29 @@ int main() {
   int ret = 0;
   // a plain key is any text up to the colon: a path, dots and slashes in it
   if (
-    !yaml.loadFromString("plain name", "./test10: one", sError) || !yaml.getRoot()->has_element("./test10") ||
-    yaml.getRoot()->get_element("./test10")->get_value() != "one"
+    !yaml.load_from_string("plain name", "./test10: one", sError) || !yaml.get_root()->has_element("./test10") ||
+    yaml.get_root()->get_element("./test10")->get_value() != "one"
   ) {
     std::cerr << "Failed check 'plain name with dots and slashes'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.loadFromString("name use quotes", "\"./test10\": one", sError)) {
+  if (!yaml.load_from_string("name use quotes", "\"./test10\": one", sError)) {
     std::cerr << "Failed check 'name use quotes 1'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.loadFromString("name use quotes", "\"./te\"st10\": one", sError)) {
+  if (yaml.load_from_string("name use quotes", "\"./te\"st10\": one", sError)) {
     std::cerr << "Failed check 'name use quotes 2 - wrong'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.loadFromString("name use quotes", "\"./te\\\"st10\": one", sError)) {
+  if (!yaml.load_from_string("name use quotes", "\"./te\\\"st10\": one", sError)) {
     std::cerr << "Failed check 'name use quotes 3'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.loadFromString(
+  if (!yaml.load_from_string(
         "array",
         "arr1: \n"
         "  - ./te:11\n"
@@ -66,37 +66,37 @@ int main() {
     ret = -1;
   };
 
-  if (!yaml.getRoot()->get_element("arr1")->is_array()) {
+  if (!yaml.get_root()->get_element("arr1")->is_array()) {
     std::cerr << "Failed check 'arr1 is array'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("arr1")->getLength() != 2) {
+  if (yaml.get_root()->get_element("arr1")->get_length() != 2) {
     std::cerr << "Failed check 'arr1 size 2'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->get_element("arr1")->get_element(0)->is_value()) {
+  if (!yaml.get_root()->get_element("arr1")->get_element(0)->is_value()) {
     std::cerr << "Failed check 'arr1 el 0 is value'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("arr1")->get_element(0)->get_value() != "./te:11") {
+  if (yaml.get_root()->get_element("arr1")->get_element(0)->get_value() != "./te:11") {
     std::cerr << "Failed check 'arr1 el 0 is value'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->get_element("arr1")->get_element(1)->is_map()) {
+  if (!yaml.get_root()->get_element("arr1")->get_element(1)->is_map()) {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->get_element("arr1")->get_element(1)->has_element("./te")) {
+  if (!yaml.get_root()->get_element("arr1")->get_element(1)->has_element("./te")) {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->get_element("arr1")->get_element(1)->get_element("./te")->get_value() != "11") {
+  if (yaml.get_root()->get_element("arr1")->get_element(1)->get_element("./te")->get_value() != "11") {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }

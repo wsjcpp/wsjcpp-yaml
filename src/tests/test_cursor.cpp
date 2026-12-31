@@ -63,7 +63,7 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("test_cursor", sTestYaml, sError)) {
+  if (!yaml.load_from_string("test_cursor", sTestYaml, sError)) {
     std::cerr << "Error parsing " << sError << std::endl;
     return -1;
   }

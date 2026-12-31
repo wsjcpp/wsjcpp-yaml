@@ -47,7 +47,7 @@ int main(int argc, char* argv[]) {
     "    p2: v4 \n"
     "param2: 111\n";
   std::string sError;
-  if (!yaml.loadFromString("my-local.yaml", sYaml, sError)) {
+  if (!yaml.load_from_string("my-local.yaml", sYaml, sError)) {
     yaml.throw_err(TAG, sError);
     return -1;
   }
@@ -118,7 +118,7 @@ yaml yaml;
 yaml.set_logger(pLogger);
 ```
 
-**`bool loadFromFile(const std::string &sFileName, std::string &sError);`**
+**`bool load_from_file(const std::string &sFileName, std::string &sError);`**
 
 load yaml from file
 
@@ -126,7 +126,7 @@ Will retrun:
 - `true` - success 
 - `false` - failed (information about error will be in sError)
 
-**`bool saveToFile(const std::string &sFileName, std::string &sError);`**
+**`bool save_to_file(const std::string &sFileName, std::string &sError);`**
 
 save yaml to file
 
@@ -134,11 +134,11 @@ Will retrun:
 - `true` - success 
 - `false` - failed (information about error will be in sError)
 
-**`bool loadFromString(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);`**
+**`bool load_from_string(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);`**
 
 load yaml from string
 
-**`bool saveToString(std::string &sBuffer, std::string &sError);`**
+**`bool save_to_string(std::string &sBuffer, std::string &sError);`**
 
 save yaml to string
 
@@ -148,11 +148,11 @@ Will retrun:
 - `true` - success 
 - `false` - failed (information about error will be in sError)
 
-**`yaml_node *getRoot();`**
+**`yaml_node *get_root();`**
 
 return root node
 
-**`yaml_cursor getCursor() const;`**
+**`yaml_cursor get_cursor() const;`**
 
 return cursor (for walk by yaml tree)
 
@@ -331,17 +331,17 @@ yaml["arr"][0].val("n0");    // arr:    - and the array
 ```
 
 Until then the cursor is null (`is_null()`), as it always was for an element that is not there.
-A value set through the cursor is written the way `setValue` writes it: a string in quotes
+A value set through the cursor is written the way `set_value` writes it: a string in quotes
 when it looks like something else (`yaml["n"].val("1234")` writes `n: "1234"`), a number or a
 boolean set as what it is is written as it is (`yaml["n"].val(1234)` writes `n: 1234`)
 
 ### the nodes (yaml_node)
 
 A node is a value, a mapping, an array, or nothing yet (`is_undefined()`); the lines of the file
-that hold nothing are nodes too (`isEmpty()`) — the library keeps them to write the file back as
+that hold nothing are nodes too (`is_empty()`) — the library keeps them to write the file back as
 it was. A node owns its children, so it can not be copied: `clone()` makes a deep copy.
 
-**`bool setElement(const std::string &sName, yaml_node *pItem);`**
+**`bool set_element(const std::string &sName, yaml_node *pItem);`**
 
 adds the element to the mapping — or replaces the element the mapping has under this name (it is
 deleted), on its place; the element gets the name when it has none, and the mapping becomes its
@@ -375,7 +375,7 @@ a deep copy of the node with its children, as a child of `pParent`
 
 a new mapping (a new array) as the last item of an array
 
-**`void setValue(const std::string &sValue, wsjcpp::yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);`**
+**`void set_value(const std::string &sValue, wsjcpp::yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);`**
 
 the value is written so that it is read back as this text: when it looks like a number, like
 `null` or like a boolean (`yes`, `no`, `on`, `off`, `y`, `n` too — YAML 1.1), when it starts
@@ -454,10 +454,10 @@ error of a file names its line.
 A document read from a file is written back the way it was written: the quotes of every scalar,
 the comments and the spaces before their `#`, the empty lines, the markers `---` and `...`. A
 value or a name made by code that would be read back as something else is written in double
-quotes (see `setValue`), what was read as a plain `1234` stays a plain `1234`. A number or a
+quotes (see `set_value`), what was read as a plain `1234` stays a plain `1234`. A number or a
 boolean set as what it is (`yaml["port"].val(9999)`, `val(true)`) is written as it is. The
 indent of a node made by code is two spaces deeper than the node it is attached to with
-`setElement`, `appendElement`, `setElementValue` — a mapping made by hand and attached later
+`set_element`, `append_element`, `set_element_value` — a mapping made by hand and attached later
 gets its indent there, and its elements too.
 
 So what a program does with its file of settings goes right: read, change a value, add an

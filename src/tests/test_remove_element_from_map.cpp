@@ -54,12 +54,12 @@ int main() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("rm_elem_in_map", sTestYaml, sError)) {
+  if (!yaml.load_from_string("rm_elem_in_map", sTestYaml, sError)) {
     std::cerr << "Error parsing " << sError << std::endl;
     return -1;
   }
 
-  sea5kg::yaml_node *pMap1 = yaml.getRoot()->get_element("map1");
+  sea5kg::yaml_node *pMap1 = yaml.get_root()->get_element("map1");
   sea5kg::yaml_node *pMap11 = pMap1->get_element("map11");
 
   if (!pMap11->has_element("map111")) {
@@ -116,7 +116,7 @@ int main() {
     ret = -1;
   }
 
-  yaml.getRoot()->get_element("map1")->remove_element("map11");
+  yaml.get_root()->get_element("map1")->remove_element("map11");
 
   if (pMap1->has_element("map11")) {
     std::cerr << "Failed check 'has map11'" << std::endl;

@@ -45,7 +45,7 @@ int createManyTimesObjects() {
   for (int i = 0; i < 10000; i++) {
     sea5kg::yaml yaml;
 
-    if (!yaml.loadFromFile(sFilepath, sError)) {
+    if (!yaml.load_from_file(sFilepath, sError)) {
       std::cerr << sError << std::endl;
       return -1;
     }

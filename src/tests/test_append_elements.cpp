@@ -29,25 +29,25 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 int main() {
   sea5kg::yaml yml;
-  yml.getRoot()->setElementValue("p1", "val1");
-  yml.getRoot()->createElementMap("some");
-  sea5kg::yaml_node *pSome = yml.getRoot()->get_element("some");
-  pSome->setElementValue("p2", "val2");
-  pSome->createElementMap("sub-some");
+  yml.get_root()->set_element_value("p1", "val1");
+  yml.get_root()->create_element_map("some");
+  sea5kg::yaml_node *pSome = yml.get_root()->get_element("some");
+  pSome->set_element_value("p2", "val2");
+  pSome->create_element_map("sub-some");
   sea5kg::yaml_node *pSubSome = pSome->get_element("sub-some");
-  pSubSome->setElementValue("p3", "val3");
-  pSome->createElementArray("arr-some");
+  pSubSome->set_element_value("p3", "val3");
+  pSome->create_element_array("arr-some");
   sea5kg::yaml_node *pArrSome = pSome->get_element("arr-some");
   pArrSome->set_comment("some array here");
-  pArrSome->appendElementValue("1234"); // a string that looks like a number: it stays a string
+  pArrSome->append_element_value("1234"); // a string that looks like a number: it stays a string
   sea5kg::yaml_place_in_file placeInFile;
   sea5kg::yaml_node *pItemMap =
     new sea5kg::yaml_node(pArrSome, &yml, placeInFile, sea5kg::SEA5KG_YAML_NODE_MAP);
   pItemMap->set_comment("some comment for a map"); // why not work ????
-  pArrSome->appendElement(pItemMap);
-  pItemMap->setElementValue("p4", "val4");
-  pItemMap->setElementValue("p5", "val5");
-  yml.getRoot()->setElementValue("p6", "val6");
+  pArrSome->append_element(pItemMap);
+  pItemMap->set_element_value("p4", "val4");
+  pItemMap->set_element_value("p5", "val5");
+  yml.get_root()->set_element_value("p6", "val6");
 
   int ret = 0;
 
@@ -63,7 +63,7 @@ int main() {
                               "      p5: val5\n"
                               "p6: val6";
 
-  std::string sSaved = yml.getRoot()->toString();
+  std::string sSaved = yml.get_root()->toString();
 
   if (sSaved != sExpectedYaml) {
     std::cerr << "ERROR (1). Not equal. Expected: \n---\n"
@@ -76,7 +76,7 @@ int main() {
   std::string sError = "";
   std::string sSaved2 = "";
   std::string sExpectedYaml2 = sExpectedYaml + "\n";
-  if (!yml.saveToString(sSaved2, sError)) {
+  if (!yml.save_to_string(sSaved2, sError)) {
     std::cerr << "Error save: " << sError << std::endl;
     return -1;
   }

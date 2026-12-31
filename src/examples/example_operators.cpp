@@ -34,11 +34,11 @@ void example_operator_1() {
 
   sea5kg::yaml yaml;
   std::string sError;
-  if (!yaml.loadFromString("test", sTest, sError)) {
+  if (!yaml.load_from_string("test", sTest, sError)) {
     std::cerr << sError.c_str() << std::endl;
     return;
   }
-  sea5kg::yaml_cursor cur = yaml.getCursor();
+  sea5kg::yaml_cursor cur = yaml.get_cursor();
   std::cout << "before : " << cur["test"].val_str().c_str() << std::endl;
   cur["test"] = "some new string";
   std::cout << "after 1 : " << cur["test"].val_str().c_str() << std::endl;

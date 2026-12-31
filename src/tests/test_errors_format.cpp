@@ -36,7 +36,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include "helpers.h"
 
-// The document must be refused: false from loadFromString, no exception, the error says the
+// The document must be refused: false from load_from_string, no exception, the error says the
 // line, and nothing is printed to stdout/stderr
 static void
 mustBeRefused(const std::string &sText, int nLine, const std::string &sWhat, const std::string &sWordsOfError) {
@@ -49,7 +49,7 @@ mustBeRefused(const std::string &sText, int nLine, const std::string &sWhat, con
   bool bThrew = false;
   try {
     sea5kg::yaml yaml;
-    bLoaded = yaml.loadFromString("errors.yml", sText, sError);
+    bLoaded = yaml.load_from_string("errors.yml", sText, sError);
   } catch (const std::exception &e) {
     bThrew = true;
     sError = std::string("an exception was thrown: ") + e.what();
@@ -120,7 +120,7 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError = "<no error>";
-    bool bLoaded = yaml.loadFromFile(find_test_data_file("data/corpus/handmade/tabs.yml"), sError);
+    bool bLoaded = yaml.load_from_file(find_test_data_file("data/corpus/handmade/tabs.yml"), sError);
     check(
       !bLoaded && sError.find("tabs.yml:line 2: a tab may not be used for indentation") != std::string::npos,
       "an error of a file names the file and the line (got: " + sError + ")"
@@ -131,9 +131,9 @@ int main() {
   {
     sea5kg::yaml yaml;
     std::string sError;
-    bool bRefused = !yaml.loadFromString("bad.yml", "a: \"unterminated\n", sError);
-    bool bLoaded = yaml.loadFromString("good.yml", "a: 1\n", sError);
-    check(bRefused && bLoaded && yaml.getRoot()->get_element("a")->get_value() == "1", "a good document after a bad one");
+    bool bRefused = !yaml.load_from_string("bad.yml", "a: \"unterminated\n", sError);
+    bool bLoaded = yaml.load_from_string("good.yml", "a: 1\n", sError);
+    check(bRefused && bLoaded && yaml.get_root()->get_element("a")->get_value() == "1", "a good document after a bad one");
   }
 
   return testResult();
