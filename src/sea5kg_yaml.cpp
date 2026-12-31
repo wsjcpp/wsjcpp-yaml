@@ -847,6 +847,19 @@ yaml_node *yaml_node::get_element(int i) {
   return pItem;
 }
 
+yaml_node *yaml_node::find_array_element_where_has(const std::string &sKey, const std::string &sValue) {
+  if (!is_array()) {
+    return WSJCPP_NULL;
+  }
+  for (yaml_node *pItem : m_vObjects) {
+    yaml_node *pField = pItem->find_element(sKey);
+    if (pField != WSJCPP_NULL && pField->is_value() && !pField->is_null() && pField->m_sValue == sValue) {
+      return pItem;
+    }
+  }
+  return WSJCPP_NULL;
+}
+
 bool yaml_node::append_element(yaml_node *pNode) {
   if (pNode->is_empty()) {
     m_vObjects.push_back(pNode); // TODO clone object
@@ -1502,6 +1515,13 @@ size_t yaml_cursor::size() const {
   return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_array() ? m_pCurrentNode->get_length() : 0;
 }
 
+yaml_cursor yaml_cursor::find_array_element_where_has(const std::string &sKey, const std::string &sValue) const {
+  if (m_pCurrentNode == WSJCPP_NULL) {
+    return yaml_cursor();
+  }
+  return yaml_cursor(m_pCurrentNode->find_array_element_where_has(sKey, sValue));
+}
+
 bool yaml_cursor::is_map() const {
   return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_map();
 }
@@ -1781,6 +1801,10 @@ yaml_node *yaml::get_root() {
 
 yaml_cursor yaml::get_cursor() const {
   return yaml_cursor(m_pRoot);
+}
+
+yaml_cursor yaml::find_array_element_where_has(const std::string &sKey, const std::string &sValue) const {
+  return this->get_cursor().find_array_element_where_has(sKey, sValue);
 }
 
 yaml_cursor yaml::operator[](int idx) const {
