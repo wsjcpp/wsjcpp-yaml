@@ -35,7 +35,7 @@ int main() {
   std::string sFilepath = find_test_data_file("data/read-write-file/docker-compose.yml");
   std::string sFilepathOutput = find_test_data_file("data/read-write-file/docker-compose.output.yml");
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
@@ -44,26 +44,26 @@ int main() {
 
   int ret = 0;
 
-  if (!yaml.getRoot()->hasElement("version")) {
+  if (!yaml.getRoot()->has_element("version")) {
     std::cerr << "Check failed: version" << std::endl;
     ret = -1;
   }
-  if (!yaml.getRoot()->hasElement("volumes")) {
+  if (!yaml.getRoot()->has_element("volumes")) {
     std::cerr << "Check failed: volumes" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("networks")) {
+  if (!yaml.getRoot()->has_element("networks")) {
     std::cerr << "Check failed: networks" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("services")) {
+  if (!yaml.getRoot()->has_element("services")) {
     std::cerr << "Check failed: services" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("version")->getValue() != "3") {
+  if (yaml.getRoot()->get_element("version")->get_value() != "3") {
     std::cerr << "Check failed: version-value" << std::endl;
     ret = -1;
   }

@@ -48,31 +48,31 @@ static std::string spaces(int n) {
   return std::string(static_cast<size_t>(n), ' ');
 }
 
-static std::string quotes(wsjcpp::WsjcppYamlQuotes q) {
-  return q == wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE ? "dq" : q == wsjcpp::WSJCPP_YAML_QUOTES_SINGLE ? "sq" : "none";
+static std::string quotes(sea5kg::yaml_quotes q) {
+  return q == sea5kg::WSJCPP_YAML_QUOTES_DOUBLE ? "dq" : q == sea5kg::WSJCPP_YAML_QUOTES_SINGLE ? "sq" : "none";
 }
 
 // the tree as the library made it (for a human: the oracle reads the written back file)
-static void dump(wsjcpp::WsjcppYamlNode *pNode, int nIndent, std::ostream &out) {
+static void dump(sea5kg::yaml_node *pNode, int nIndent, std::ostream &out) {
   if (pNode == NULL) {
     out << spaces(nIndent) << "<null>\n";
     return;
   }
-  if (pNode->isValue()) {
-    out << spaces(nIndent) << "value(" << quotes(pNode->getValueQuotes()) << ") '" << shown(pNode->getValue()) << "'\n";
-  } else if (pNode->isMap()) {
+  if (pNode->is_value()) {
+    out << spaces(nIndent) << "value(" << quotes(pNode->get_value_quotes()) << ") '" << shown(pNode->get_value()) << "'\n";
+  } else if (pNode->is_map()) {
     out << spaces(nIndent) << "map\n";
     std::vector<std::string> vKeys = pNode->getKeys();
     for (unsigned int i = 0; i < vKeys.size(); i++) {
-      wsjcpp::WsjcppYamlNode *pElement = pNode->getElement(vKeys[i]);
-      out << spaces(nIndent + 2) << "key(" << quotes(pElement->getNameQuotes()) << ") '" << shown(vKeys[i]) << "' ->\n";
+      sea5kg::yaml_node *pElement = pNode->get_element(vKeys[i]);
+      out << spaces(nIndent + 2) << "key(" << quotes(pElement->get_name_quotes()) << ") '" << shown(vKeys[i]) << "' ->\n";
       dump(pElement, nIndent + 4, out);
     }
-  } else if (pNode->isArray()) {
+  } else if (pNode->is_array()) {
     out << spaces(nIndent) << "array(" << pNode->getLength() << ")\n";
     for (int i = 0; i < pNode->getLength(); i++) {
       out << spaces(nIndent + 2) << "[" << i << "] ->\n";
-      dump(pNode->getElement(i), nIndent + 4, out);
+      dump(pNode->get_element(i), nIndent + 4, out);
     }
   } else if (pNode->isEmpty()) {
     out << spaces(nIndent) << "<empty>\n";
@@ -132,7 +132,7 @@ int main() {
     bool bOk = false;
     std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
     try {
-      wsjcpp::WsjcppYaml yaml;
+      sea5kg::yaml yaml;
       bOk = yaml.loadFromString(sRelativePath, sText, sError);
       std::string sWrittenBack;
       if (bOk) {

@@ -24,7 +24,7 @@ SOFTWARE.
 Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
-// The layer of values: a document as plain values (wsjcpp::yaml_value) — parse, to_string,
+// The layer of values: a document as plain values (sea5kg::yaml_value) — parse, to_string,
 // quote. A program works with the values and does not see the nodes, the comments or the way
 // the file was written; what is written is read back as the same values
 
@@ -37,7 +37,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include "helpers.h"
 
-using wsjcpp::yaml_value;
+using sea5kg::yaml_value;
 
 static const char *S_DOCUMENT = ""
                                 "# a comment\n"
@@ -89,7 +89,7 @@ int main() {
   {
     yaml_value root;
     std::string sError;
-    bool bParsed = wsjcpp::parse(S_DOCUMENT, root, sError);
+    bool bParsed = sea5kg::parse(S_DOCUMENT, root, sError);
     check(bParsed, "the document is read: " + sError);
     if (bParsed) {
       check(root.is_map() && root.map.size() == 13, "the root is a mapping of 13 elements");
@@ -182,19 +182,19 @@ int main() {
     yaml_value root;
     std::string sError;
     check(
-      wsjcpp::parse("- a\n- b\n", root, sError) && root.is_sequence() && root.seq.size() == 2 &&
+      sea5kg::parse("- a\n- b\n", root, sError) && root.is_sequence() && root.seq.size() == 2 &&
         root.seq[1].scalar == "b",
       "the root is an array"
     );
     check(
-      wsjcpp::parse("just text\n", root, sError) && root.is_scalar() && root.scalar == "just text",
+      sea5kg::parse("just text\n", root, sError) && root.is_scalar() && root.scalar == "just text",
       "the root is a scalar"
     );
-    check(wsjcpp::parse("", root, sError) && root.is_map() && root.map.empty(), "an empty file is an empty mapping");
-    check(wsjcpp::parse("{}", root, sError) && root.is_map() && root.map.empty(), "{} is an empty mapping");
-    check(wsjcpp::parse("[]", root, sError) && root.is_sequence() && root.seq.empty(), "[] is an empty array");
+    check(sea5kg::parse("", root, sError) && root.is_map() && root.map.empty(), "an empty file is an empty mapping");
+    check(sea5kg::parse("{}", root, sError) && root.is_map() && root.map.empty(), "{} is an empty mapping");
+    check(sea5kg::parse("[]", root, sError) && root.is_sequence() && root.seq.empty(), "[] is an empty array");
     check(
-      wsjcpp::parse("---\na: 1\n...\n", root, sError) && root.is_map() && root.find("a") != NULL &&
+      sea5kg::parse("---\na: 1\n...\n", root, sError) && root.is_map() && root.find("a") != NULL &&
         root.find("a")->scalar == "1",
       "the markers of the document are just read over"
     );
@@ -204,21 +204,21 @@ int main() {
   {
     yaml_value root;
     std::string sError;
-    bool bOk = wsjcpp::parse("a: 1\na: 2\n", root, sError);
+    bool bOk = sea5kg::parse("a: 1\na: 2\n", root, sError);
     check(
       !bOk && sError.find("line 2") != std::string::npos,
       "a key that is there already is an error (got: " + sError + ")"
     );
-    bOk = wsjcpp::parse("a: 1\n\tb: 2\n", root, sError);
+    bOk = sea5kg::parse("a: 1\n\tb: 2\n", root, sError);
     check(
       !bOk && sError.find("line 2") != std::string::npos, "a tab for the indentation is an error (got: " + sError + ")"
     );
-    bOk = wsjcpp::parse("a: 1\n- b\n", root, sError);
+    bOk = sea5kg::parse("a: 1\n- b\n", root, sError);
     check(
       !bOk && sError.find("line 2") != std::string::npos,
       "an array item under a mapping is an error (got: " + sError + ")"
     );
-    bOk = wsjcpp::parse("a: 1\n---\nb: 2\n", root, sError);
+    bOk = sea5kg::parse("a: 1\n---\nb: 2\n", root, sError);
     check(!bOk && sError.find("line 2") != std::string::npos, "a second document is an error (got: " + sError + ")");
   }
 
@@ -334,44 +334,44 @@ int main() {
                             "  \"none\": {}\n"
                             "  \"none2\": []\n"
                             "\"flag\": \"yes\"\n";
-    std::string sText = wsjcpp::to_string(root);
+    std::string sText = sea5kg::to_string(root);
     check(sText == sExpected, "a document made by code, as it is written:\n" + sText);
-    check(wsjcpp::to_string(yaml_value::make_map()) == "{}\n", "an empty mapping is {}");
-    check(wsjcpp::to_string(yaml_value::make_sequence()) == "[]\n", "an empty array is []");
-    check(wsjcpp::to_string(yaml_value::make_string("x")) == "\"x\"\n", "a string as the root");
-    check(wsjcpp::to_string(yaml_value::make_number(5)) == "5\n", "a number as the root");
+    check(sea5kg::to_string(yaml_value::make_map()) == "{}\n", "an empty mapping is {}");
+    check(sea5kg::to_string(yaml_value::make_sequence()) == "[]\n", "an empty array is []");
+    check(sea5kg::to_string(yaml_value::make_string("x")) == "\"x\"\n", "a string as the root");
+    check(sea5kg::to_string(yaml_value::make_number(5)) == "5\n", "a number as the root");
   }
 
   // quote: a double quoted scalar with the escapes
   {
-    check(wsjcpp::quote("abc") == "\"abc\"", "quote: a text");
+    check(sea5kg::quote("abc") == "\"abc\"", "quote: a text");
     check(
-      wsjcpp::quote("a\"b\\c\nd\re\tf") == "\"a\\\"b\\\\c\\nd\\re\\tf\"",
-      "quote: a quote, a backslash, a line break, a return, a tab (got " + shown(wsjcpp::quote("a\"b\\c\nd\re\tf")) +
+      sea5kg::quote("a\"b\\c\nd\re\tf") == "\"a\\\"b\\\\c\\nd\\re\\tf\"",
+      "quote: a quote, a backslash, a line break, a return, a tab (got " + shown(sea5kg::quote("a\"b\\c\nd\re\tf")) +
         ")"
     );
     check(
-      wsjcpp::quote(std::string("\x01\x7f")) == "\"\\x01\\x7f\"",
-      "quote: a control character (got " + shown(wsjcpp::quote(std::string("\x01\x7f"))) + ")"
+      sea5kg::quote(std::string("\x01\x7f")) == "\"\\x01\\x7f\"",
+      "quote: a control character (got " + shown(sea5kg::quote(std::string("\x01\x7f"))) + ")"
     );
-    check(wsjcpp::quote("\xC3\x89\xD0\xBF") == "\"\xC3\x89\xD0\xBF\"", "quote: utf-8 as it is");
+    check(sea5kg::quote("\xC3\x89\xD0\xBF") == "\"\xC3\x89\xD0\xBF\"", "quote: utf-8 as it is");
     check(
-      wsjcpp::quote("\xC2\x85") == "\"\\u0085\"",
-      "quote: U+0085, a line break for a YAML reader (got " + shown(wsjcpp::quote("\xC2\x85")) + ")"
+      sea5kg::quote("\xC2\x85") == "\"\\u0085\"",
+      "quote: U+0085, a line break for a YAML reader (got " + shown(sea5kg::quote("\xC2\x85")) + ")"
     );
-    check(wsjcpp::quote("\xC2\xA0") == "\"\xC2\xA0\"", "quote: U+00A0 as it is");
+    check(sea5kg::quote("\xC2\xA0") == "\"\xC2\xA0\"", "quote: U+00A0 as it is");
     check(
-      wsjcpp::quote("\xEF\xBB\xBF") == "\"\\ufeff\"",
-      "quote: the byte order mark (got " + shown(wsjcpp::quote("\xEF\xBB\xBF")) + ")"
+      sea5kg::quote("\xEF\xBB\xBF") == "\"\\ufeff\"",
+      "quote: the byte order mark (got " + shown(sea5kg::quote("\xEF\xBB\xBF")) + ")"
     );
     check(
-      wsjcpp::quote("\xFF") == "\"\\xff\"", "quote: a byte that is not utf-8 (got " + shown(wsjcpp::quote("\xFF")) + ")"
+      sea5kg::quote("\xFF") == "\"\\xff\"", "quote: a byte that is not utf-8 (got " + shown(sea5kg::quote("\xFF")) + ")"
     );
     // it is the code point U+00FF for a reader: a byte that is not utf-8 does not come back
     yaml_value vByte;
     std::string sByteError;
     check(
-      wsjcpp::parse("a: \"\\xFF\"\n", vByte, sByteError) && vByte.find("a") != NULL &&
+      sea5kg::parse("a: \"\\xFF\"\n", vByte, sByteError) && vByte.find("a") != NULL &&
         vByte.find("a")->scalar == "\xC3\xBF",
       "a hex escape is a code point: U+00FF is read as utf-8"
     );
@@ -414,15 +414,15 @@ int main() {
     }
     seq.seq.push_back(inner);
     root.set("seq", seq);
-    std::string sText = wsjcpp::to_string(root);
+    std::string sText = sea5kg::to_string(root);
     yaml_value again;
     std::string sError;
-    bool bParsed = wsjcpp::parse(sText, again, sError);
+    bool bParsed = sea5kg::parse(sText, again, sError);
     check(bParsed, "the written document is read: " + sError);
     if (!bParsed) {
       return testResult();
     }
-    check(wsjcpp::to_string(again) == sText, "written once more, the text is the same");
+    check(sea5kg::to_string(again) == sText, "written once more, the text is the same");
     for (int i = 0; i < nTexts; i++) {
       const yaml_value *pValue = again.find(aTexts[i]);
       check(
@@ -451,14 +451,14 @@ int main() {
     std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
     yaml_value root;
     std::string sError;
-    bool bParsed = wsjcpp::parse(sText, root, sError);
+    bool bParsed = sea5kg::parse(sText, root, sError);
     double nReadMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
     check(bParsed, "the snapshot is read: " + sError);
     check(nReadMs < 3000.0, "18000 entries are read in less than 3 seconds (took " + std::to_string(nReadMs) + " ms)");
     if (bParsed) {
       check(root.is_map() && root.map.size() == static_cast<size_t>(nFiles), "the snapshot has 18000 keys");
       t0 = std::chrono::steady_clock::now();
-      std::string sWritten = wsjcpp::to_string(root);
+      std::string sWritten = sea5kg::to_string(root);
       double nWriteMs = std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - t0).count();
       check(sWritten == sText, "the snapshot is written back as it was");
       check(

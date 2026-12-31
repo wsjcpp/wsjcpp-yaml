@@ -32,18 +32,18 @@ void example_operator_1() {
 
   std::string sTest = "test: 'string'\n";
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("test", sTest, sError)) {
     std::cerr << sError.c_str() << std::endl;
     return;
   }
-  wsjcpp::WsjcppYamlCursor cur = yaml.getCursor();
-  std::cout << "before : " << cur["test"].valStr().c_str() << std::endl;
+  sea5kg::yaml_cursor cur = yaml.getCursor();
+  std::cout << "before : " << cur["test"].val_str().c_str() << std::endl;
   cur["test"] = "some new string";
-  std::cout << "after 1 : " << cur["test"].valStr().c_str() << std::endl;
+  std::cout << "after 1 : " << cur["test"].val_str().c_str() << std::endl;
   cur["test"] = 111;
-  std::cout << "after 2 : " << cur["test"].valStr().c_str() << std::endl;
+  std::cout << "after 2 : " << cur["test"].val_str().c_str() << std::endl;
   cur["test"] = true;
-  std::cout << "after 3 : " << cur["test"].valStr().c_str() << std::endl;
+  std::cout << "after 3 : " << cur["test"].val_str().c_str() << std::endl;
 }

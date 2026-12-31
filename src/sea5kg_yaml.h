@@ -37,9 +37,9 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <utility>
 #include <vector>
 
-namespace wsjcpp {
+namespace sea5kg {
 
-enum WsjcppYamlNodeType {
+enum yaml_node_type {
   WSJCPP_YAML_NODE_UNDEFINED = 0,
   WSJCPP_YAML_NODE_EMPTY = 1,
   WSJCPP_YAML_NODE_ARRAY = 2,
@@ -47,7 +47,7 @@ enum WsjcppYamlNodeType {
   WSJCPP_YAML_NODE_VALUE = 4
 };
 
-enum WsjcppYamlQuotes { WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_DOUBLE, WSJCPP_YAML_QUOTES_SINGLE };
+enum yaml_quotes { WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_DOUBLE, WSJCPP_YAML_QUOTES_SINGLE };
 
 class yaml_place_in_file {
 public:
@@ -70,10 +70,7 @@ private:
   std::string m_sLine;
 };
 
-// ---------------------------------------------------------------------
-// wsjcpp::WsjcppYamlQuotes
-
-class IWsjcppYamlLog {
+class yaml_logger {
 public:
   virtual void err(const std::string &TAG, const std::string &sMessage) = 0;
   virtual void throw_err(const std::string &TAG, const std::string &sMessage) = 0;
@@ -81,33 +78,21 @@ public:
   virtual void info(const std::string &TAG, const std::string &sMessage) = 0;
 };
 
-// ---------------------------------------------------------------------
-/*!
-    \brief Class for keep data of yaml node
-
-    Basic class for yaml tree
-*/
-
-class WsjcppYamlNode {
+class yaml_node {
 public:
-  WsjcppYamlNode(
-    WsjcppYamlNode *pParent, IWsjcppYamlLog *pLog, const yaml_place_in_file &placeInFile, WsjcppYamlNodeType nItemType
+  yaml_node(
+    yaml_node *pParent, yaml_logger *pLog, const yaml_place_in_file &placeInFile, yaml_node_type nItemType
   );
-  // WsjcppYamlNode(
-  //     WsjcppYamlNode *pParent,
-  //     WsjcppYamlNodeType nItemType
-  //     const yaml_place_in_file &placeInFile,
-  // );
-  ~WsjcppYamlNode();
+  ~yaml_node();
   // the node owns its children: a copy would delete them twice — there is clone()
-  WsjcppYamlNode(const WsjcppYamlNode &) = delete;
-  WsjcppYamlNode &operator=(const WsjcppYamlNode &) = delete;
-  WsjcppYamlNode *getParent();
+  yaml_node(const yaml_node &) = delete;
+  yaml_node &operator=(const yaml_node &) = delete;
+  yaml_node *getParent();
 
-  yaml_place_in_file getPlaceInFile();
-  void setPlaceInFile(const yaml_place_in_file &placeInFile);
+  yaml_place_in_file get_place_in_file();
+  void set_place_in_file(const yaml_place_in_file &placeInFile);
 
-  void setComment(const std::string &sComment);
+  void set_comment(const std::string &sComment);
   // The spaces between the text of a line and the '#' of its comment, as they were in the file
   // (one space for a comment made by code): a line with a comment is written back the way it
   // was written
@@ -115,20 +100,20 @@ public:
   const std::string &comment_spacing() const {
     return m_sSpacesBeforeComment;
   }
-  std::string getComment();
+  std::string get_comment();
 
   // The name of the node. A name made by code (the node was not read from a file) that can not
   // stand in a YAML file as it is - it looks like a number or like null or a boolean, it starts
   // with a sign of YAML, it holds ': ' or ' #' - is written in double quotes: the quotes are
   // chosen here. A name read from a file keeps the way it was written
-  void setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
-  std::string getName();
-  wsjcpp::WsjcppYamlQuotes getNameQuotes();
+  void set_name(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  std::string get_name();
+  yaml_quotes get_name_quotes();
 
   bool isEmpty();
   void doEmpty();
 
-  bool isUndefined();
+  bool is_undefined();
 
   // a value that is not there: an undefined node (nothing after the colon), or a value that
   // is empty, 'null' or '~' written without quotes
@@ -139,63 +124,63 @@ public:
   bool is_int64();
   bool val_int64(long long &nValue);
 
-  void doArray();
-  void doMap();
-  void doValue();
+  void do_array();
+  void do_map();
+  void do_value();
 
-  bool isMap();
-  bool hasElement(const std::string &sName);
-  WsjcppYamlNode *getElement(const std::string &sName);
+  bool is_map();
+  bool has_element(const std::string &sName);
+  yaml_node *get_element(const std::string &sName);
   // The element with the name, or NULL when the map has no such element — and when the node
-  // is not a map (getElement throws in both cases)
-  WsjcppYamlNode *find_element(const std::string &sName);
+  // is not a map (get_element throws in both cases)
+  yaml_node *find_element(const std::string &sName);
   // the children in the order of the document, without the lines that hold nothing (the empty
   // lines and the comment lines of the file)
-  std::vector<WsjcppYamlNode *> get_elements();
+  std::vector<yaml_node *> get_elements();
   // a deep copy of the node with its children, as a child of pParent (NULL for a root)
-  WsjcppYamlNode *clone(WsjcppYamlNode *pParent);
+  yaml_node *clone(yaml_node *pParent);
   // Adds the element to the map, or replaces the element the map has under this name (it is
   // deleted); the element gets the name when it has none. The map owns the element from now on
-  bool setElement(const std::string &sName, WsjcppYamlNode *pItem);
-  bool removeElement(const std::string &sName);
+  bool setElement(const std::string &sName, yaml_node *pItem);
+  bool remove_element(const std::string &sName);
   std::vector<std::string> getKeys();
 
   bool setElementValue(
     const std::string &sName,
     const std::string &sValue,
-    wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE,
-    wsjcpp::WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE
+    yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE,
+    yaml_quotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE
   );
 
-  bool createElementMap(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
-  WsjcppYamlNode *createElementMap();
-  bool createElementArray(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool createElementMap(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  yaml_node *createElementMap();
+  bool createElementArray(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
 
-  bool isArray();
+  bool is_array();
   int getLength();
-  WsjcppYamlNode *getElement(int i);
-  bool appendElement(WsjcppYamlNode *pItem);
-  bool appendElementValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
+  yaml_node *get_element(int i);
+  bool appendElement(yaml_node *pItem);
+  bool appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
   // a new mapping (a new array) as the last item of the array
-  WsjcppYamlNode *append_element_map();
-  WsjcppYamlNode *append_element_array();
-  bool removeElement(int i);
+  yaml_node *append_element_map();
+  yaml_node *append_element_array();
+  bool remove_element(int i);
 
-  bool isValue();
+  bool is_value();
 
-  std::string getValue(); // contains only strings
+  std::string get_value(); // contains only strings
 
   // The value of the node, made by code. It is written so that it is read back as this text:
   // a value that would be read as something else - a number, null, a boolean (yes, no, on, off
   // and y, n count as booleans in YAML 1.1) - or that can not be written as it is (a line
   // break in it, a sign of YAML in front, ': ' or ' #' in it) is written in double quotes,
   // when no quotes were asked for
-  void setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
+  void setValue(const std::string &sValue, yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
   // The value is written exactly with these quotes, none chosen for it: for the parser of the
   // library (a value as it was written in the file, even when it looks like a number), and for
-  // a number or a boolean set by code as what it is (WsjcppYamlCursor::val(int) and the like)
-  void set_value_with_quotes(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes);
-  wsjcpp::WsjcppYamlQuotes getValueQuotes();
+  // a number or a boolean set by code as what it is (yaml_cursor::val(int) and the like)
+  void set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes);
+  yaml_quotes get_value_quotes();
 
   std::string getSerializedName();
   std::string toString(std::string sIndent = "");
@@ -218,7 +203,7 @@ private:
   bool hasContent(const std::string &sVal);
   bool hasObjects();
   // the index of a map: the name of an element -> its place in m_vObjects (the lines that hold
-  // nothing are not in it), kept by setElement, removeElement and setName; rebuildIndex makes
+  // nothing are not in it), kept by setElement, remove_element and set_name; rebuildIndex makes
   // it anew
   void rebuildIndex();
   // The node was not read from a file: it has no line of a file (a clone keeps the line of the
@@ -232,16 +217,16 @@ private:
   void default_indent();
   bool m_b_indent_set;
   std::string TAG;
-  IWsjcppYamlLog *m_pLog;
-  WsjcppYamlNode *m_pParent;
+  yaml_logger *m_pLog;
+  yaml_node *m_pParent;
   yaml_place_in_file m_placeInFile;
-  WsjcppYamlNodeType m_nItemType;
-  std::vector<WsjcppYamlNode *> m_vObjects;
+  yaml_node_type m_nItemType;
+  std::vector<yaml_node *> m_vObjects;
   std::unordered_map<std::string, size_t> m_mapIndex;
   std::string m_sValue; // if it is not array or map
-  wsjcpp::WsjcppYamlQuotes m_nValueQuotes;
+  yaml_quotes m_nValueQuotes;
   std::string m_sName;
-  wsjcpp::WsjcppYamlQuotes m_nNameQuotes;
+  yaml_quotes m_nNameQuotes;
   std::string m_sComment;
   std::string m_sSpacesBeforeComment;
   int m_nNodeDiffIndent;
@@ -251,26 +236,26 @@ private:
 
 // ---------------------------------------------------------------------
 
-class WsjcppYamlParsebleLine {
+class wsjcpp_yaml_parseble_line {
 public:
-  WsjcppYamlParsebleLine(int nLine);
-  WsjcppYamlParsebleLine();
-  int getLineNumber();
+  wsjcpp_yaml_parseble_line(int nLine);
+  wsjcpp_yaml_parseble_line();
+  int get_line_number();
 
-  std::string getPrefix();
-  int getIndent(); // prefix length
-  bool isArrayItem();
-  std::string getComment();
-  bool hasComment();
-  std::string getName();
-  wsjcpp::WsjcppYamlQuotes getNameQuotes();
-  bool isEmptyName();
-  std::string getValue();
-  wsjcpp::WsjcppYamlQuotes getValueQuotes();
-  bool isEmptyValue();
-  bool isEmptyLine();
+  std::string get_prefix();
+  int get_indent(); // prefix length
+  bool is_array_item();
+  std::string get_comment();
+  bool has_comment();
+  std::string get_name();
+  yaml_quotes get_name_quotes();
+  bool is_empty_name();
+  std::string get_value();
+  yaml_quotes get_value_quotes();
+  bool is_empty_value();
+  bool is_empty_line();
 
-  bool parseLine(const std::string &sLine, std::string &sError);
+  bool parse_line(const std::string &sLine, std::string &sError);
 
 private:
   void initInstance(int nLine);
@@ -283,8 +268,8 @@ private:
   std::string m_sComment;
   std::string m_sTagName;
   std::string m_sValue;
-  wsjcpp::WsjcppYamlQuotes m_nNameQuotes;
-  wsjcpp::WsjcppYamlQuotes m_nValueQuotes;
+  yaml_quotes m_nNameQuotes;
+  yaml_quotes m_nValueQuotes;
   bool m_bHasComment;
   bool m_bEmptyLine;
 
@@ -295,20 +280,16 @@ private:
 
 // ---------------------------------------------------------------------
 
-class WsjcppYamlCursor {
+class yaml_cursor {
 public:
-  WsjcppYamlCursor(WsjcppYamlNode *pCurrentNode);
-  WsjcppYamlCursor();
-  ~WsjcppYamlCursor();
-
-  // null or undefined
-  bool isNull() const;
-
-  // isUndefined
-  bool isUndefined() const;
+  yaml_cursor(yaml_node *pCurrentNode);
+  yaml_cursor();
+  ~yaml_cursor();
+  bool is_null() const; // null or undefined
+  bool is_undefined() const;
 
   // value
-  bool isValue() const;
+  bool is_value() const;
   // what the text of the value is (a quoted text is a string, whatever it looks like):
   // an integer written without quotes, a number with a point or an exponent, yes / no / on /
   // off / true / false, or a string — a value that is none of the others (and not null)
@@ -318,106 +299,106 @@ public:
   bool is_string() const;
 
   // array
-  bool isArray() const;
+  bool is_array() const;
   size_t size() const;
-  // WsjcppYamlCursor &push(const std::string &sVal);
-  // WsjcppYamlCursor &push(int nVal);
-  // WsjcppYamlCursor &push(bool bVal);
-  // WsjcppYamlCursor &remove(int nIdx);
+  // yaml_cursor &push(const std::string &sVal);
+  // yaml_cursor &push(int nVal);
+  // yaml_cursor &push(bool bVal);
+  // yaml_cursor &remove(int nIdx);
 
   // map
-  bool isMap() const;
+  bool is_map() const;
   std::vector<std::string> keys() const;
-  bool hasKey(const std::string &sKey) const;
-  // WsjcppYamlCursor &set(const std::string &sName, const std::string &sValue);
-  // WsjcppYamlCursor &set(const std::string &sName, int nValue);
-  // WsjcppYamlCursor &set(const std::string &sName, bool bValue);
-  // WsjcppYamlCursor &remove(const std::string &sKey);
+  bool has_key(const std::string &sKey) const;
+  // yaml_cursor &set(const std::string &sName, const std::string &sValue);
+  // yaml_cursor &set(const std::string &sName, int nValue);
+  // yaml_cursor &set(const std::string &sName, bool bValue);
+  // yaml_cursor &remove(const std::string &sKey);
 
   // comment
   std::string comment();
-  WsjcppYamlCursor &comment(const std::string &sComment);
+  yaml_cursor &comment(const std::string &sComment);
 
   // val
-  std::string valStr() const;
-  WsjcppYamlCursor &val(const std::string &sValue);
-  WsjcppYamlCursor &val(const char *sValue);
+  std::string val_str() const;
+  yaml_cursor &val(const std::string &sValue);
+  yaml_cursor &val(const char *sValue);
   // the getters take what is_int, is_float, is_bool say and throw on a value of another
   // kind (a quoted text is a string; a whole number is an int, not a float)
-  int valInt() const;
-  WsjcppYamlCursor &val(int nValue);
-  float valFloat() const;
-  WsjcppYamlCursor &val(float nValue);
-  double valDouble() const;
-  WsjcppYamlCursor &val(double nValue);
-  bool valBool() const;
-  WsjcppYamlCursor &val(bool bValue);
+  int val_int() const;
+  yaml_cursor &val(int nValue);
+  float val_float() const;
+  yaml_cursor &val(float nValue);
+  double val_double() const;
+  yaml_cursor &val(double nValue);
+  bool val_bool() const;
+  yaml_cursor &val(bool bValue);
 
   // node
-  WsjcppYamlNode *node();
+  yaml_node *node();
 
   std::string getCurrentNodePath();
 
   operator int() const {
-    return int(valInt());
+    return int(val_int());
   };
-  // explicit operator bool() const { return valBool(); }
+  // explicit operator bool() const { return val_bool(); }
   operator std::string() const {
-    return valStr();
+    return val_str();
   };
 
   // The element of a mapping (the item of an array). An element that is not there yet gives a
   // cursor that names it: a value set through it makes the element (yaml["n1"].val("n0")),
   // and a cursor that goes deeper through it makes a mapping (an array) of it
   // (yaml["m"]["n1"].val("n0"), yaml["arr"][0].val("n0"))
-  WsjcppYamlCursor operator[](int idx) const;
-  WsjcppYamlCursor operator[](const std::string &sName) const;
-  WsjcppYamlCursor operator[](const char *sName) const;
+  yaml_cursor operator[](int idx) const;
+  yaml_cursor operator[](const std::string &sName) const;
+  yaml_cursor operator[](const char *sName) const;
 
-  WsjcppYamlCursor &operator=(const char *sVal);
-  WsjcppYamlCursor &operator=(const std::string &sVal);
-  WsjcppYamlCursor &operator=(const int &nVal);
-  WsjcppYamlCursor &operator=(const bool &bVal);
+  yaml_cursor &operator=(const char *sVal);
+  yaml_cursor &operator=(const std::string &sVal);
+  yaml_cursor &operator=(const int &nVal);
+  yaml_cursor &operator=(const bool &bVal);
 
 private:
-  void initInstance(WsjcppYamlNode *pCurrentNode);
+  void initInstance(yaml_node *pCurrentNode);
   // a cursor for the element sName of the mapping pParent (the item idx of the array pParent)
   // that is not there yet
-  WsjcppYamlCursor pendingElement(WsjcppYamlNode *pParent, const std::string &sName) const;
-  WsjcppYamlCursor pendingItem(WsjcppYamlNode *pParent, int idx) const;
+  yaml_cursor pendingElement(yaml_node *pParent, const std::string &sName) const;
+  yaml_cursor pendingItem(yaml_node *pParent, int idx) const;
   // The element that was not there yet is made in its parent: a mapping (bAsArray: an array),
   // or a value (nodeForValue); it becomes the current node. The current node, when nothing
   // was pending
-  WsjcppYamlNode *makePending(bool bAsArray);
-  WsjcppYamlNode *nodeForValue();
+  yaml_node *makePending(bool bAsArray);
+  yaml_node *nodeForValue();
 
   std::string TAG;
-  WsjcppYamlNode *m_pCurrentNode;
+  yaml_node *m_pCurrentNode;
   bool m_bPending;
-  WsjcppYamlNode *m_pParentForNew;
+  yaml_node *m_pParentForNew;
   std::string m_sNameForNew;
   int m_nIndexForNew;
 };
 
-class WsjcppYaml : public IWsjcppYamlLog {
+class yaml : public yaml_logger {
 public:
-  WsjcppYaml();
-  ~WsjcppYaml();
+  yaml();
+  ~yaml();
   // the document owns its tree: a copy would delete it twice
-  WsjcppYaml(const WsjcppYaml &) = delete;
-  WsjcppYaml &operator=(const WsjcppYaml &) = delete;
+  yaml(const yaml &) = delete;
+  yaml &operator=(const yaml &) = delete;
   // makes the document empty again: an empty mapping (the root is not NULL after it)
   void clear();
-  void set_logger(IWsjcppYamlLog *pLog);
+  void set_logger(yaml_logger *pLog);
   bool loadFromFile(const std::string &sFileName, std::string &sError);
   bool saveToFile(const std::string &sFileName, std::string &sError);
   bool loadFromString(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);
   bool saveToString(std::string &sBuffer, std::string &sError);
-  WsjcppYamlNode *getRoot();
+  yaml_node *getRoot();
 
-  WsjcppYamlCursor getCursor() const;
-  WsjcppYamlCursor operator[](int idx) const;
-  WsjcppYamlCursor operator[](const std::string &sName) const;
+  yaml_cursor getCursor() const;
+  yaml_cursor operator[](int idx) const;
+  yaml_cursor operator[](const std::string &sName) const;
 
   // copy functions from WsjcppCore
   static bool readTextFile(const std::string &sFilename, std::string &sOutputContent, std::string &sError);
@@ -427,7 +408,7 @@ public:
   static std::string &trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
   static std::string toLower(const std::string &str);
 
-// IWsjcppYamlLog
+// yaml_logger
 #if defined(__CODEGEARC__) && !defined(_WIN64)
   virtual void err(const std::string &TAG, const std::string &sMessage);
   virtual void throw_err(const std::string &TAG, const std::string &sMessage);
@@ -442,7 +423,7 @@ public:
 
 private:
   std::string TAG;
-  IWsjcppYamlLog *m_pLog;
+  yaml_logger *m_pLog;
 
   // the document as it is written: a document that is an empty array is '[]', one written
   // as '{}' in the file is '{}' again (an empty document is nothing)
@@ -452,7 +433,7 @@ private:
   std::vector<std::string> splitToLines(const std::string &sBuffer);
   bool parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError);
 
-  WsjcppYamlNode *m_pRoot;
+  yaml_node *m_pRoot;
   std::vector<std::string> m_sLines;
   // the document in the file began with '---' and ended with '...': it is written back with them
   bool m_bStartMarker;
@@ -468,12 +449,12 @@ private:
  *  without the quotes; 'quoted' says that it was quoted in the file, so it is a string,
  *  whatever it looks like. A mapping holds its elements in the order of the document.
  *
- *      wsjcpp::yaml_value config;
+ *      yaml_value config;
  *      std::string sError;
- *      if (!wsjcpp::parse(sText, config, sError)) { ... }
+ *      if (!parse(sText, config, sError)) { ... }
  *      if (config.find("port") != NULL) { ... }
- *      config.set("port", wsjcpp::yaml_value::make_number(9999));
- *      sText = wsjcpp::to_string(config);
+ *      config.set("port", yaml_value::make_number(9999));
+ *      sText = to_string(config);
  */
 struct yaml_value {
   enum type_t { SCALAR, MAP, SEQUENCE };
@@ -530,6 +511,6 @@ std::string to_string(const yaml_value &root);
 // the text as a double quoted scalar of YAML, with the escapes
 std::string quote(const std::string &sValue);
 
-} // namespace wsjcpp
+} // namespace sea5kg
 
 #endif // WSJCPP_YAML_H

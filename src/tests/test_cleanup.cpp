@@ -37,7 +37,7 @@ int main() {
                            "test20: two # some comment 2\n"
                            "test22: two # some comment 2\n";
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   int ret = 0;
 
@@ -46,22 +46,22 @@ int main() {
     return -1;
   }
 
-  if (!yaml.getRoot()->hasElement("test10")) {
+  if (!yaml.getRoot()->has_element("test10")) {
     std::cerr << "Failed check '(1) has test10'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->hasElement("test11")) {
+  if (yaml.getRoot()->has_element("test11")) {
     std::cerr << "Failed check '(1) has test11'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("test20")) {
+  if (!yaml.getRoot()->has_element("test20")) {
     std::cerr << "Failed check '(1) has test20'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->hasElement("test22")) {
+  if (yaml.getRoot()->has_element("test22")) {
     std::cerr << "Failed check '(1) has test22'" << std::endl;
     ret = -1;
   }
@@ -73,22 +73,22 @@ int main() {
     return -1;
   }
 
-  if (yaml.getRoot()->hasElement("test10")) {
+  if (yaml.getRoot()->has_element("test10")) {
     std::cerr << "Failed check '(2) has test10'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("test11")) {
+  if (!yaml.getRoot()->has_element("test11")) {
     std::cerr << "Failed check '(2) has test11'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("test20")) {
+  if (!yaml.getRoot()->has_element("test20")) {
     std::cerr << "Failed check '(2) has test20'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("test22")) {
+  if (!yaml.getRoot()->has_element("test22")) {
     std::cerr << "Failed check '(2) has test22'" << std::endl;
     ret = -1;
   }
@@ -97,7 +97,7 @@ int main() {
 
   yaml.clear();
 
-  if (yaml.getRoot() == nullptr || !yaml.getRoot()->isMap() || !yaml.getRoot()->getKeys().empty()) {
+  if (yaml.getRoot() == nullptr || !yaml.getRoot()->is_map() || !yaml.getRoot()->getKeys().empty()) {
     std::cerr << "Failed check '(3) after clear() the root is an empty mapping'" << std::endl;
     ret = -1;
   }

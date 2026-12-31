@@ -28,7 +28,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <sea5kg_yaml.h>
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sFilepath = find_test_data_file("data/read-file/example-voiting-app/docker-compose.yml");
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
@@ -36,68 +36,68 @@ int main() {
     return -1;
   }
 
-  if (yaml.getRoot()->hasElement("version") != true) {
+  if (yaml.getRoot()->has_element("version") != true) {
     std::cerr << "has version" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("version")->isValue() != true) {
+  if (yaml.getRoot()->get_element("version")->is_value() != true) {
     std::cerr << "has version is value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("version")->getValue() != "3") {
+  if (yaml.getRoot()->get_element("version")->get_value() != "3") {
     std::cerr << "version-value" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->hasElement("services") != true) {
+  if (yaml.getRoot()->has_element("services") != true) {
     std::cerr << "has services" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("services")->isMap() != true) {
+  if (yaml.getRoot()->get_element("services")->is_map() != true) {
     std::cerr << "has services is map" << std::endl;
     return -1;
   }
 
-  wsjcpp::WsjcppYamlNode *pServices = yaml.getRoot()->getElement("services");
+  sea5kg::yaml_node *pServices = yaml.getRoot()->get_element("services");
 
   // services.vote
   {
-    if (pServices->hasElement("vote") != true) {
+    if (pServices->has_element("vote") != true) {
       std::cerr << "has services.vote" << std::endl;
       return -1;
     }
-    if (pServices->getElement("vote")->isMap() != true) {
+    if (pServices->get_element("vote")->is_map() != true) {
       std::cerr << "services.vote is map" << std::endl;
       return -1;
     }
-    if (pServices->getElement("vote")->getKeys().size() != 5) {
+    if (pServices->get_element("vote")->getKeys().size() != 5) {
       std::cerr << "services.vote keys size 5" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pVote = pServices->getElement("vote");
+    sea5kg::yaml_node *pVote = pServices->get_element("vote");
 
-    if (pVote->hasElement("build") != true) {
+    if (pVote->has_element("build") != true) {
       std::cerr << "has services.vote.build" << std::endl;
       return -1;
     }
-    if (pVote->getElement("build")->getValue() != "./vote") {
+    if (pVote->get_element("build")->get_value() != "./vote") {
       std::cerr << "services.vote.build val" << std::endl;
       return -1;
     }
 
-    if (pVote->hasElement("command") != true) {
+    if (pVote->has_element("command") != true) {
       std::cerr << "has services.vote.command" << std::endl;
       return -1;
     }
-    if (pVote->getElement("command")->getValue() != "python app.py") {
+    if (pVote->get_element("command")->get_value() != "python app.py") {
       std::cerr << "services.vote.command val" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pVolumes = pVote->getElement("volumes");
+    sea5kg::yaml_node *pVolumes = pVote->get_element("volumes");
 
-    if (pVolumes->isArray() != true) {
+    if (pVolumes->is_array() != true) {
       std::cerr << "services.vote.volumes is array" << std::endl;
       return -1;
     }
@@ -105,13 +105,13 @@ int main() {
       std::cerr << "services.vote.volumes size 1" << std::endl;
       return -1;
     }
-    if (pVolumes->getElement(0)->getValue() != "./vote:/app") {
+    if (pVolumes->get_element(0)->get_value() != "./vote:/app") {
       std::cerr << "services.vote.volumes val 0" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pVotePorts = pVote->getElement("ports");
-    if (pVotePorts->isArray() != true) {
+    sea5kg::yaml_node *pVotePorts = pVote->get_element("ports");
+    if (pVotePorts->is_array() != true) {
       std::cerr << "services.vote.ports is array" << std::endl;
       return -1;
     }
@@ -119,21 +119,21 @@ int main() {
       std::cerr << "services.vote.ports size 1" << std::endl;
       return -1;
     }
-    if (pVotePorts->getElement(0)->getValue() != "5000:80") {
+    if (pVotePorts->get_element(0)->get_value() != "5000:80") {
       std::cerr << "services.vote.ports val 0" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pVoteNetworks = pVote->getElement("networks");
+    sea5kg::yaml_node *pVoteNetworks = pVote->get_element("networks");
     if (pVoteNetworks->getLength() != 2) {
       std::cerr << "services.vote.networks size 2" << std::endl;
       return -1;
     }
-    if (pVoteNetworks->getElement(0)->getValue() != "front-tier") {
+    if (pVoteNetworks->get_element(0)->get_value() != "front-tier") {
       std::cerr << "services.vote.networks val 0" << std::endl;
       return -1;
     }
-    if (pVoteNetworks->getElement(1)->getValue() != "back-tier") {
+    if (pVoteNetworks->get_element(1)->get_value() != "back-tier") {
       std::cerr << "services.vote.networks val 1" << std::endl;
       return -1;
     }
@@ -141,41 +141,41 @@ int main() {
 
   // services.result
   {
-    if (pServices->hasElement("result") != true) {
+    if (pServices->has_element("result") != true) {
       std::cerr << "has services.result" << std::endl;
       return -1;
     }
-    if (pServices->getElement("result")->isMap() != true) {
+    if (pServices->get_element("result")->is_map() != true) {
       std::cerr << "services.result is map" << std::endl;
       return -1;
     }
-    if (pServices->getElement("result")->getKeys().size() != 5) {
+    if (pServices->get_element("result")->getKeys().size() != 5) {
       std::cerr << "services.result is map" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pResult = pServices->getElement("result");
+    sea5kg::yaml_node *pResult = pServices->get_element("result");
 
-    if (pResult->hasElement("build") != true) {
+    if (pResult->has_element("build") != true) {
       std::cerr << "has services.result.build" << std::endl;
       return -1;
     }
-    if (pResult->getElement("build")->getValue() != "./result") {
+    if (pResult->get_element("build")->get_value() != "./result") {
       std::cerr << "services.result.build val" << std::endl;
       return -1;
     }
 
-    if (pResult->hasElement("command") != true) {
+    if (pResult->has_element("command") != true) {
       std::cerr << "has services.result.command" << std::endl;
       return -1;
     }
-    if (pResult->getElement("command")->getValue() != "nodemon server.js") {
+    if (pResult->get_element("command")->get_value() != "nodemon server.js") {
       std::cerr << "services.result.command val" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pResultVolumes = pResult->getElement("volumes");
-    if (pResultVolumes->isArray() != true) {
+    sea5kg::yaml_node *pResultVolumes = pResult->get_element("volumes");
+    if (pResultVolumes->is_array() != true) {
       std::cerr << "services.result.volumes is array" << std::endl;
       return -1;
     }
@@ -183,13 +183,13 @@ int main() {
       std::cerr << "services.result.volumes size 1" << std::endl;
       return -1;
     }
-    if (pResultVolumes->getElement(0)->getValue() != "./result:/app") {
+    if (pResultVolumes->get_element(0)->get_value() != "./result:/app") {
       std::cerr << "services.result.volumes val 0" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pResultPorts = pResult->getElement("ports");
-    if (pResultPorts->isArray() != true) {
+    sea5kg::yaml_node *pResultPorts = pResult->get_element("ports");
+    if (pResultPorts->is_array() != true) {
       std::cerr << "services.result.ports is array" << std::endl;
       return -1;
     }
@@ -197,25 +197,25 @@ int main() {
       std::cerr << "services.result.ports size 2" << std::endl;
       return -1;
     }
-    if (pResultPorts->getElement(0)->getValue() != "5001:80") {
+    if (pResultPorts->get_element(0)->get_value() != "5001:80") {
       std::cerr << "services.result.ports val 0" << std::endl;
       return -1;
     }
-    if (pResultPorts->getElement(1)->getValue() != "5858:5858") {
+    if (pResultPorts->get_element(1)->get_value() != "5858:5858") {
       std::cerr << "services.result.ports val 1" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pResultNetworks = pResult->getElement("networks");
+    sea5kg::yaml_node *pResultNetworks = pResult->get_element("networks");
     if (pResultNetworks->getLength() != 2) {
       std::cerr << "services.result.networks size 2" << std::endl;
       return -1;
     }
-    if (pResultNetworks->getElement(0)->getValue() != "front-tier") {
+    if (pResultNetworks->get_element(0)->get_value() != "front-tier") {
       std::cerr << "services.result.networks val 0" << std::endl;
       return -1;
     }
-    if (pResultNetworks->getElement(1)->getValue() != "back-tier") {
+    if (pResultNetworks->get_element(1)->get_value() != "back-tier") {
       std::cerr << "services.result.networks val 1" << std::endl;
       return -1;
     }
@@ -225,50 +225,50 @@ int main() {
 
   // services.worker
   {
-    if (pServices->hasElement("worker") != true) {
+    if (pServices->has_element("worker") != true) {
       std::cerr << "has services.worker" << std::endl;
       return -1;
     }
-    if (pServices->getElement("worker")->isMap() != true) {
+    if (pServices->get_element("worker")->is_map() != true) {
       std::cerr << "has services.worker is map" << std::endl;
       return -1;
     }
-    if (pServices->getElement("worker")->getKeys().size() != 3) {
+    if (pServices->get_element("worker")->getKeys().size() != 3) {
       std::cerr << "services.worker keys size 3" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pWorker = pServices->getElement("worker");
+    sea5kg::yaml_node *pWorker = pServices->get_element("worker");
 
-    if (pWorker->hasElement("build") != true) {
+    if (pWorker->has_element("build") != true) {
       std::cerr << "has services.worker.build" << std::endl;
       return -1;
     }
-    if (pWorker->hasElement("depends_on") != true) {
+    if (pWorker->has_element("depends_on") != true) {
       std::cerr << "has services.worker.depends_on" << std::endl;
       return -1;
     }
-    if (pWorker->hasElement("networks") != true) {
+    if (pWorker->has_element("networks") != true) {
       std::cerr << "has services.worker.networks" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pWorkerBuild = pWorker->getElement("build");
-    if (pWorkerBuild->isMap() != true) {
+    sea5kg::yaml_node *pWorkerBuild = pWorker->get_element("build");
+    if (pWorkerBuild->is_map() != true) {
       std::cerr << "services.worker.build is map" << std::endl;
       return -1;
     }
-    if (pWorkerBuild->hasElement("context") != true) {
+    if (pWorkerBuild->has_element("context") != true) {
       std::cerr << "has services.worker.build.context" << std::endl;
       return -1;
     }
-    if (pWorkerBuild->getElement("context")->getValue() != "./worker") {
+    if (pWorkerBuild->get_element("context")->get_value() != "./worker") {
       std::cerr << "services.worker.build.context val" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pWorkerDependsOn = pWorker->getElement("depends_on");
-    if (pWorkerDependsOn->isArray() != true) {
+    sea5kg::yaml_node *pWorkerDependsOn = pWorker->get_element("depends_on");
+    if (pWorkerDependsOn->is_array() != true) {
       std::cerr << "has services.worker.depends_on" << std::endl;
       return -1;
     }
@@ -276,21 +276,21 @@ int main() {
       std::cerr << "services.worker.depends_on size 2" << std::endl;
       return -1;
     }
-    if (pWorkerDependsOn->getElement(0)->getValue() != "redis") {
+    if (pWorkerDependsOn->get_element(0)->get_value() != "redis") {
       std::cerr << "services.worker.depends_on val 0" << std::endl;
       return -1;
     }
-    if (pWorkerDependsOn->getElement(1)->getValue() != "db") {
+    if (pWorkerDependsOn->get_element(1)->get_value() != "db") {
       std::cerr << "services.worker.depends_on val 1" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pWorkerNetworks = pWorker->getElement("networks");
+    sea5kg::yaml_node *pWorkerNetworks = pWorker->get_element("networks");
     if (pWorkerNetworks->getLength() != 1) {
       std::cerr << "services.worker.networks size 1" << std::endl;
       return -1;
     }
-    if (pWorkerNetworks->getElement(0)->getValue() != "back-tier") {
+    if (pWorkerNetworks->get_element(0)->get_value() != "back-tier") {
       std::cerr << "services.worker.networks val 0" << std::endl;
       return -1;
     }
@@ -298,63 +298,63 @@ int main() {
 
   // services.redis
   {
-    if (pServices->hasElement("redis") != true) {
+    if (pServices->has_element("redis") != true) {
       std::cerr << "has services.redis" << std::endl;
       return -1;
     }
-    if (pServices->getElement("redis")->isMap() != true) {
+    if (pServices->get_element("redis")->is_map() != true) {
       std::cerr << "services.redis is map" << std::endl;
       return -1;
     }
-    if (pServices->getElement("redis")->getKeys().size() != 4) {
+    if (pServices->get_element("redis")->getKeys().size() != 4) {
       std::cerr << "services.redis keys size 4" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pRedis = pServices->getElement("redis");
-    if (pRedis->hasElement("image") != true) {
+    sea5kg::yaml_node *pRedis = pServices->get_element("redis");
+    if (pRedis->has_element("image") != true) {
       std::cerr << "has services.redis.image" << std::endl;
       return -1;
     }
-    if (pRedis->hasElement("container_name") != true) {
+    if (pRedis->has_element("container_name") != true) {
       std::cerr << "has services.redis.container_name" << std::endl;
       return -1;
     }
-    if (pRedis->hasElement("ports") != true) {
+    if (pRedis->has_element("ports") != true) {
       std::cerr << "has services.redis.ports" << std::endl;
       return -1;
     }
-    if (pRedis->hasElement("networks") != true) {
+    if (pRedis->has_element("networks") != true) {
       std::cerr << "has services.redis.networks" << std::endl;
       return -1;
     }
 
-    if (pRedis->getElement("image")->getValue() != "redis:alpine") {
+    if (pRedis->get_element("image")->get_value() != "redis:alpine") {
       std::cerr << "services.redis.image value" << std::endl;
       return -1;
     }
-    if (pRedis->getElement("container_name")->getValue() != "redis") {
+    if (pRedis->get_element("container_name")->get_value() != "redis") {
       std::cerr << "services.redis.container_name" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pRedisPorts = pRedis->getElement("ports");
+    sea5kg::yaml_node *pRedisPorts = pRedis->get_element("ports");
     // TODO bug #17
-    if (pRedisPorts->isValue() != true) {
+    if (pRedisPorts->is_value() != true) {
       std::cerr << "services.redis.ports is value" << std::endl;
       return -1;
     }
-    if (pRedisPorts->getValue() != "[\"6379\"]") {
+    if (pRedisPorts->get_value() != "[\"6379\"]") {
       std::cerr << "services.redis.ports value" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pRedisNetworks = pRedis->getElement("networks");
+    sea5kg::yaml_node *pRedisNetworks = pRedis->get_element("networks");
     if (pRedisNetworks->getLength() != 1) {
       std::cerr << "services.redis.networks size 1" << std::endl;
       return -1;
     }
-    if (pRedisNetworks->getElement(0)->getValue() != "back-tier") {
+    if (pRedisNetworks->get_element(0)->get_value() != "back-tier") {
       std::cerr << "services.redis.networks val 0" << std::endl;
       return -1;
     }
@@ -362,97 +362,97 @@ int main() {
 
   // services.db
   {
-    if (pServices->hasElement("db") != true) {
+    if (pServices->has_element("db") != true) {
       std::cerr << "has services.db" << std::endl;
       return -1;
     }
-    if (pServices->getElement("db")->isMap() != true) {
+    if (pServices->get_element("db")->is_map() != true) {
       std::cerr << "has services.db is map" << std::endl;
       return -1;
     }
-    if (pServices->getElement("db")->getKeys().size() != 5) {
+    if (pServices->get_element("db")->getKeys().size() != 5) {
       std::cerr << "services.db keys size 5" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pServicesDb = pServices->getElement("db");
+    sea5kg::yaml_node *pServicesDb = pServices->get_element("db");
 
-    if (pServicesDb->hasElement("image") != true) {
+    if (pServicesDb->has_element("image") != true) {
       std::cerr << "has services.db.image" << std::endl;
       return -1;
     }
-    if (pServicesDb->getElement("image")->getValue() != "postgres:9.4") {
+    if (pServicesDb->get_element("image")->get_value() != "postgres:9.4") {
       std::cerr << "services.db.image value" << std::endl;
       return -1;
     }
-    if (pServicesDb->getElement("container_name")->getValue() != "db") {
+    if (pServicesDb->get_element("container_name")->get_value() != "db") {
       std::cerr << "services.db.container_name" << std::endl;
       return -1;
     }
 
-    if (pServicesDb->hasElement("environment") != true) {
+    if (pServicesDb->has_element("environment") != true) {
       std::cerr << "has services.db.environment" << std::endl;
       return -1;
     }
-    if (pServicesDb->getElement("environment")->isMap() != true) {
+    if (pServicesDb->get_element("environment")->is_map() != true) {
       std::cerr << "services.db.environment is map" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pDbEnvironment = pServicesDb->getElement("environment");
+    sea5kg::yaml_node *pDbEnvironment = pServicesDb->get_element("environment");
 
-    if (pDbEnvironment->hasElement("POSTGRES_USER") != true) {
+    if (pDbEnvironment->has_element("POSTGRES_USER") != true) {
       std::cerr << "has services.db.environment.POSTGRES_USER" << std::endl;
       return -1;
     }
-    if (pDbEnvironment->getElement("POSTGRES_USER")->getValue() != "postgres") {
+    if (pDbEnvironment->get_element("POSTGRES_USER")->get_value() != "postgres") {
       std::cerr << "services.db.environment.POSTGRES_USER" << std::endl;
       return -1;
     }
 
-    if (pDbEnvironment->hasElement("POSTGRES_PASSWORD") != true) {
+    if (pDbEnvironment->has_element("POSTGRES_PASSWORD") != true) {
       std::cerr << "has services.db.environment.POSTGRES_PASSWORD" << std::endl;
       return -1;
     }
-    if (pDbEnvironment->getElement("POSTGRES_PASSWORD")->getValue() != "postgres") {
+    if (pDbEnvironment->get_element("POSTGRES_PASSWORD")->get_value() != "postgres") {
       std::cerr << "services.db.environment.POSTGRES_PASSWORD" << std::endl;
       return -1;
     }
 
-    if (pServicesDb->hasElement("volumes") != true) {
+    if (pServicesDb->has_element("volumes") != true) {
       std::cerr << "has services.db.volumes" << std::endl;
       return -1;
     }
-    if (pServicesDb->getElement("volumes")->isArray() != true) {
+    if (pServicesDb->get_element("volumes")->is_array() != true) {
       std::cerr << "services.db.volumes is array" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pDbVolumes = pServicesDb->getElement("volumes");
+    sea5kg::yaml_node *pDbVolumes = pServicesDb->get_element("volumes");
     if (pDbVolumes->getLength() != 1) {
       std::cerr << "services.db.volumes size 1" << std::endl;
       return -1;
     }
-    if (pDbVolumes->getElement(0)->getValue() != "db-data:/var/lib/postgresql/data") {
+    if (pDbVolumes->get_element(0)->get_value() != "db-data:/var/lib/postgresql/data") {
       std::cerr << "services.db.volumes val 0" << std::endl;
       return -1;
     }
 
-    if (pServicesDb->hasElement("networks") != true) {
+    if (pServicesDb->has_element("networks") != true) {
       std::cerr << "has services.db.networks" << std::endl;
       return -1;
     }
-    if (pServicesDb->getElement("networks")->isArray() != true) {
+    if (pServicesDb->get_element("networks")->is_array() != true) {
       std::cerr << "services.db.networks is array" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pDbNetworks = pServicesDb->getElement("networks");
+    sea5kg::yaml_node *pDbNetworks = pServicesDb->get_element("networks");
     if (pDbNetworks->getLength() != 1) {
       std::cerr << "services.db.networks size 1" << std::endl;
       return -1;
     }
-    if (pDbNetworks->getElement(0)->getValue() != "back-tier") {
+    if (pDbNetworks->get_element(0)->get_value() != "back-tier") {
       std::cerr << "services.db.networks val 0" << std::endl;
       return -1;
     }
@@ -460,22 +460,22 @@ int main() {
 
   // volumes
   {
-    if (yaml.getRoot()->hasElement("volumes") != true) {
+    if (yaml.getRoot()->has_element("volumes") != true) {
       std::cerr << "has volumes" << std::endl;
       return -1;
     }
-    if (yaml.getRoot()->getElement("volumes")->isMap() != true) {
+    if (yaml.getRoot()->get_element("volumes")->is_map() != true) {
       std::cerr << "has volumes is map" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pVolumes = yaml.getRoot()->getElement("volumes");
+    sea5kg::yaml_node *pVolumes = yaml.getRoot()->get_element("volumes");
 
-    if (pVolumes->hasElement("db-data") != true) {
+    if (pVolumes->has_element("db-data") != true) {
       std::cerr << "has volumes.db-data" << std::endl;
       return -1;
     }
-    if (pVolumes->getElement("db-data")->isUndefined() != true) {
+    if (pVolumes->get_element("db-data")->is_undefined() != true) {
       std::cerr << "has volumes.db-data is undefined" << std::endl;
       return -1;
     }
@@ -487,35 +487,35 @@ int main() {
 
   // networks
   {
-    if (yaml.getRoot()->hasElement("networks") != true) {
+    if (yaml.getRoot()->has_element("networks") != true) {
       std::cerr << "has networks" << std::endl;
       return -1;
     }
-    if (yaml.getRoot()->getElement("networks")->isMap() != true) {
+    if (yaml.getRoot()->get_element("networks")->is_map() != true) {
       std::cerr << "has networks is map" << std::endl;
       return -1;
     }
 
-    wsjcpp::WsjcppYamlNode *pNeworks = yaml.getRoot()->getElement("networks");
+    sea5kg::yaml_node *pNeworks = yaml.getRoot()->get_element("networks");
     if (pNeworks->getKeys().size() != 2) {
       std::cerr << "has networks keys size 2" << std::endl;
       return -1;
     }
 
-    if (pNeworks->hasElement("front-tier") != true) {
+    if (pNeworks->has_element("front-tier") != true) {
       std::cerr << "has networks.front-tier" << std::endl;
       return -1;
     }
-    if (pNeworks->getElement("front-tier")->isUndefined() != true) {
+    if (pNeworks->get_element("front-tier")->is_undefined() != true) {
       std::cerr << "has networks.front-tier is undefined" << std::endl;
       return -1;
     }
 
-    if (pNeworks->hasElement("back-tier") != true) {
+    if (pNeworks->has_element("back-tier") != true) {
       std::cerr << "has networks.back-tier" << std::endl;
       return -1;
     }
-    if (pNeworks->getElement("back-tier")->isUndefined() != true) {
+    if (pNeworks->get_element("back-tier")->is_undefined() != true) {
       std::cerr << "has networks.back-tier is undefined" << std::endl;
       return -1;
     }

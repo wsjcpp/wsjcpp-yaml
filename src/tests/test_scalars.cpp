@@ -42,17 +42,17 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 // what the library reads for the value of 'a' in the line
 static bool readValue(const std::string &sLine, std::string &sValue, std::string &sError, std::string *pComment) {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   if (!yaml.loadFromString("scalars.yml", sLine + "\n", sError)) {
     return false;
   }
-  if (!yaml.getRoot()->hasElement("a") || !yaml.getRoot()->getElement("a")->isValue()) {
+  if (!yaml.getRoot()->has_element("a") || !yaml.getRoot()->get_element("a")->is_value()) {
     sError = "there is no value 'a'";
     return false;
   }
-  sValue = yaml.getRoot()->getElement("a")->getValue();
+  sValue = yaml.getRoot()->get_element("a")->get_value();
   if (pComment != NULL) {
-    *pComment = yaml.getRoot()->getElement("a")->getComment();
+    *pComment = yaml.getRoot()->get_element("a")->get_comment();
   }
   return true;
 }
@@ -81,25 +81,25 @@ static void mustRefuse(const std::string &sLine) {
 }
 
 // The value written in the quotes and read back must be the value again
-static void mustWriteBack(wsjcpp::WsjcppYamlQuotes nQuotes, const std::string &sValue) {
-  wsjcpp::WsjcppYaml yaml;
-  yaml.getRoot()->setElementValue("a", sValue, wsjcpp::WSJCPP_YAML_QUOTES_NONE, nQuotes);
+static void mustWriteBack(sea5kg::yaml_quotes nQuotes, const std::string &sValue) {
+  sea5kg::yaml yaml;
+  yaml.getRoot()->setElementValue("a", sValue, sea5kg::WSJCPP_YAML_QUOTES_NONE, nQuotes);
   std::string sWritten;
   std::string sError;
   if (!yaml.saveToString(sWritten, sError)) {
     check(false, "write '" + shown(sValue) + "': " + sError);
     return;
   }
-  wsjcpp::WsjcppYaml again;
+  sea5kg::yaml again;
   if (!again.loadFromString("written.yml", sWritten, sError)) {
     check(false, "written '" + shown(sValue) + "' can not be read back: " + sError);
     return;
   }
-  if (!again.getRoot()->hasElement("a")) {
+  if (!again.getRoot()->has_element("a")) {
     check(false, "written '" + shown(sValue) + "': there is no 'a' in it:\n" + sWritten);
     return;
   }
-  std::string sBack = again.getRoot()->getElement("a")->getValue();
+  std::string sBack = again.getRoot()->get_element("a")->get_value();
   check(sBack == sValue, "written '" + shown(sValue) + "' is read back as '" + shown(sBack) + "'");
 }
 
@@ -142,13 +142,13 @@ int main() {
   mustRead("it's a ''quoted'' value", "it's a ''quoted'' value");
   mustRead("C:\\Windows\\System32", "C:\\Windows\\System32");
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("plain.yml", "list:\n  - echo \"hi\"\n  - it's*\n  - \"quoted\"\n", sError);
-    bool bOk = bLoaded && yaml.getRoot()->getElement("list")->getLength() == 3 &&
-               yaml.getRoot()->getElement("list")->getElement(0)->getValue() == "echo \"hi\"" &&
-               yaml.getRoot()->getElement("list")->getElement(1)->getValue() == "it's*" &&
-               yaml.getRoot()->getElement("list")->getElement(2)->getValue() == "quoted";
+    bool bOk = bLoaded && yaml.getRoot()->get_element("list")->getLength() == 3 &&
+               yaml.getRoot()->get_element("list")->get_element(0)->get_value() == "echo \"hi\"" &&
+               yaml.getRoot()->get_element("list")->get_element(1)->get_value() == "it's*" &&
+               yaml.getRoot()->get_element("list")->get_element(2)->get_value() == "quoted";
     check(
       bOk, "a plain value of a list with quotes inside it is read as it is" + std::string(bLoaded ? "" : ": " + sError)
     );
@@ -157,12 +157,12 @@ int main() {
   // a text after a quoted string is an error; a quoted name is fine
   mustRefuse("\"./te\"st10\": one");
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("name.yml", "\"key name\": one\n'a''b': two\n", sError);
-    bool bOk = bLoaded && yaml.getRoot()->hasElement("key name") &&
-               yaml.getRoot()->getElement("key name")->getValue() == "one" && yaml.getRoot()->hasElement("a'b") &&
-               yaml.getRoot()->getElement("a'b")->getValue() == "two";
+    bool bOk = bLoaded && yaml.getRoot()->has_element("key name") &&
+               yaml.getRoot()->get_element("key name")->get_value() == "one" && yaml.getRoot()->has_element("a'b") &&
+               yaml.getRoot()->get_element("a'b")->get_value() == "two";
     check(bOk, "a quoted name is read" + std::string(bLoaded ? "" : ": " + sError));
   }
 
@@ -186,7 +186,7 @@ int main() {
 
   // the byte order mark
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString(
       "bom.yml",
@@ -194,7 +194,7 @@ int main() {
       "a: one\n",
       sError
     );
-    bool bOk = bLoaded && yaml.getRoot()->hasElement("a") && yaml.getRoot()->getElement("a")->getValue() == "one";
+    bool bOk = bLoaded && yaml.getRoot()->has_element("a") && yaml.getRoot()->get_element("a")->get_value() == "one";
     check(
       bOk,
       "the byte order mark before a file is not a part of the first name" + std::string(bLoaded ? "" : ": " + sError)
@@ -219,20 +219,20 @@ int main() {
     "- not a list",
   };
   for (unsigned int i = 0; i < sizeof(vValues) / sizeof(vValues[0]); i++) {
-    mustWriteBack(wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, vValues[i]);
+    mustWriteBack(sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, vValues[i]);
   }
   // ... in single quotes (no escapes there, a quote is written twice)
   std::string vSingle[] = {"simple", "", "it's", "it''s", "C:\\dir", "a \"b\" value", "# not a comment"};
   for (unsigned int i = 0; i < sizeof(vSingle) / sizeof(vSingle[0]); i++) {
-    mustWriteBack(wsjcpp::WSJCPP_YAML_QUOTES_SINGLE, vSingle[i]);
+    mustWriteBack(sea5kg::WSJCPP_YAML_QUOTES_SINGLE, vSingle[i]);
   }
   {
     // the text itself: the escapes are in it, not the control characters; the quote is doubled
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml.getRoot()->setElementValue(
-      "d", "tab\there\n\"q\"", wsjcpp::WSJCPP_YAML_QUOTES_NONE, wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE
+      "d", "tab\there\n\"q\"", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_DOUBLE
     );
-    yaml.getRoot()->setElementValue("s", "it's", wsjcpp::WSJCPP_YAML_QUOTES_NONE, wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
+    yaml.getRoot()->setElementValue("s", "it's", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
@@ -240,34 +240,34 @@ int main() {
   }
   {
     // names with quotes
-    wsjcpp::WsjcppYaml yaml;
-    wsjcpp::WsjcppYamlNode *pNode1 = new wsjcpp::WsjcppYamlNode(
-      yaml.getRoot(), &yaml, wsjcpp::yaml_place_in_file(), wsjcpp::WSJCPP_YAML_NODE_VALUE
+    sea5kg::yaml yaml;
+    sea5kg::yaml_node *pNode1 = new sea5kg::yaml_node(
+      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::WSJCPP_YAML_NODE_VALUE
     );
-    pNode1->setName("a \"quoted\" name", wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE);
+    pNode1->set_name("a \"quoted\" name", sea5kg::WSJCPP_YAML_QUOTES_DOUBLE);
     pNode1->setValue("one");
     yaml.getRoot()->setElement("a \"quoted\" name", pNode1);
-    wsjcpp::WsjcppYamlNode *pNode2 = new wsjcpp::WsjcppYamlNode(
-      yaml.getRoot(), &yaml, wsjcpp::yaml_place_in_file(), wsjcpp::WSJCPP_YAML_NODE_VALUE
+    sea5kg::yaml_node *pNode2 = new sea5kg::yaml_node(
+      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::WSJCPP_YAML_NODE_VALUE
     );
-    pNode2->setName("it's", wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
+    pNode2->set_name("it's", sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
     pNode2->setValue("two");
     yaml.getRoot()->setElement("it's", pNode2);
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
-    wsjcpp::WsjcppYaml again;
+    sea5kg::yaml again;
     bool bLoaded = bSaved && again.loadFromString("names.yml", sWritten, sError);
-    bool bOk = bLoaded && again.getRoot()->hasElement("a \"quoted\" name") &&
-               again.getRoot()->getElement("a \"quoted\" name")->getValue() == "one" &&
-               again.getRoot()->hasElement("it's") && again.getRoot()->getElement("it's")->getValue() == "two";
+    bool bOk = bLoaded && again.getRoot()->has_element("a \"quoted\" name") &&
+               again.getRoot()->get_element("a \"quoted\" name")->get_value() == "one" &&
+               again.getRoot()->has_element("it's") && again.getRoot()->get_element("it's")->get_value() == "two";
     check(
       bOk, "names with quotes are written and read back" + std::string(bLoaded ? "" : ": " + sError + "\n" + sWritten)
     );
   }
   {
     // the style of the quotes a value had is kept
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("styles.yml", "a: 'x'\nb: \"y\"\nc: z\n", sError);
     std::string sWritten;

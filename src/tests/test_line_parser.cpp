@@ -52,25 +52,25 @@ int main() {
       int nNumberOfTest,
       std::string sLine,
       std::string sPrefix,
-      bool isArrayItem,
+      bool is_array_item,
       std::string sName,
-      wsjcpp::WsjcppYamlQuotes nNameQuotes,
+      sea5kg::yaml_quotes nNameQuotes,
       std::string sValue,
-      wsjcpp::WsjcppYamlQuotes nValueQuotes,
+      sea5kg::yaml_quotes nValueQuotes,
       std::string sComment
     )
-        : nNumberOfTest(nNumberOfTest), sLine(sLine), sPrefix(sPrefix), isArrayItem(isArrayItem), sName(sName),
+        : nNumberOfTest(nNumberOfTest), sLine(sLine), sPrefix(sPrefix), is_array_item(is_array_item), sName(sName),
           nNameQuotes(nNameQuotes), sValue(sValue), nValueQuotes(nValueQuotes), sComment(sComment) {
             //
           };
     int nNumberOfTest;
     std::string sLine;
     std::string sPrefix;
-    bool isArrayItem;
+    bool is_array_item;
     std::string sName;
-    wsjcpp::WsjcppYamlQuotes nNameQuotes;
+    sea5kg::yaml_quotes nNameQuotes;
     std::string sValue;
-    wsjcpp::WsjcppYamlQuotes nValueQuotes;
+    sea5kg::yaml_quotes nValueQuotes;
     std::string sComment;
   };
 
@@ -82,9 +82,9 @@ int main() {
     "",
     false, // array node
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
     "Some comment 1"                 // comment
   ));
   vTestLines.push_back(LineTest(
@@ -93,9 +93,9 @@ int main() {
     "  ",
     false, // array node
     "test2",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "t\"wo",
-    wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, // value
     "some comment 2"                   // comment
   ));
   vTestLines.push_back(LineTest(
@@ -104,9 +104,9 @@ int main() {
     "  ",
     false, // array node
     "test3",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -115,9 +115,9 @@ int main() {
     "  ",
     true, // array node
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "test4",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -126,9 +126,9 @@ int main() {
     "",
     false, // array node
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -137,9 +137,9 @@ int main() {
     "  ",
     true, // array node
     "",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "test4:111",
-    wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, // value
     ""                                 // comment
   ));
   vTestLines.push_back(LineTest(
@@ -148,9 +148,9 @@ int main() {
     "",
     false, // array node
     "issues",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
     "https://github.com/sea5kg/sea5kg-yaml/issues",
-    wsjcpp::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
 
@@ -160,49 +160,49 @@ int main() {
     LineTest test = vTestLines[i];
     std::string tagline = "{line:" + test_line_parser_WSJCPP_INT_TO_STR(test.nNumberOfTest) + ": '" + test.sLine + "'}";
 
-    wsjcpp::WsjcppYamlParsebleLine line(test.nNumberOfTest);
+    sea5kg::wsjcpp_yaml_parseble_line line(test.nNumberOfTest);
     std::string sError;
-    // compare(tagline + ", parseLine",
-    if (!line.parseLine(test.sLine, sError)) {
-      std::cerr << tagline << ", parseLine: " << sError << std::endl;
+    // compare(tagline + ", parse_line",
+    if (!line.parse_line(test.sLine, sError)) {
+      std::cerr << tagline << ", parse_line: " << sError << std::endl;
       ret = -1;
       continue;
     }
 
-    if (line.getPrefix() != test.sPrefix) {
-      std::cerr << tagline << ", prefix expected '" << test.sPrefix << "', but got '" << line.getPrefix() << "'"
+    if (line.get_prefix() != test.sPrefix) {
+      std::cerr << tagline << ", prefix expected '" << test.sPrefix << "', but got '" << line.get_prefix() << "'"
                 << std::endl;
       ret = -1;
     }
 
-    if (line.isArrayItem() != test.isArrayItem) {
+    if (line.is_array_item() != test.is_array_item) {
       std::cerr << tagline << ", arrayitem expected" << std::endl;
       ret = -1;
     }
 
-    if (line.getName() != test.sName) {
-      std::cerr << tagline << ", name expected '" << test.sName << "', but got '" << line.getName() << "'" << std::endl;
+    if (line.get_name() != test.sName) {
+      std::cerr << tagline << ", name expected '" << test.sName << "', but got '" << line.get_name() << "'" << std::endl;
       ret = -1;
     }
 
-    if (line.getValue() != test.sValue) {
-      std::cerr << tagline << ", value expected '" << test.sValue << "', but got '" << line.getValue() << "'"
+    if (line.get_value() != test.sValue) {
+      std::cerr << tagline << ", value expected '" << test.sValue << "', but got '" << line.get_value() << "'"
                 << std::endl;
       ret = -1;
     }
 
-    if (line.getComment() != test.sComment) {
-      std::cerr << tagline << ", comment expected '" << test.sComment << "', but got '" << line.getComment() << "'"
+    if (line.get_comment() != test.sComment) {
+      std::cerr << tagline << ", comment expected '" << test.sComment << "', but got '" << line.get_comment() << "'"
                 << std::endl;
       ret = -1;
     }
 
-    if (line.getNameQuotes() != test.nNameQuotes) {
+    if (line.get_name_quotes() != test.nNameQuotes) {
       std::cerr << tagline << ", name-has-quotes expected" << std::endl;
       ret = -1;
     }
 
-    if (line.getValueQuotes() != test.nValueQuotes) {
+    if (line.get_value_quotes() != test.nValueQuotes) {
       std::cerr << tagline << ", value-quotes expected" << std::endl;
       ret = -1;
     }

@@ -36,15 +36,15 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include "helpers.h"
 
-using wsjcpp::WSJCPP_YAML_NODE_VALUE;
-using wsjcpp::WSJCPP_YAML_QUOTES_DOUBLE;
-using wsjcpp::WSJCPP_YAML_QUOTES_SINGLE;
+using sea5kg::WSJCPP_YAML_NODE_VALUE;
+using sea5kg::WSJCPP_YAML_QUOTES_DOUBLE;
+using sea5kg::WSJCPP_YAML_QUOTES_SINGLE;
 
 // a value node with a name, not attached to anything yet
-static wsjcpp::WsjcppYamlNode *makeValue(const std::string &sName, const std::string &sValue) {
-  wsjcpp::yaml_place_in_file pl;
-  wsjcpp::WsjcppYamlNode *pNode = new wsjcpp::WsjcppYamlNode(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
-  pNode->setName(sName);
+static sea5kg::yaml_node *makeValue(const std::string &sName, const std::string &sValue) {
+  sea5kg::yaml_place_in_file pl;
+  sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
+  pNode->set_name(sName);
   pNode->setValue(sValue);
   return pNode;
 }
@@ -52,20 +52,20 @@ static wsjcpp::WsjcppYamlNode *makeValue(const std::string &sName, const std::st
 int main() {
   // setElement adds, and replaces; the element gets its name and its parent
   {
-    wsjcpp::WsjcppYaml yaml;
-    wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
-    wsjcpp::WsjcppYamlNode *pFirst = makeValue("", "one"); // made without a name
+    sea5kg::yaml yaml;
+    sea5kg::yaml_node *pRoot = yaml.getRoot();
+    sea5kg::yaml_node *pFirst = makeValue("", "one"); // made without a name
     bool bSet = pRoot->setElement("a", pFirst);
     check(
-      bSet && pFirst->getName() == "a" && pFirst->getParent() == pRoot,
+      bSet && pFirst->get_name() == "a" && pFirst->getParent() == pRoot,
       "setElement gives the element its name and makes the map its parent"
     );
     pRoot->setElement("b", makeValue("b", "two"));
     pRoot->setElement("c", makeValue("c", "three"));
-    wsjcpp::WsjcppYamlNode *pSecond = makeValue("a", "ONE");
+    sea5kg::yaml_node *pSecond = makeValue("a", "ONE");
     bSet = pRoot->setElement("a", pSecond);
     check(
-      bSet && pRoot->getElement("a") == pSecond && pRoot->getKeys().size() == 3,
+      bSet && pRoot->get_element("a") == pSecond && pRoot->getKeys().size() == 3,
       "setElement replaces the element the map has under the name"
     );
     std::vector<std::string> vKeys = pRoot->getKeys();
@@ -80,83 +80,83 @@ int main() {
   }
   // the quotes of the name are kept when the element was made with its name in quotes
   {
-    wsjcpp::WsjcppYaml yaml;
-    wsjcpp::yaml_place_in_file pl;
-    wsjcpp::WsjcppYamlNode *pNode = new wsjcpp::WsjcppYamlNode(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
-    pNode->setName("it's", WSJCPP_YAML_QUOTES_SINGLE);
+    sea5kg::yaml yaml;
+    sea5kg::yaml_place_in_file pl;
+    sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
+    pNode->set_name("it's", WSJCPP_YAML_QUOTES_SINGLE);
     pNode->setValue("x");
     yaml.getRoot()->setElement("it's", pNode);
-    check(pNode->getNameQuotes() == WSJCPP_YAML_QUOTES_SINGLE, "setElement keeps the quotes the element was made with");
+    check(pNode->get_name_quotes() == WSJCPP_YAML_QUOTES_SINGLE, "setElement keeps the quotes the element was made with");
   }
   // the index of the map: after a removal, after a rename
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "a: 1\nb: 2\nc: 3\nd: 4\n", "four elements");
     if (g_nFailedChecks > 0) {
       return testResult();
     }
-    wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
+    sea5kg::yaml_node *pRoot = yaml.getRoot();
     check(
-      pRoot->removeElement("b") && !pRoot->removeElement("no-such") && pRoot->getKeys().size() == 3,
-      "removeElement removes, and says there is no such element"
+      pRoot->remove_element("b") && !pRoot->remove_element("no-such") && pRoot->getKeys().size() == 3,
+      "remove_element removes, and says there is no such element"
     );
     check(
-      pRoot->getElement("c")->getValue() == "3" && pRoot->getElement("d")->getValue() == "4" && !pRoot->hasElement("b"),
+      pRoot->get_element("c")->get_value() == "3" && pRoot->get_element("d")->get_value() == "4" && !pRoot->has_element("b"),
       "the elements after the removed one are found under their names"
     );
-    pRoot->getElement("c")->setName("renamed");
+    pRoot->get_element("c")->set_name("renamed");
     check(
-      !pRoot->hasElement("c") && pRoot->getElement("renamed")->getValue() == "3",
+      !pRoot->has_element("c") && pRoot->get_element("renamed")->get_value() == "3",
       "a renamed element is found under its new name only"
     );
-    pRoot->getElement("d")->setName("d", WSJCPP_YAML_QUOTES_DOUBLE);
-    check(pRoot->hasElement("d"), "the same name in other quotes: the element is found");
+    pRoot->get_element("d")->set_name("d", WSJCPP_YAML_QUOTES_DOUBLE);
+    check(pRoot->has_element("d"), "the same name in other quotes: the element is found");
   }
   // find_element does not throw
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "a: 1\nlist:\n  - one\n", "find_element");
-    wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
-    check(pRoot->find_element("a") == pRoot->getElement("a"), "find_element: the element");
+    sea5kg::yaml_node *pRoot = yaml.getRoot();
+    check(pRoot->find_element("a") == pRoot->get_element("a"), "find_element: the element");
     check(pRoot->find_element("no-such") == NULL, "find_element: NULL when there is no such element");
     check(
-      pRoot->getElement("list")->find_element("one") == NULL && pRoot->getElement("a")->find_element("a") == NULL,
-      "find_element: NULL for an array and for a value (getElement throws there)"
+      pRoot->get_element("list")->find_element("one") == NULL && pRoot->get_element("a")->find_element("a") == NULL,
+      "find_element: NULL for an array and for a value (get_element throws there)"
     );
     bool bThrew = false;
     try {
-      pRoot->getElement("list")->getElement("one");
+      pRoot->get_element("list")->get_element("one");
     } catch (const std::runtime_error &) {
       bThrew = true;
     }
-    check(bThrew, "getElement on an array still throws");
+    check(bThrew, "get_element on an array still throws");
   }
   // get_elements: the children without the empty lines and the comment lines
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "# the comment\n\na: 1\n\n# another comment\nb: 2\n", "the empty lines and the comments of a file");
-    std::vector<wsjcpp::WsjcppYamlNode *> vElements = yaml.getRoot()->get_elements();
+    std::vector<sea5kg::yaml_node *> vElements = yaml.getRoot()->get_elements();
     check(
-      vElements.size() == 2 && vElements[0]->getName() == "a" && vElements[1]->getName() == "b",
+      vElements.size() == 2 && vElements[0]->get_name() == "a" && vElements[1]->get_name() == "b",
       "get_elements: the elements in the order of the document, without what the file had between them"
     );
   }
   // clone: a deep copy, a child of the node it is given
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "map:\n  a: 1\n  list:\n    - one\n    - two\n  b: \"quoted\"\n", "clone");
-    wsjcpp::WsjcppYamlNode *pMap = yaml.getRoot()->getElement("map");
-    wsjcpp::WsjcppYamlNode *pCopy = pMap->clone(yaml.getRoot());
+    sea5kg::yaml_node *pMap = yaml.getRoot()->get_element("map");
+    sea5kg::yaml_node *pCopy = pMap->clone(yaml.getRoot());
     check(
       pCopy != pMap && pCopy->getParent() == yaml.getRoot() && pCopy->getKeys().size() == 3 &&
-        pCopy->getElement("list")->getElement(1)->getValue() == "two" &&
-        pCopy->getElement("b")->getValueQuotes() == WSJCPP_YAML_QUOTES_DOUBLE,
+        pCopy->get_element("list")->get_element(1)->get_value() == "two" &&
+        pCopy->get_element("b")->get_value_quotes() == WSJCPP_YAML_QUOTES_DOUBLE,
       "clone: the node with its children, their values and quotes"
     );
-    pCopy->getElement("a")->setValue("changed");
-    pCopy->getElement("list")->getElement(1)->setValue("changed too");
+    pCopy->get_element("a")->setValue("changed");
+    pCopy->get_element("list")->get_element(1)->setValue("changed too");
     check(
-      pMap->getElement("a")->getValue() == "1" && pMap->getElement("list")->getElement(1)->getValue() == "two",
+      pMap->get_element("a")->get_value() == "1" && pMap->get_element("list")->get_element(1)->get_value() == "two",
       "clone: a change of the copy does not touch the original"
     );
     yaml.getRoot()->setElement("copy", pCopy);
@@ -171,14 +171,14 @@ int main() {
   }
   // append_element_map and append_element_array
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "list:\n  - one\n", "append_element_map");
-    wsjcpp::WsjcppYamlNode *pList = yaml.getRoot()->getElement("list");
-    wsjcpp::WsjcppYamlNode *pItemMap = pList->append_element_map();
+    sea5kg::yaml_node *pList = yaml.getRoot()->get_element("list");
+    sea5kg::yaml_node *pItemMap = pList->append_element_map();
     pItemMap->setElementValue("name", "two");
-    wsjcpp::WsjcppYamlNode *pItemArray = pList->append_element_array();
+    sea5kg::yaml_node *pItemArray = pList->append_element_array();
     pItemArray->appendElementValue("three");
-    wsjcpp::WsjcppYamlNode *pItemEmpty = pList->append_element_map();
+    sea5kg::yaml_node *pItemEmpty = pList->append_element_map();
     check(
       pItemMap->getParent() == pList && pItemArray->getParent() == pList && pList->getLength() == 4 &&
         pItemEmpty->getKeys().empty(),
@@ -200,17 +200,17 @@ int main() {
   }
   // clear(): the document is empty, and can be filled again
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     loadYaml(yaml, "a: 1\n", "clear");
     std::string sError;
     yaml.clear();
     check(
-      yaml.getRoot() != NULL && yaml.getRoot()->isMap() && yaml.getRoot()->getKeys().empty(),
+      yaml.getRoot() != NULL && yaml.getRoot()->is_map() && yaml.getRoot()->getKeys().empty(),
       "clear(): the root is an empty mapping"
     );
     bool bLoaded = yaml.loadFromString("again.yml", "b: 2\n", sError);
     check(
-      bLoaded && !yaml.getRoot()->hasElement("a") && yaml.getRoot()->hasElement("b"),
+      bLoaded && !yaml.getRoot()->has_element("a") && yaml.getRoot()->has_element("b"),
       "after clear() a new document is read"
     );
   }

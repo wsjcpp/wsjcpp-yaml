@@ -36,7 +36,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <stdlib.h>
 #endif
 
-namespace wsjcpp {
+namespace sea5kg {
 
 static std::string WSJCPP_INT_TO_STR(int number) {
 #if defined(__CODEGEARC__) && !defined(_WIN64)
@@ -344,7 +344,7 @@ bool wsjcpp_yaml_needs_quotes(const std::string &sValue) {
     return true;
   }
   // the words YAML reads as null or as a boolean, in any case
-  std::string sLower = WsjcppYaml::toLower(sValue);
+  std::string sLower = yaml::toLower(sValue);
   const char *aWords[] = {"null", "true", "false", "yes", "no", "on", "off", "y", "n"};
   for (unsigned int i = 0; i < sizeof(aWords) / sizeof(aWords[0]); i++) {
     if (sLower == aWords[i]) {
@@ -412,7 +412,7 @@ std::string yaml_place_in_file::getForLogFormat() {
 }
 
 // ---------------------------------------------------------------------
-// WsjcppYamlNode
+// yaml_node
 
 #if defined(__CODEGEARC__) && !defined(_WIN64)
 #define WSJCPP_NULL NULL
@@ -420,8 +420,8 @@ std::string yaml_place_in_file::getForLogFormat() {
 #define WSJCPP_NULL nullptr
 #endif
 
-WsjcppYamlNode::WsjcppYamlNode(
-  WsjcppYamlNode *pParent, IWsjcppYamlLog *pLog, const yaml_place_in_file &placeInFile, WsjcppYamlNodeType nItemType
+yaml_node::yaml_node(
+  yaml_node *pParent, yaml_logger *pLog, const yaml_place_in_file &placeInFile, yaml_node_type nItemType
 ) {
   m_pParent = pParent;
   m_pLog = pLog;
@@ -436,48 +436,48 @@ WsjcppYamlNode::WsjcppYamlNode(
   this->default_indent(); // a node made by code: two spaces deeper than the node it is attached to
   // TODO get child indent
 
-  TAG = "WsjcppYamlNode";
+  TAG = "yaml_node";
 }
 
-WsjcppYamlNode::~WsjcppYamlNode() {
+yaml_node::~yaml_node() {
   for (unsigned int i = 0; i < m_vObjects.size(); i++) {
     delete m_vObjects[i];
   }
   m_vObjects.clear();
 }
 
-WsjcppYamlNode *WsjcppYamlNode::getParent() {
+yaml_node *yaml_node::getParent() {
   return m_pParent;
 }
 
-yaml_place_in_file WsjcppYamlNode::getPlaceInFile() {
+yaml_place_in_file yaml_node::get_place_in_file() {
   return m_placeInFile;
 }
 
-void WsjcppYamlNode::setPlaceInFile(const yaml_place_in_file &placeInFile) {
+void yaml_node::set_place_in_file(const yaml_place_in_file &placeInFile) {
   m_placeInFile.setFilename(placeInFile.getFilename());
   m_placeInFile.setLine(placeInFile.getLine());
   m_placeInFile.setNumberOfLine(placeInFile.getNumberOfLine());
 }
 
-void WsjcppYamlNode::set_comment_spacing(const std::string &sSpaces) {
+void yaml_node::set_comment_spacing(const std::string &sSpaces) {
   m_sSpacesBeforeComment = sSpaces;
 }
 
-void WsjcppYamlNode::setComment(const std::string &sComment) {
+void yaml_node::set_comment(const std::string &sComment) {
   m_sComment = sComment;
 }
 
-std::string WsjcppYamlNode::getComment() {
+std::string yaml_node::get_comment() {
   return m_sComment;
 }
 
-void WsjcppYamlNode::setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
+void yaml_node::set_name(const std::string &sName, yaml_quotes nNameQuotes) {
   if (nNameQuotes == WSJCPP_YAML_QUOTES_NONE && this->made_by_code() && wsjcpp_yaml_needs_quotes(sName)) {
     nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE; // a name made by code that can not stand as it is
   }
   // an element of a map that is renamed: the index of the map must learn the new name
-  if (m_pParent != WSJCPP_NULL && m_pParent->isMap() && m_sName != sName && m_pParent->m_mapIndex.count(m_sName) > 0) {
+  if (m_pParent != WSJCPP_NULL && m_pParent->is_map() && m_sName != sName && m_pParent->m_mapIndex.count(m_sName) > 0) {
     m_sName = sName;
     m_nNameQuotes = nNameQuotes;
     m_pParent->rebuildIndex();
@@ -491,19 +491,19 @@ void WsjcppYamlNode::setName(const std::string &sName, wsjcpp::WsjcppYamlQuotes 
   m_nNameQuotes = nNameQuotes;
 }
 
-std::string WsjcppYamlNode::getName() {
+std::string yaml_node::get_name() {
   return m_sName;
 }
 
-WsjcppYamlQuotes WsjcppYamlNode::getNameQuotes() {
+yaml_quotes yaml_node::get_name_quotes() {
   return m_nNameQuotes;
 }
 
-bool WsjcppYamlNode::isEmpty() {
+bool yaml_node::isEmpty() {
   return m_nItemType == WSJCPP_YAML_NODE_EMPTY;
 }
 
-void WsjcppYamlNode::doEmpty() {
+void yaml_node::doEmpty() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_EMPTY;
   } else {
@@ -511,11 +511,11 @@ void WsjcppYamlNode::doEmpty() {
   }
 }
 
-bool WsjcppYamlNode::isUndefined() {
+bool yaml_node::is_undefined() {
   return m_nItemType == WSJCPP_YAML_NODE_UNDEFINED;
 }
 
-void WsjcppYamlNode::doArray() {
+void yaml_node::do_array() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_ARRAY;
   } else {
@@ -523,7 +523,7 @@ void WsjcppYamlNode::doArray() {
   }
 }
 
-void WsjcppYamlNode::doMap() {
+void yaml_node::do_map() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_MAP;
   } else {
@@ -531,7 +531,7 @@ void WsjcppYamlNode::doMap() {
   }
 }
 
-void WsjcppYamlNode::doValue() {
+void yaml_node::do_value() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_VALUE;
   } else {
@@ -539,20 +539,20 @@ void WsjcppYamlNode::doValue() {
   }
 }
 
-bool WsjcppYamlNode::isMap() {
+bool yaml_node::is_map() {
   return m_nItemType == WSJCPP_YAML_NODE_MAP;
 }
 
-bool WsjcppYamlNode::hasElement(const std::string &sName) {
+bool yaml_node::has_element(const std::string &sName) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
-    throw std::runtime_error(TAG + ": hasElement('" + sName + "'): Element must be map");
+    throw std::runtime_error(TAG + ": has_element('" + sName + "'): Element must be map");
   }
   return m_mapIndex.find(sName) != m_mapIndex.end();
 }
 
-WsjcppYamlNode *WsjcppYamlNode::getElement(const std::string &sName) {
+yaml_node *yaml_node::get_element(const std::string &sName) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
-    throw std::runtime_error(TAG + ": getElement (" + sName + "): Element must be map " + this->getForLogFormat());
+    throw std::runtime_error(TAG + ": get_element (" + sName + "): Element must be map " + this->getForLogFormat());
   }
   std::unordered_map<std::string, size_t>::iterator it = m_mapIndex.find(sName);
   if (it == m_mapIndex.end()) {
@@ -562,7 +562,7 @@ WsjcppYamlNode *WsjcppYamlNode::getElement(const std::string &sName) {
   return m_vObjects[it->second];
 }
 
-WsjcppYamlNode *WsjcppYamlNode::find_element(const std::string &sName) {
+yaml_node *yaml_node::find_element(const std::string &sName) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     return WSJCPP_NULL;
   }
@@ -570,16 +570,16 @@ WsjcppYamlNode *WsjcppYamlNode::find_element(const std::string &sName) {
   return it == m_mapIndex.end() ? WSJCPP_NULL : m_vObjects[it->second];
 }
 
-void WsjcppYamlNode::rebuildIndex() {
+void yaml_node::rebuildIndex() {
   m_mapIndex.clear();
   for (size_t i = 0; i < m_vObjects.size(); i++) {
     if (!m_vObjects[i]->isEmpty()) {
-      m_mapIndex[m_vObjects[i]->getName()] = i;
+      m_mapIndex[m_vObjects[i]->get_name()] = i;
     }
   }
 }
 
-bool WsjcppYamlNode::is_null() {
+bool yaml_node::is_null() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     return true;
   }
@@ -590,12 +590,12 @@ bool WsjcppYamlNode::is_null() {
   return m_sValue.empty() || m_sValue == "~" || m_sValue == "null" || m_sValue == "Null" || m_sValue == "NULL";
 }
 
-bool WsjcppYamlNode::is_int64() {
+bool yaml_node::is_int64() {
   long long nValue = 0;
   return this->val_int64(nValue);
 }
 
-bool WsjcppYamlNode::val_int64(long long &nValue) {
+bool yaml_node::val_int64(long long &nValue) {
   nValue = 0;
   if (m_nItemType != WSJCPP_YAML_NODE_VALUE || m_nValueQuotes != WSJCPP_YAML_QUOTES_NONE || m_sValue.empty()) {
     return false;
@@ -619,8 +619,8 @@ bool WsjcppYamlNode::val_int64(long long &nValue) {
   return true;
 }
 
-std::vector<WsjcppYamlNode *> WsjcppYamlNode::get_elements() {
-  std::vector<WsjcppYamlNode *> vRet;
+std::vector<yaml_node *> yaml_node::get_elements() {
+  std::vector<yaml_node *> vRet;
   for (size_t i = 0; i < m_vObjects.size(); i++) {
     if (!m_vObjects[i]->isEmpty()) {
       vRet.push_back(m_vObjects[i]);
@@ -629,10 +629,10 @@ std::vector<WsjcppYamlNode *> WsjcppYamlNode::get_elements() {
   return vRet;
 }
 
-WsjcppYamlNode *WsjcppYamlNode::clone(WsjcppYamlNode *pParent) {
+yaml_node *yaml_node::clone(yaml_node *pParent) {
   yaml_place_in_file pl;
-  WsjcppYamlNode *pCopy = new WsjcppYamlNode(pParent, m_pLog, pl, m_nItemType);
-  pCopy->setPlaceInFile(m_placeInFile);
+  yaml_node *pCopy = new yaml_node(pParent, m_pLog, pl, m_nItemType);
+  pCopy->set_place_in_file(m_placeInFile);
   pCopy->m_sName = m_sName;
   pCopy->m_nNameQuotes = m_nNameQuotes;
   pCopy->m_sValue = m_sValue;
@@ -650,20 +650,20 @@ WsjcppYamlNode *WsjcppYamlNode::clone(WsjcppYamlNode *pParent) {
   return pCopy;
 }
 
-bool WsjcppYamlNode::setElement(const std::string &sName, WsjcppYamlNode *pItem) {
+bool yaml_node::setElement(const std::string &sName, yaml_node *pItem) {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
   }
 
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
-      TAG + ": setElement, Element must be 'map' for " + pItem->getPlaceInFile().getForLogFormat()
+      TAG + ": setElement, Element must be 'map' for " + pItem->get_place_in_file().getForLogFormat()
     );
   }
 
   // the element gets its name, when it has none (the quotes it was given are kept)
-  if (pItem->getName() != sName) {
-    pItem->setName(sName, pItem->getNameQuotes());
+  if (pItem->get_name() != sName) {
+    pItem->set_name(sName, pItem->get_name_quotes());
   }
   pItem->m_pParent = this; // the map owns it from now on
   if (!pItem->m_b_indent_set) {
@@ -687,7 +687,7 @@ bool WsjcppYamlNode::setElement(const std::string &sName, WsjcppYamlNode *pItem)
   return true;
 }
 
-void WsjcppYamlNode::default_indent() {
+void yaml_node::default_indent() {
   // two spaces deeper than the node it is attached to; a node of the root of the document (the
   // root has no parent of its own) stands on the first column
   m_nNodeDiffIndent = (m_pParent != WSJCPP_NULL && m_pParent->getParent() != WSJCPP_NULL) ? 2 : 0;
@@ -702,41 +702,41 @@ void WsjcppYamlNode::default_indent() {
   }
 }
 
-bool WsjcppYamlNode::removeElement(const std::string &sName) {
+bool yaml_node::remove_element(const std::string &sName) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
-    throw std::runtime_error(TAG + ": removeElement: Element must be map");
+    throw std::runtime_error(TAG + ": remove_element: Element must be map");
   }
   std::unordered_map<std::string, size_t>::iterator itIndex = m_mapIndex.find(sName);
   if (itIndex == m_mapIndex.end()) {
     return false;
   }
-  WsjcppYamlNode *pItem = m_vObjects[itIndex->second];
+  yaml_node *pItem = m_vObjects[itIndex->second];
   m_vObjects.erase(m_vObjects.begin() + static_cast<std::ptrdiff_t>(itIndex->second));
   delete pItem;
   rebuildIndex(); // the places of the elements after it moved
   return true;
 }
 
-std::vector<std::string> WsjcppYamlNode::getKeys() {
+std::vector<std::string> yaml_node::getKeys() {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": getKeys: Element must be map");
   }
   std::vector<std::string> vKeys;
   for (unsigned int i = 0; i < m_vObjects.size(); i++) {
-    WsjcppYamlNode *pItem = m_vObjects[i];
-    if (pItem->isValue() || pItem->isMap() || pItem->isArray() || pItem->isUndefined()) {
-      std::string sName = pItem->getName();
+    yaml_node *pItem = m_vObjects[i];
+    if (pItem->is_value() || pItem->is_map() || pItem->is_array() || pItem->is_undefined()) {
+      std::string sName = pItem->get_name();
       vKeys.push_back(sName);
     }
   }
   return vKeys;
 }
 
-bool WsjcppYamlNode::setElementValue(
+bool yaml_node::setElementValue(
   const std::string &sName,
   const std::string &sValue,
-  wsjcpp::WsjcppYamlQuotes nNameQuotes,
-  wsjcpp::WsjcppYamlQuotes nValueQuotes
+  yaml_quotes nNameQuotes,
+  yaml_quotes nValueQuotes
 ) {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
@@ -744,73 +744,73 @@ bool WsjcppYamlNode::setElementValue(
 
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
-      TAG + ": setElement, Element must be 'map' for " + this->getPlaceInFile().getForLogFormat()
+      TAG + ": setElement, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
   }
 
-  if (this->hasElement(sName)) {
-    WsjcppYamlNode *pItem = this->getElement(sName);
+  if (this->has_element(sName)) {
+    yaml_node *pItem = this->get_element(sName);
     pItem->setValue(sValue, nValueQuotes);
   } else {
     yaml_place_in_file pl;
-    WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
-    pNewItem->setName(sName, nNameQuotes);
+    yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
+    pNewItem->set_name(sName, nNameQuotes);
     pNewItem->setValue(sValue, nValueQuotes);
     this->setElement(sName, pNewItem);
   }
   return true;
 }
 
-bool WsjcppYamlNode::createElementMap(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
+bool yaml_node::createElementMap(const std::string &sName, yaml_quotes nNameQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
-      TAG + ": createElementMap, Element must be 'map' for " + this->getPlaceInFile().getForLogFormat()
+      TAG + ": createElementMap, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
   }
-  if (this->hasElement(sName)) {
+  if (this->has_element(sName)) {
     return false; // already exists
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
-  pNewItem->setName(sName, nNameQuotes);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  pNewItem->set_name(sName, nNameQuotes);
   // pNewItem->setNodeIndents({2});
   this->setElement(sName, pNewItem);
   return true;
 }
 
-WsjcppYamlNode *WsjcppYamlNode::createElementMap() {
+yaml_node *yaml_node::createElementMap() {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(
-      TAG + ": createElementMap, Element must be 'array' for " + this->getPlaceInFile().getForLogFormat()
+      TAG + ": createElementMap, Element must be 'array' for " + this->get_place_in_file().getForLogFormat()
     );
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
-bool WsjcppYamlNode::createElementArray(const std::string &sName, wsjcpp::WsjcppYamlQuotes nNameQuotes) {
+bool yaml_node::createElementArray(const std::string &sName, yaml_quotes nNameQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
     throw std::runtime_error(
-      TAG + ": createElementArray, Element must be 'map' for " + this->getPlaceInFile().getForLogFormat()
+      TAG + ": createElementArray, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
   }
-  if (this->hasElement(sName)) {
+  if (this->has_element(sName)) {
     return false;
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
-  pNewItem->setName(sName, nNameQuotes);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
+  pNewItem->set_name(sName, nNameQuotes);
   this->setElement(sName, pNewItem);
   return true;
 }
 
-bool WsjcppYamlNode::isArray() {
+bool yaml_node::is_array() {
   return m_nItemType == WSJCPP_YAML_NODE_ARRAY;
 }
 
-int WsjcppYamlNode::getLength() {
+int yaml_node::getLength() {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": getLength, Element must be array for " + this->getForLogFormat());
   }
@@ -823,12 +823,12 @@ int WsjcppYamlNode::getLength() {
   return nCount;
 }
 
-WsjcppYamlNode *WsjcppYamlNode::getElement(int i) {
+yaml_node *yaml_node::get_element(int i) {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
-    throw std::runtime_error(TAG + ": getElement, Element must be array");
+    throw std::runtime_error(TAG + ": get_element, Element must be array");
   }
   int nCounter = -1;
-  WsjcppYamlNode *pItem = WSJCPP_NULL;
+  yaml_node *pItem = WSJCPP_NULL;
   for (unsigned int n = 0; n < m_vObjects.size(); n++) {
     if (!m_vObjects[n]->isEmpty()) {
       nCounter++;
@@ -840,14 +840,14 @@ WsjcppYamlNode *WsjcppYamlNode::getElement(int i) {
   }
   if (pItem == WSJCPP_NULL) {
     throw std::runtime_error(
-      TAG + ": getElement(" + WSJCPP_INT_TO_STR(i) + "), Out of range in array for '" +
-      this->getPlaceInFile().getLine() + "'"
+      TAG + ": get_element(" + WSJCPP_INT_TO_STR(i) + "), Out of range in array for '" +
+      this->get_place_in_file().getLine() + "'"
     );
   }
   return pItem;
 }
 
-bool WsjcppYamlNode::appendElement(WsjcppYamlNode *pNode) {
+bool yaml_node::appendElement(yaml_node *pNode) {
   if (pNode->isEmpty()) {
     m_vObjects.push_back(pNode); // TODO clone object
     return true;
@@ -858,7 +858,7 @@ bool WsjcppYamlNode::appendElement(WsjcppYamlNode *pNode) {
       ": appendElement, "
       "tring add node \n"
       "    name='" +
-      pNode->getName() +
+      pNode->get_name() +
       "'\n"
       "    type=" +
       pNode->getNodeTypeAsString() +
@@ -878,42 +878,42 @@ bool WsjcppYamlNode::appendElement(WsjcppYamlNode *pNode) {
   return true;
 }
 
-bool WsjcppYamlNode::appendElementValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nValueQuotes) {
+bool yaml_node::appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": appendElementValue, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
   pNewItem->setValue(sValue, nValueQuotes);
   return this->appendElement(pNewItem);
 }
 
-WsjcppYamlNode *WsjcppYamlNode::append_element_map() {
+yaml_node *yaml_node::append_element_map() {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": append_element_map, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
-WsjcppYamlNode *WsjcppYamlNode::append_element_array() {
+yaml_node *yaml_node::append_element_array() {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": append_element_array, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  WsjcppYamlNode *pNewItem = new WsjcppYamlNode(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
-bool WsjcppYamlNode::removeElement(int i) {
+bool yaml_node::remove_element(int i) {
   if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
-    throw std::runtime_error(TAG + ": removeElement, Element must be array for " + this->getForLogFormat());
+    throw std::runtime_error(TAG + ": remove_element, Element must be array for " + this->getForLogFormat());
   }
   int nCounter = -1;
-  WsjcppYamlNode *pItem = WSJCPP_NULL;
+  yaml_node *pItem = WSJCPP_NULL;
   for (unsigned int n = 0; n < m_vObjects.size(); n++) {
     if (!m_vObjects[n]->isEmpty()) {
       nCounter++;
@@ -925,11 +925,11 @@ bool WsjcppYamlNode::removeElement(int i) {
   }
   if (pItem == WSJCPP_NULL) {
     throw std::runtime_error(
-      TAG + ": removeElement(" + WSJCPP_INT_TO_STR(i) + "), Out of range in array for '" +
-      this->getPlaceInFile().getLine() + "'"
+      TAG + ": remove_element(" + WSJCPP_INT_TO_STR(i) + "), Out of range in array for '" +
+      this->get_place_in_file().getLine() + "'"
     );
   }
-  std::vector<WsjcppYamlNode *>::iterator it;
+  std::vector<yaml_node *>::iterator it;
   for (it = m_vObjects.begin(); it != m_vObjects.end(); ++it) {
     if (*it == pItem) {
       delete pItem;
@@ -940,18 +940,18 @@ bool WsjcppYamlNode::removeElement(int i) {
   return false;
 }
 
-bool WsjcppYamlNode::isValue() {
+bool yaml_node::is_value() {
   return m_nItemType == WSJCPP_YAML_NODE_VALUE;
 }
 
-std::string WsjcppYamlNode::getValue() {
+std::string yaml_node::get_value() {
   if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
-    throw std::runtime_error(TAG + ": getValue, Element must be value for " + this->getForLogFormat());
+    throw std::runtime_error(TAG + ": get_value, Element must be value for " + this->getForLogFormat());
   }
   return m_sValue;
 }
 
-void WsjcppYamlNode::setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes) {
+void yaml_node::setValue(const std::string &sValue, yaml_quotes nQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": setValue, Element must be value for " + this->getForLogFormat());
   }
@@ -965,7 +965,7 @@ void WsjcppYamlNode::setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuote
   m_sValue = sValue;
 }
 
-void WsjcppYamlNode::set_value_with_quotes(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes) {
+void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes) {
   if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value_with_quotes, Element must be value for " + this->getForLogFormat());
   }
@@ -978,25 +978,25 @@ void WsjcppYamlNode::set_value_with_quotes(const std::string &sValue, wsjcpp::Ws
   m_sValue = sValue;
 }
 
-WsjcppYamlQuotes WsjcppYamlNode::getValueQuotes() {
+yaml_quotes yaml_node::get_value_quotes() {
   return m_nValueQuotes;
 }
 
-std::string WsjcppYamlNode::getSerializedName() {
+std::string yaml_node::getSerializedName() {
   std::string sRet = "";
-  if (this->getNameQuotes() == WSJCPP_YAML_QUOTES_DOUBLE) {
-    sRet += "\"" + escapingString(this->getName()) + "\"";
-  } else if (this->getNameQuotes() == WSJCPP_YAML_QUOTES_SINGLE) {
-    sRet += singleQuotedString(this->getName());
+  if (this->get_name_quotes() == WSJCPP_YAML_QUOTES_DOUBLE) {
+    sRet += "\"" + escapingString(this->get_name()) + "\"";
+  } else if (this->get_name_quotes() == WSJCPP_YAML_QUOTES_SINGLE) {
+    sRet += singleQuotedString(this->get_name());
   } else {
-    sRet += this->getName();
+    sRet += this->get_name();
   }
   return sRet;
 }
 
-std::string WsjcppYamlNode::toString(std::string sIndent) {
+std::string yaml_node::toString(std::string sIndent) {
   std::string sRet = "";
-  if (this->isValue()) {
+  if (this->is_value()) {
     if (m_nValueQuotes == WSJCPP_YAML_QUOTES_DOUBLE) {
       sRet = "\"" + escapingString(m_sValue) + "\"";
     } else if (m_nValueQuotes == WSJCPP_YAML_QUOTES_SINGLE) {
@@ -1010,7 +1010,7 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
       }
       sRet += "# " + m_sComment;
     }
-  } else if (this->isUndefined()) {
+  } else if (this->is_undefined()) {
     for (unsigned int i = 0; i < m_vObjects.size(); i++) {
       if (m_vObjects[i]->isEmpty()) {
         sRet += "\n";
@@ -1027,23 +1027,23 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
       sRet += sIndent + m_sNodeDiffIndent + "# " + m_sComment;
     }
     return sRet;
-  } else if (this->isArray()) {
+  } else if (this->is_array()) {
     for (unsigned int i = 0; i < m_vObjects.size(); i++) {
-      WsjcppYamlNode *pNode = m_vObjects[i];
+      yaml_node *pNode = m_vObjects[i];
       if (pNode->isEmpty()) {
         // std::string sVal = pNode->toString(sIndent + pNode->getStringNodeLastIndent());
         std::string sVal = pNode->toString(sIndent);
         sRet += sVal;
-      } else if (pNode->isMap()) {
+      } else if (pNode->is_map()) {
         sRet += sIndent + pNode->getStringNodeLastIndent();
         if (pNode->getKeys().empty()) {
           sRet += "- {}"; // an empty mapping
         } else {
           std::string s = pNode->toString(sIndent + pNode->getStringNodeLastIndent());
-          WsjcppYaml::ltrim(s);
+          yaml::ltrim(s);
           sRet += "- " + s;
         }
-      } else if (pNode->isArray()) {
+      } else if (pNode->is_array()) {
         // an array inside the array ('- - 1'): its first item stands after the '-' of
         // the item, the rest on the lines after it, on the column of the first one
         sRet += sIndent + pNode->getStringNodeLastIndent();
@@ -1051,7 +1051,7 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
           sRet += "- []"; // an empty array
         } else {
           std::string s = pNode->toString(sIndent + pNode->getStringNodeLastIndent());
-          WsjcppYaml::ltrim(s);
+          yaml::ltrim(s);
           sRet += "- " + s;
         }
       } else {
@@ -1061,45 +1061,45 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
       sRet += "\n";
     }
     removeLastCharNewLine(sRet);
-  } else if (this->isMap()) {
+  } else if (this->is_map()) {
     if (m_vObjects.size() > 0) {
       // sRet += "-s-" + std::to_string(m_vObjects.size()) + "--";
       for (unsigned int i = 0; i < m_vObjects.size(); i++) {
-        WsjcppYamlNode *pNode = m_vObjects[i];
+        yaml_node *pNode = m_vObjects[i];
         if (pNode->isEmpty()) {
           std::string s = pNode->toString(sIndent);
           // WsjcppLog::warn(TAG, "Empty");
-          // WsjcppYaml::trim(s);
+          // yaml::trim(s);
           // sRet += s + " # rmpty";
           sRet += s;
-        } else if (pNode->isUndefined()) {
+        } else if (pNode->is_undefined()) {
           std::string s = pNode->toString();
           sRet += sIndent + pNode->getStringNodeLastIndent() + pNode->getSerializedName() + ":";
           if (pNode->hasObjects()) {
             sRet += "\n" + pNode->toString();
             removeLastCharNewLine(sRet);
           }
-        } else if (pNode->isArray() || pNode->isMap()) {
+        } else if (pNode->is_array() || pNode->is_map()) {
           sRet += sIndent + pNode->getStringNodeLastIndent() + pNode->getSerializedName() + ":";
-          if (pNode->getComment().length() > 0) {
-            sRet += pNode->comment_spacing() + "# " + pNode->getComment();
+          if (pNode->get_comment().length() > 0) {
+            sRet += pNode->comment_spacing() + "# " + pNode->get_comment();
           }
           std::string s = pNode->toString(sIndent + pNode->getStringNodeLastIndent());
-          if (pNode->isMap()) {
+          if (pNode->is_map()) {
             sRet += pNode->getKeys().empty() ? " {}" : "\n"; // an empty mapping is {}
           }
-          if (pNode->isArray()) {
+          if (pNode->is_array()) {
             sRet += pNode->getLength() == 0 ? " []" : "\n"; // an empty array is []
           }
           sRet += s;
         } else {
           std::string sVal = pNode->toString();
           std::string sVal_ = sVal;
-          sVal_ = WsjcppYaml::trim(sVal_);
+          sVal_ = yaml::trim(sVal_);
           if (sVal_.length() > 0) {
             sVal = " " + sVal;
           }
-          WsjcppYaml::rtrim(sVal);
+          yaml::rtrim(sVal);
           sRet += sIndent + pNode->getStringNodeLastIndent() + pNode->getSerializedName() + ":" + sVal;
         }
         sRet += "\n";
@@ -1119,7 +1119,7 @@ std::string WsjcppYamlNode::toString(std::string sIndent) {
   return sRet;
 }
 
-std::string WsjcppYamlNode::getNodeTypeAsString() {
+std::string yaml_node::getNodeTypeAsString() {
   if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
     return "undefined";
   } else if (m_nItemType == WSJCPP_YAML_NODE_ARRAY) {
@@ -1132,19 +1132,19 @@ std::string WsjcppYamlNode::getNodeTypeAsString() {
   return "unknown";
 }
 
-std::string WsjcppYamlNode::getForLogFormat() {
+std::string yaml_node::getForLogFormat() {
   return m_placeInFile.getForLogFormat();
 }
 
-int WsjcppYamlNode::getNodeLastIndent() {
+int yaml_node::getNodeLastIndent() {
   return m_nNodeDiffIndent;
 }
 
-std::string WsjcppYamlNode::getStringNodeLastIndent() {
+std::string yaml_node::getStringNodeLastIndent() {
   return m_sNodeDiffIndent;
 }
 
-void WsjcppYamlNode::setNodeIndents(const std::vector<int> &vNodeIndents) {
+void yaml_node::setNodeIndents(const std::vector<int> &vNodeIndents) {
   m_b_indent_set = true;
   m_nNodeDiffIndent = vNodeIndents.back();
   m_sNodeDiffIndent = "";
@@ -1157,23 +1157,23 @@ void WsjcppYamlNode::setNodeIndents(const std::vector<int> &vNodeIndents) {
   }
 }
 
-int WsjcppYamlNode::getNodeIndent() {
+int yaml_node::getNodeIndent() {
   return m_nNodeIndent;
 }
 
-int WsjcppYamlNode::getNumberOfLine() const {
+int yaml_node::getNumberOfLine() const {
   return m_placeInFile.getNumberOfLine();
 }
 
-void WsjcppYamlNode::setNumberOfLine(int nNumberOfLine) {
+void yaml_node::setNumberOfLine(int nNumberOfLine) {
   m_placeInFile.setNumberOfLine(nNumberOfLine);
 }
 
-void WsjcppYamlNode::throw_error(const std::string &sError) {
+void yaml_node::throw_error(const std::string &sError) {
   throw std::runtime_error(sError.c_str());
 }
 
-void WsjcppYamlNode::removeLastCharNewLine(std::string &sLine) {
+void yaml_node::removeLastCharNewLine(std::string &sLine) {
   size_t nLen = sLine.length();
   if (nLen > 0 && sLine[nLen - 1] == '\n') {
     sLine = sLine.substr(0, nLen - 1);
@@ -1183,7 +1183,7 @@ void WsjcppYamlNode::removeLastCharNewLine(std::string &sLine) {
 // The value for a double quoted scalar: every character that can not stand there as it is
 // is escaped — the quote, the backslash and the control characters, the way the YAML
 // specification says, and the characters YAML counts as a line or a special space
-std::string WsjcppYamlNode::escapingString(const std::string &sVal) {
+std::string yaml_node::escapingString(const std::string &sVal) {
   std::string sRet;
   for (size_t i = 0; i < sVal.length(); i++) {
     unsigned char c = static_cast<unsigned char>(sVal[i]);
@@ -1221,7 +1221,7 @@ std::string WsjcppYamlNode::escapingString(const std::string &sVal) {
 }
 
 // The value for a single quoted scalar: a quote is written twice, nothing else is escaped
-std::string WsjcppYamlNode::singleQuotedString(const std::string &sVal) {
+std::string yaml_node::singleQuotedString(const std::string &sVal) {
   std::string sRet = "'";
   for (size_t i = 0; i < sVal.length(); i++) {
     if (sVal[i] == '\'') {
@@ -1233,29 +1233,29 @@ std::string WsjcppYamlNode::singleQuotedString(const std::string &sVal) {
   return sRet;
 }
 
-bool WsjcppYamlNode::hasContent(const std::string &sVal) {
+bool yaml_node::hasContent(const std::string &sVal) {
   std::string sVal_ = sVal;
-  sVal_ = WsjcppYaml::trim(sVal_);
+  sVal_ = yaml::trim(sVal_);
   return sVal_.length() > 0;
 }
 
-bool WsjcppYamlNode::hasObjects() {
+bool yaml_node::hasObjects() {
   return m_vObjects.size() > 0;
 }
 
 // ---------------------------------------------------------------------
-// WsjcppYamlParsebleLine
+// wsjcpp_yaml_parseble_line
 
-WsjcppYamlParsebleLine::WsjcppYamlParsebleLine(int nLine) {
+wsjcpp_yaml_parseble_line::wsjcpp_yaml_parseble_line(int nLine) {
   initInstance(nLine);
 }
 
-WsjcppYamlParsebleLine::WsjcppYamlParsebleLine() {
+wsjcpp_yaml_parseble_line::wsjcpp_yaml_parseble_line() {
   initInstance(-1);
 }
 
-void WsjcppYamlParsebleLine::initInstance(int nLine) {
-  TAG = "WsjcppYamlParsebleLine(line:" + WSJCPP_INT_TO_STR(nLine) + ")";
+void wsjcpp_yaml_parseble_line::initInstance(int nLine) {
+  TAG = "wsjcpp_yaml_parseble_line(line:" + WSJCPP_INT_TO_STR(nLine) + ")";
   m_nLineNumber = nLine;
   m_sPrefix = "";
   m_bArrayItem = false;
@@ -1268,55 +1268,55 @@ void WsjcppYamlParsebleLine::initInstance(int nLine) {
   m_bEmptyLine = false;
 }
 
-int WsjcppYamlParsebleLine::getLineNumber() {
+int wsjcpp_yaml_parseble_line::get_line_number() {
   return m_nLineNumber;
 }
 
-std::string WsjcppYamlParsebleLine::getPrefix() {
+std::string wsjcpp_yaml_parseble_line::get_prefix() {
   return m_sPrefix;
 }
 
-int WsjcppYamlParsebleLine::getIndent() {
+int wsjcpp_yaml_parseble_line::get_indent() {
   return int(m_sPrefix.length());
 }
 
-bool WsjcppYamlParsebleLine::isArrayItem() {
+bool wsjcpp_yaml_parseble_line::is_array_item() {
   return m_bArrayItem;
 }
 
-std::string WsjcppYamlParsebleLine::getComment() {
+std::string wsjcpp_yaml_parseble_line::get_comment() {
   return m_sComment;
 }
 
-bool WsjcppYamlParsebleLine::hasComment() {
+bool wsjcpp_yaml_parseble_line::has_comment() {
   return m_bHasComment;
 }
 
-std::string WsjcppYamlParsebleLine::getName() {
+std::string wsjcpp_yaml_parseble_line::get_name() {
   return m_sTagName;
 }
 
-WsjcppYamlQuotes WsjcppYamlParsebleLine::getNameQuotes() {
+yaml_quotes wsjcpp_yaml_parseble_line::get_name_quotes() {
   return m_nNameQuotes;
 }
 
-bool WsjcppYamlParsebleLine::isEmptyName() {
+bool wsjcpp_yaml_parseble_line::is_empty_name() {
   return m_sTagName.length() == 0;
 }
 
-std::string WsjcppYamlParsebleLine::getValue() {
+std::string wsjcpp_yaml_parseble_line::get_value() {
   return m_sValue;
 }
 
-WsjcppYamlQuotes WsjcppYamlParsebleLine::getValueQuotes() {
+yaml_quotes wsjcpp_yaml_parseble_line::get_value_quotes() {
   return m_nValueQuotes;
 }
 
-bool WsjcppYamlParsebleLine::isEmptyValue() {
+bool wsjcpp_yaml_parseble_line::is_empty_value() {
   return m_sValue.length() == 0;
 }
 
-bool WsjcppYamlParsebleLine::isEmptyLine() {
+bool wsjcpp_yaml_parseble_line::is_empty_line() {
   return m_bEmptyLine;
 }
 
@@ -1330,7 +1330,7 @@ enum WsjcppYamlParserLineStates {
   WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES
 };
 
-bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sError) {
+bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string &sError) {
   // reset variables
   m_bArrayItem = false;
   m_sPrefix = "";
@@ -1342,7 +1342,7 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
   m_nValueQuotes = WSJCPP_YAML_QUOTES_NONE;
   m_bEmptyLine = false;
   std::string sLineTrim = sLine;
-  sLineTrim = WsjcppYaml::trim(sLineTrim);
+  sLineTrim = yaml::trim(sLineTrim);
   if (sLineTrim.length() == 0) {
     m_bEmptyLine = true;
     return true;
@@ -1453,7 +1453,7 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
       }
   }*/
 
-  m_sTagName = WsjcppYaml::trim(m_sTagName);
+  m_sTagName = yaml::trim(m_sTagName);
   if (m_sTagName.length() > 0 && m_sTagName[0] == '"') {
     m_nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
     std::string sName;
@@ -1468,7 +1468,7 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
     m_sTagName = removeStringSingleQuotes(m_sTagName);
   }
 
-  m_sValue = WsjcppYaml::trim(m_sValue);
+  m_sValue = yaml::trim(m_sValue);
   if (m_sValue.length() > 0 && m_sValue[0] == '"') {
     m_nValueQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
     std::string sValue;
@@ -1483,7 +1483,7 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
     m_sValue = removeStringSingleQuotes(m_sValue);
   }
 
-  m_sComment = WsjcppYaml::trim(m_sComment);
+  m_sComment = yaml::trim(m_sComment);
 
   if (m_bArrayItem == false && m_sTagName.length() == 0 && m_sValue.length() > 0) {
     sError = "Value of name can be empty only for array-item (line: " + sLine + ")";
@@ -1492,9 +1492,9 @@ bool WsjcppYamlParsebleLine::parseLine(const std::string &sLine, std::string &sE
   return true;
 }
 
-bool WsjcppYamlParsebleLine::canTagName(const std::string &sVal) {
+bool wsjcpp_yaml_parseble_line::canTagName(const std::string &sVal) {
   std::string sTrim = sVal;
-  sTrim = WsjcppYaml::trim(sTrim);
+  sTrim = yaml::trim(sTrim);
   size_t nLen = sTrim.length();
   if (nLen == 0) {
     return false;
@@ -1635,63 +1635,63 @@ std::string wsjcpp_yaml_decodeSingleQuoted(const std::string &sRaw) {
 
 } // namespace
 
-bool WsjcppYamlParsebleLine::removeStringDoubleQuotes(
+bool wsjcpp_yaml_parseble_line::removeStringDoubleQuotes(
   const std::string &sValue, std::string &sRet, std::string &sError
 ) {
   return wsjcpp_yaml_decodeDoubleQuoted(sValue, sRet, sError);
 }
 
-std::string WsjcppYamlParsebleLine::removeStringSingleQuotes(const std::string &sValue) {
+std::string wsjcpp_yaml_parseble_line::removeStringSingleQuotes(const std::string &sValue) {
   return wsjcpp_yaml_decodeSingleQuoted(sValue);
 }
 
 // ---------------------------------------------------------------------
-// WsjcppYamlCursor
+// yaml_cursor
 
-WsjcppYamlCursor::WsjcppYamlCursor(WsjcppYamlNode *pCurrentNode) {
+yaml_cursor::yaml_cursor(yaml_node *pCurrentNode) {
   initInstance(pCurrentNode);
 }
 
-WsjcppYamlCursor::WsjcppYamlCursor() {
+yaml_cursor::yaml_cursor() {
   initInstance(WSJCPP_NULL);
 }
 
-WsjcppYamlCursor::~WsjcppYamlCursor() {
+yaml_cursor::~yaml_cursor() {
   // do nothing
 }
 
-void WsjcppYamlCursor::initInstance(WsjcppYamlNode *pCurrentNode) {
+void yaml_cursor::initInstance(yaml_node *pCurrentNode) {
   m_pCurrentNode = pCurrentNode;
   m_bPending = false;
   m_pParentForNew = WSJCPP_NULL;
   m_nIndexForNew = -1;
-  TAG = "WsjcppYamlCursor";
+  TAG = "yaml_cursor";
 }
 
-WsjcppYamlCursor WsjcppYamlCursor::pendingElement(WsjcppYamlNode *pParent, const std::string &sName) const {
-  WsjcppYamlCursor cursor;
+yaml_cursor yaml_cursor::pendingElement(yaml_node *pParent, const std::string &sName) const {
+  yaml_cursor cursor;
   cursor.m_bPending = true;
   cursor.m_pParentForNew = pParent;
   cursor.m_sNameForNew = sName;
   return cursor;
 }
 
-WsjcppYamlCursor WsjcppYamlCursor::pendingItem(WsjcppYamlNode *pParent, int idx) const {
-  WsjcppYamlCursor cursor;
+yaml_cursor yaml_cursor::pendingItem(yaml_node *pParent, int idx) const {
+  yaml_cursor cursor;
   cursor.m_bPending = true;
   cursor.m_pParentForNew = pParent;
   cursor.m_nIndexForNew = idx;
   return cursor;
 }
 
-WsjcppYamlNode *WsjcppYamlCursor::makePending(bool bAsArray) {
+yaml_node *yaml_cursor::makePending(bool bAsArray) {
   if (!m_bPending) {
     return m_pCurrentNode;
   }
   m_bPending = false;
   yaml_place_in_file pl;
-  WsjcppYamlNode *pItem =
-    new WsjcppYamlNode(m_pParentForNew, WSJCPP_NULL, pl, bAsArray ? WSJCPP_YAML_NODE_ARRAY : WSJCPP_YAML_NODE_MAP);
+  yaml_node *pItem =
+    new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, bAsArray ? WSJCPP_YAML_NODE_ARRAY : WSJCPP_YAML_NODE_MAP);
   if (m_nIndexForNew >= 0) {
     m_pParentForNew->appendElement(pItem); // a new item of the array
   } else {
@@ -1701,13 +1701,13 @@ WsjcppYamlNode *WsjcppYamlCursor::makePending(bool bAsArray) {
   return m_pCurrentNode;
 }
 
-WsjcppYamlNode *WsjcppYamlCursor::nodeForValue() {
+yaml_node *yaml_cursor::nodeForValue() {
   if (!m_bPending) {
     return m_pCurrentNode;
   }
   m_bPending = false;
   yaml_place_in_file pl;
-  WsjcppYamlNode *pItem = new WsjcppYamlNode(m_pParentForNew, WSJCPP_NULL, pl, WSJCPP_YAML_NODE_VALUE);
+  yaml_node *pItem = new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, WSJCPP_YAML_NODE_VALUE);
   if (m_nIndexForNew >= 0) {
     m_pParentForNew->appendElement(pItem); // a new item of the array
   } else {
@@ -1717,17 +1717,17 @@ WsjcppYamlNode *WsjcppYamlCursor::nodeForValue() {
   return m_pCurrentNode;
 }
 
-bool WsjcppYamlCursor::is_int() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isValue() && m_pCurrentNode->is_int64();
+bool yaml_cursor::is_int() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_value() && m_pCurrentNode->is_int64();
 }
 
-bool WsjcppYamlCursor::is_float() const {
-  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->isValue() || this->is_int() ||
-      m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE) {
+bool yaml_cursor::is_float() const {
+  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->is_value() || this->is_int() ||
+      m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE) {
     return false;
   }
   // a number with a point or an exponent, made of digits, a sign, a point and an exponent
-  std::string sValue = m_pCurrentNode->getValue();
+  std::string sValue = m_pCurrentNode->get_value();
   bool bPointOrExponent = false;
   for (size_t i = 0; i < sValue.length(); i++) {
     char c = sValue[i];
@@ -1748,281 +1748,281 @@ bool WsjcppYamlCursor::is_float() const {
   return pEnd != WSJCPP_NULL && *pEnd == '\0';
 }
 
-bool WsjcppYamlCursor::is_bool() const {
-  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->isValue() ||
-      m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE) {
+bool yaml_cursor::is_bool() const {
+  if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->is_value() ||
+      m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE) {
     return false;
   }
-  std::string sValue = WsjcppYaml::toLower(m_pCurrentNode->getValue());
+  std::string sValue = yaml::toLower(m_pCurrentNode->get_value());
   return sValue == "yes" || sValue == "no" || sValue == "on" || sValue == "off" || sValue == "true" ||
          sValue == "false";
 }
 
-bool WsjcppYamlCursor::is_string() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isValue() && !m_pCurrentNode->is_null() &&
-         (m_pCurrentNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE ||
+bool yaml_cursor::is_string() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_value() && !m_pCurrentNode->is_null() &&
+         (m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE ||
           (!this->is_int() && !this->is_float() && !this->is_bool()));
 }
 
-bool WsjcppYamlCursor::isNull() const {
+bool yaml_cursor::is_null() const {
   return m_pCurrentNode == WSJCPP_NULL;
 }
 
-bool WsjcppYamlCursor::isUndefined() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isUndefined();
+bool yaml_cursor::is_undefined() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_undefined();
 }
 
-bool WsjcppYamlCursor::isValue() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isValue();
+bool yaml_cursor::is_value() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_value();
 }
 
-bool WsjcppYamlCursor::isArray() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isArray();
+bool yaml_cursor::is_array() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_array();
 }
 
-size_t WsjcppYamlCursor::size() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isArray() ? m_pCurrentNode->getLength() : 0;
+size_t yaml_cursor::size() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_array() ? m_pCurrentNode->getLength() : 0;
 }
 
-bool WsjcppYamlCursor::isMap() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isMap();
+bool yaml_cursor::is_map() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_map();
 }
 
-std::vector<std::string> WsjcppYamlCursor::keys() const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isMap() ? m_pCurrentNode->getKeys()
+std::vector<std::string> yaml_cursor::keys() const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_map() ? m_pCurrentNode->getKeys()
                                                                   : std::vector<std::string>();
 }
 
-bool WsjcppYamlCursor::hasKey(const std::string &sKey) const {
-  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->isMap() && m_pCurrentNode->hasElement(sKey);
+bool yaml_cursor::has_key(const std::string &sKey) const {
+  return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_map() && m_pCurrentNode->has_element(sKey);
 }
 
-// WsjcppYamlCursor &WsjcppYamlCursor::set(const std::string &sName, const std::string &sValue) {
+// yaml_cursor &yaml_cursor::set(const std::string &sName, const std::string &sValue) {
 //     return *this;
 // }
 //
-// WsjcppYamlCursor &WsjcppYamlCursor::set(const std::string &sName, int nValue) {
+// yaml_cursor &yaml_cursor::set(const std::string &sName, int nValue) {
 //     return *this;
 // }
 //
-// WsjcppYamlCursor &WsjcppYamlCursor::set(const std::string &sName, bool bValue) {
+// yaml_cursor &yaml_cursor::set(const std::string &sName, bool bValue) {
 //     return *this;
 // }
 //
-// WsjcppYamlCursor &WsjcppYamlCursor::remove(const std::string &sKey) {
+// yaml_cursor &yaml_cursor::remove(const std::string &sKey) {
 //     return *this;
 // }
 
-std::string WsjcppYamlCursor::comment() {
-  return m_pCurrentNode != WSJCPP_NULL ? m_pCurrentNode->getComment() : std::string("");
+std::string yaml_cursor::comment() {
+  return m_pCurrentNode != WSJCPP_NULL ? m_pCurrentNode->get_comment() : std::string("");
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::comment(const std::string &sComment) {
+yaml_cursor &yaml_cursor::comment(const std::string &sComment) {
   if (m_pCurrentNode != WSJCPP_NULL) {
-    m_pCurrentNode->setComment(sComment);
+    m_pCurrentNode->set_comment(sComment);
   }
   return *this;
 }
 
-std::string WsjcppYamlCursor::valStr() const {
-  return m_pCurrentNode != WSJCPP_NULL ? m_pCurrentNode->getValue() : std::string("");
+std::string yaml_cursor::val_str() const {
+  return m_pCurrentNode != WSJCPP_NULL ? m_pCurrentNode->get_value() : std::string("");
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(const std::string &sValue) {
-  WsjcppYamlNode *pNode = this->nodeForValue(); // made, when the element was not there yet
+yaml_cursor &yaml_cursor::val(const std::string &sValue) {
+  yaml_node *pNode = this->nodeForValue(); // made, when the element was not there yet
   if (pNode != WSJCPP_NULL) {
     pNode->setValue(sValue); // a string made by code: written so that it is read back as it
   }
   return *this;
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(const char *sValue) {
+yaml_cursor &yaml_cursor::val(const char *sValue) {
   this->val(std::string(sValue));
   return *this;
 }
 
 // the getters take what is_int, is_float and is_bool say: a quoted text is a string, a whole
-// number is an int (valInt), a number with a point or an exponent is a float (valFloat,
-// valDouble) — each of them throws on a value of another kind
+// number is an int (val_int), a number with a point or an exponent is a float (val_float,
+// val_double) — each of them throws on a value of another kind
 
-int WsjcppYamlCursor::valInt() const {
+int yaml_cursor::val_int() const {
   if (m_pCurrentNode == WSJCPP_NULL) {
     return 0;
   }
   long long nValue = 0;
-  if (!m_pCurrentNode->isValue() || !m_pCurrentNode->is_int64()) {
+  if (!m_pCurrentNode->is_value() || !m_pCurrentNode->is_int64()) {
     throw std::runtime_error(
-      TAG + ": valInt, Element must be int (a plain integer) but have a string" + m_pCurrentNode->getForLogFormat()
+      TAG + ": val_int, Element must be int (a plain integer) but have a string" + m_pCurrentNode->getForLogFormat()
     );
   }
   m_pCurrentNode->val_int64(nValue);
   if (nValue < -2147483648LL || nValue > 2147483647LL) {
-    throw std::runtime_error(TAG + ": valInt, the integer does not fit in an int" + m_pCurrentNode->getForLogFormat());
+    throw std::runtime_error(TAG + ": val_int, the integer does not fit in an int" + m_pCurrentNode->getForLogFormat());
   }
   return static_cast<int>(nValue);
 }
 
-float WsjcppYamlCursor::valFloat() const {
+float yaml_cursor::val_float() const {
   if (m_pCurrentNode == WSJCPP_NULL) {
     return 0.0f;
   }
   if (!this->is_float()) {
     throw std::runtime_error(
-      TAG + ": valFloat, Element must be float (a plain number with a point or an exponent) but have a string" +
+      TAG + ": val_float, Element must be float (a plain number with a point or an exponent) but have a string" +
       m_pCurrentNode->getForLogFormat()
     );
   }
-  return std::strtof(m_pCurrentNode->getValue().c_str(), WSJCPP_NULL);
+  return std::strtof(m_pCurrentNode->get_value().c_str(), WSJCPP_NULL);
 }
 
-double WsjcppYamlCursor::valDouble() const {
+double yaml_cursor::val_double() const {
   if (m_pCurrentNode == WSJCPP_NULL) {
     return 0.0;
   }
   if (!this->is_float()) {
     throw std::runtime_error(
-      TAG + ": valDouble, Element must be float (a plain number with a point or an exponent) but have a string" +
+      TAG + ": val_double, Element must be float (a plain number with a point or an exponent) but have a string" +
       m_pCurrentNode->getForLogFormat()
     );
   }
-  return std::strtod(m_pCurrentNode->getValue().c_str(), WSJCPP_NULL);
+  return std::strtod(m_pCurrentNode->get_value().c_str(), WSJCPP_NULL);
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(float nValue) {
-  WsjcppYamlNode *pNode = this->nodeForValue();
+yaml_cursor &yaml_cursor::val(float nValue) {
+  yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
     pNode->set_value_with_quotes(WSJCPP_FLOAT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(double nValue) {
-  WsjcppYamlNode *pNode = this->nodeForValue();
+yaml_cursor &yaml_cursor::val(double nValue) {
+  yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
     pNode->set_value_with_quotes(WSJCPP_DOUBLE_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(int nValue) {
-  WsjcppYamlNode *pNode = this->nodeForValue();
+yaml_cursor &yaml_cursor::val(int nValue) {
+  yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
     pNode->set_value_with_quotes(WSJCPP_INT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
 
-bool WsjcppYamlCursor::valBool() const {
+bool yaml_cursor::val_bool() const {
   if (m_pCurrentNode == WSJCPP_NULL) {
     return false;
   }
   if (!this->is_bool()) {
     throw std::runtime_error(
-      TAG + ": valBool, Element must be bool written like 'yes', 'no', 'on', 'off', 'true', 'false'" +
+      TAG + ": val_bool, Element must be bool written like 'yes', 'no', 'on', 'off', 'true', 'false'" +
       m_pCurrentNode->getForLogFormat()
     );
   }
-  std::string sValue = WsjcppYaml::toLower(m_pCurrentNode->getValue());
+  std::string sValue = yaml::toLower(m_pCurrentNode->get_value());
   return sValue == "yes" || sValue == "true" || sValue == "on";
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::val(bool bValue) {
-  WsjcppYamlNode *pNode = this->nodeForValue();
+yaml_cursor &yaml_cursor::val(bool bValue) {
+  yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
     pNode->set_value_with_quotes((bValue ? "yes" : "no"), WSJCPP_YAML_QUOTES_NONE); // a boolean
   }
   return *this;
 }
 
-WsjcppYamlNode *WsjcppYamlCursor::node() {
+yaml_node *yaml_cursor::node() {
   return m_pCurrentNode;
 }
 
-WsjcppYamlCursor WsjcppYamlCursor::operator[](int idx) const {
-  WsjcppYamlCursor cursor = *this;
-  WsjcppYamlNode *pNode = cursor.makePending(true); // the element named before is an array now
-  if (pNode != WSJCPP_NULL && pNode->isArray()) {
+yaml_cursor yaml_cursor::operator[](int idx) const {
+  yaml_cursor cursor = *this;
+  yaml_node *pNode = cursor.makePending(true); // the element named before is an array now
+  if (pNode != WSJCPP_NULL && pNode->is_array()) {
     if (idx >= 0 && idx < pNode->getLength()) {
-      return WsjcppYamlCursor(pNode->getElement(idx));
+      return yaml_cursor(pNode->get_element(idx));
     }
     if (idx == pNode->getLength()) {
       return this->pendingItem(pNode, idx); // the next item, not there yet
     }
   }
-  return WsjcppYamlCursor();
+  return yaml_cursor();
 }
 
-WsjcppYamlCursor WsjcppYamlCursor::operator[](const std::string &sName) const {
-  WsjcppYamlCursor cursor = *this;
-  WsjcppYamlNode *pNode = cursor.makePending(false); // the element named before is a mapping now
-  if (pNode != WSJCPP_NULL && (pNode->isMap() || pNode->isUndefined()) && !pNode->isEmpty()) {
-    if (pNode->isMap() && pNode->hasElement(sName)) {
-      return WsjcppYamlCursor(pNode->getElement(sName));
+yaml_cursor yaml_cursor::operator[](const std::string &sName) const {
+  yaml_cursor cursor = *this;
+  yaml_node *pNode = cursor.makePending(false); // the element named before is a mapping now
+  if (pNode != WSJCPP_NULL && (pNode->is_map() || pNode->is_undefined()) && !pNode->isEmpty()) {
+    if (pNode->is_map() && pNode->has_element(sName)) {
+      return yaml_cursor(pNode->get_element(sName));
     }
     return this->pendingElement(pNode, sName); // not there yet
   }
-  return WsjcppYamlCursor();
+  return yaml_cursor();
 }
 
-WsjcppYamlCursor WsjcppYamlCursor::operator[](const char *pName) const {
+yaml_cursor yaml_cursor::operator[](const char *pName) const {
   return (*this)[std::string(pName)];
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::operator=(const char *sVal) {
+yaml_cursor &yaml_cursor::operator=(const char *sVal) {
   return this->val(std::string(sVal));
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::operator=(const std::string &sVal) {
+yaml_cursor &yaml_cursor::operator=(const std::string &sVal) {
   return this->val(sVal);
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::operator=(const int &nVal) {
+yaml_cursor &yaml_cursor::operator=(const int &nVal) {
   return this->val(nVal);
 }
 
-WsjcppYamlCursor &WsjcppYamlCursor::operator=(const bool &bVal) {
+yaml_cursor &yaml_cursor::operator=(const bool &bVal) {
   return this->val(bVal);
 }
 
 // ---------------------------------------------------------------------
-// WsjcppYaml
+// yaml
 
-WsjcppYaml::WsjcppYaml() {
-  m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
-  TAG = "WsjcppYaml";
+yaml::yaml() {
+  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
+  TAG = "yaml";
   m_pLog = WSJCPP_NULL;
   m_bStartMarker = false;
   m_bEndMarker = false;
 }
 
-WsjcppYaml::~WsjcppYaml() {
+yaml::~yaml() {
   delete m_pRoot;
 }
 
-void WsjcppYaml::set_logger(IWsjcppYamlLog *pLog) {
+void yaml::set_logger(yaml_logger *pLog) {
   m_pLog = pLog;
 }
 
-void WsjcppYaml::clear() {
+void yaml::clear() {
   delete m_pRoot;
-  m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
+  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
   m_bStartMarker = false;
   m_bEndMarker = false;
 }
 
-bool WsjcppYaml::loadFromFile(const std::string &sFileName, std::string &sError) {
+bool yaml::loadFromFile(const std::string &sFileName, std::string &sError) {
   std::string sTextContent;
-  if (!WsjcppYaml::readTextFile(sFileName, sTextContent, sError)) {
+  if (!yaml::readTextFile(sFileName, sTextContent, sError)) {
     return false;
   }
   return parse(sFileName, sTextContent, sError);
 }
 
-std::string WsjcppYaml::documentText() {
+std::string yaml::documentText() {
   std::string sRet;
-  if (m_pRoot->isArray() && m_pRoot->getLength() == 0) {
+  if (m_pRoot->is_array() && m_pRoot->getLength() == 0) {
     sRet = "[]\n";
-  } else if (m_pRoot->isMap() && m_pRoot->getKeys().empty() && m_pRoot->getPlaceInFile().getLine() == "{}") {
+  } else if (m_pRoot->is_map() && m_pRoot->getKeys().empty() && m_pRoot->get_place_in_file().getLine() == "{}") {
     sRet = "{}\n";
   } else {
     sRet = m_pRoot->toString() + "\n"; // last empty line must be always
@@ -2036,9 +2036,9 @@ std::string WsjcppYaml::documentText() {
   return sRet;
 }
 
-bool WsjcppYaml::saveToFile(const std::string &sFileName, std::string &sError) {
+bool yaml::saveToFile(const std::string &sFileName, std::string &sError) {
   std::string sBuffer = this->documentText();
-  if (!WsjcppYaml::writeFile(sFileName, sBuffer)) {
+  if (!yaml::writeFile(sFileName, sBuffer)) {
     sError = "Could not save to file";
     return false;
   }
@@ -2047,33 +2047,33 @@ bool WsjcppYaml::saveToFile(const std::string &sFileName, std::string &sError) {
 
 // ---------------------------------------------------------------------
 
-bool WsjcppYaml::loadFromString(const std::string &sBufferName, const std::string &sBuffer, std::string &sError) {
+bool yaml::loadFromString(const std::string &sBufferName, const std::string &sBuffer, std::string &sError) {
   return parse(sBufferName, sBuffer, sError);
 }
 
-bool WsjcppYaml::saveToString(std::string &sBuffer, std::string &sError) {
-  // WsjcppLog::warn(TAG, "WsjcppYaml::saveToString");
+bool yaml::saveToString(std::string &sBuffer, std::string &sError) {
+  // WsjcppLog::warn(TAG, "yaml::saveToString");
   sBuffer = this->documentText();
   return true;
 }
 
-WsjcppYamlNode *WsjcppYaml::getRoot() {
+yaml_node *yaml::getRoot() {
   return m_pRoot;
 }
 
-WsjcppYamlCursor WsjcppYaml::getCursor() const {
-  return WsjcppYamlCursor(m_pRoot);
+yaml_cursor yaml::getCursor() const {
+  return yaml_cursor(m_pRoot);
 }
 
-WsjcppYamlCursor WsjcppYaml::operator[](int idx) const {
+yaml_cursor yaml::operator[](int idx) const {
   return this->getCursor()[idx];
 }
 
-WsjcppYamlCursor WsjcppYaml::operator[](const std::string &sName) const {
+yaml_cursor yaml::operator[](const std::string &sName) const {
   return this->getCursor()[sName];
 }
 
-bool WsjcppYaml::readTextFile(const std::string &sFilename, std::string &sOutputContent, std::string &sError) {
+bool yaml::readTextFile(const std::string &sFilename, std::string &sOutputContent, std::string &sError) {
   std::ifstream file_(sFilename.c_str());
   if (!file_) {
     sError = "FAILED could not open file to read " + sFilename;
@@ -2085,7 +2085,7 @@ bool WsjcppYaml::readTextFile(const std::string &sFilename, std::string &sOutput
   return true;
 }
 
-bool WsjcppYaml::writeFile(const std::string &sFilename, const std::string &sContent) {
+bool yaml::writeFile(const std::string &sFilename, const std::string &sContent) {
 
   // std::ofstream f(sFilename, std::ifstream::in);
   std::ofstream file_(sFilename.c_str(), std::ios::out);
@@ -2097,21 +2097,21 @@ bool WsjcppYaml::writeFile(const std::string &sFilename, const std::string &sCon
   return true;
 }
 
-std::string &WsjcppYaml::ltrim(std::string &str, const std::string &chars) {
+std::string &yaml::ltrim(std::string &str, const std::string &chars) {
   str.erase(0, str.find_first_not_of(chars));
   return str;
 }
 
-std::string &WsjcppYaml::rtrim(std::string &str, const std::string &chars) {
+std::string &yaml::rtrim(std::string &str, const std::string &chars) {
   str.erase(str.find_last_not_of(chars) + 1);
   return str;
 }
 
-std::string &WsjcppYaml::trim(std::string &str, const std::string &chars) {
-  return WsjcppYaml::ltrim(WsjcppYaml::rtrim(str, chars), chars);
+std::string &yaml::trim(std::string &str, const std::string &chars) {
+  return yaml::ltrim(yaml::rtrim(str, chars), chars);
 }
 
-std::string WsjcppYaml::toLower(const std::string &str) {
+std::string yaml::toLower(const std::string &str) {
   // will worked only with latin
   std::string sRet = str;
   std::transform(sRet.begin(), sRet.end(), sRet.begin(), ::tolower);
@@ -2121,13 +2121,13 @@ std::string WsjcppYaml::toLower(const std::string &str) {
 // The library prints nothing unless a logger is set (set_logger): its messages go to the
 // logger only. A problem of a file is said in sError, with the number of the line
 
-void WsjcppYaml::err(const std::string &TAG, const std::string &sMessage) {
+void yaml::err(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->err(TAG, sMessage);
   }
 }
 
-void WsjcppYaml::throw_err(const std::string &TAG, const std::string &sMessage) {
+void yaml::throw_err(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->throw_err(TAG, sMessage);
     return;
@@ -2135,19 +2135,19 @@ void WsjcppYaml::throw_err(const std::string &TAG, const std::string &sMessage) 
   throw std::runtime_error(TAG + " [critical_error] : " + sMessage);
 }
 
-void WsjcppYaml::warn(const std::string &TAG, const std::string &sMessage) {
+void yaml::warn(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->warn(TAG, sMessage);
   }
 }
 
-void WsjcppYaml::info(const std::string &TAG, const std::string &sMessage) {
+void yaml::info(const std::string &TAG, const std::string &sMessage) {
   if (m_pLog) {
     m_pLog->info(TAG, sMessage);
   }
 }
 
-std::vector<std::string> WsjcppYaml::splitToLines(const std::string &sBuffer) {
+std::vector<std::string> yaml::splitToLines(const std::string &sBuffer) {
   std::vector<std::string> vLines;
   std::string sLine = "";
   size_t nSize = sBuffer.length();
@@ -2229,7 +2229,7 @@ public:
       }
       line.nIndent = static_cast<int>(nIndent);
       std::string sContent = line.sText.substr(nIndent);
-      WsjcppYaml::rtrim(sContent); // the spaces and the tabs at the end: a line of them is empty
+      yaml::rtrim(sContent); // the spaces and the tabs at the end: a line of them is empty
       if (sContent.empty()) {
         line.bEmpty = true;
         return true;
@@ -2241,7 +2241,7 @@ public:
       if (sContent[0] == '#') {
         line.bEmpty = true;
         std::string sComment = sContent.substr(1);
-        line.sComment = WsjcppYaml::trim(sComment);
+        line.sComment = yaml::trim(sComment);
         return true;
       }
       // the markers of a document: '---' begins one, '...' ends it
@@ -2362,7 +2362,7 @@ public:
         char c = m_sRest[j];
         if (c == ':' && (j + 1 == m_sRest.length() || m_sRest[j + 1] == ' ' || m_sRest[j + 1] == '\t')) {
           line.sKey = m_sRest.substr(0, j);
-          WsjcppYaml::rtrim(line.sKey);
+          yaml::rtrim(line.sKey);
           line.bHasKey = true;
           m_sRest = m_sRest.substr(j + 1);
           this->skipSpaces();
@@ -2429,7 +2429,7 @@ public:
       return false;
     }
     std::string sComment = m_sRest.substr(1);
-    line.sComment = WsjcppYaml::trim(sComment);
+    line.sComment = yaml::trim(sComment);
     line.sSpacesBeforeComment = m_sSpacesSkipped;
     m_sRest = "";
     return true;
@@ -2485,7 +2485,7 @@ public:
       }
       m_sRest = m_vLines[m_nPos];
       this->stripCr(m_sRest);
-      WsjcppYaml::rtrim(m_sRest);
+      yaml::rtrim(m_sRest);
       m_nPos++;
       sRaw += "\n";
     }
@@ -2499,7 +2499,7 @@ public:
     }
     if (m_sRest[0] == '#') {
       std::string sComment = m_sRest.substr(1);
-      line.sComment = WsjcppYaml::trim(sComment);
+      line.sComment = yaml::trim(sComment);
       line.sSpacesBeforeComment = m_sSpacesSkipped;
       m_sRest = "";
       return true;
@@ -2546,14 +2546,14 @@ public:
     }
     if (nComment != std::string::npos) {
       std::string sComment = sValue.substr(nComment + 1);
-      line.sComment = WsjcppYaml::trim(sComment);
+      line.sComment = yaml::trim(sComment);
       size_t nSpacesStart = nComment; // the spaces (or tabs) between the text and '#'
       while (nSpacesStart > 0 && (sValue[nSpacesStart - 1] == ' ' || sValue[nSpacesStart - 1] == '\t')) {
         nSpacesStart--;
       }
       line.sSpacesBeforeComment = sValue.substr(nSpacesStart, nComment - nSpacesStart);
       sValue = sValue.substr(0, nComment);
-      WsjcppYaml::rtrim(sValue);
+      yaml::rtrim(sValue);
     }
     // The lines that go on with the scalar are more indented than what the scalar
     // belongs to: than the key (a value), than the '-' (an item of an array); a scalar
@@ -2570,7 +2570,7 @@ public:
       while (nLook < m_vLines.size()) {
         std::string sNext = m_vLines[nLook];
         this->stripCr(sNext);
-        WsjcppYaml::trim(sNext);
+        yaml::trim(sNext);
         if (!sNext.empty()) {
           break;
         }
@@ -2582,7 +2582,7 @@ public:
       }
       std::string sNext = m_vLines[nLook];
       this->stripCr(sNext);
-      WsjcppYaml::rtrim(sNext);
+      yaml::rtrim(sNext);
       size_t nNextIndent = 0;
       while (nNextIndent < sNext.length() && sNext[nNextIndent] == ' ') {
         nNextIndent++;
@@ -2613,7 +2613,7 @@ public:
         break;
       }
       sValue += (nEmptyLines == 0 ? " " : std::string(static_cast<size_t>(nEmptyLines), '\n'));
-      sValue += WsjcppYaml::trim(sNext);
+      sValue += yaml::trim(sNext);
       m_nPos = nLook + 1;
     }
     line.sValue = sValue;
@@ -2626,14 +2626,14 @@ public:
 class WsjcppYamlTreeBuilder {
 public:
   WsjcppYamlTreeBuilder(
-    WsjcppYaml *pYaml, const std::string &sFileName, const std::vector<WsjcppYamlSourceLine> &vLines
+    yaml *pYaml, const std::string &sFileName, const std::vector<WsjcppYamlSourceLine> &vLines
   )
       : m_pYaml(pYaml), m_sFileName(sFileName), m_vLines(vLines), m_nPos(0) {
   }
 
   // pRoot is a fresh undefined node: it becomes what the document is — a mapping, an
   // array or a scalar; an empty file is an empty mapping
-  bool build(WsjcppYamlNode *pRoot, std::string &sError) {
+  bool build(yaml_node *pRoot, std::string &sError) {
     int nRootIndent = 0;
     for (size_t i = 0; i < m_vLines.size(); i++) {
       if (!m_vLines[i].bEmpty) {
@@ -2648,13 +2648,13 @@ public:
       this->flushPending(pRoot, vRoot);
       const WsjcppYamlSourceLine &line = m_vLines[m_nPos];
       if (!line.vDashes.empty()) {
-        pRoot->doArray();
+        pRoot->do_array();
         if (!this->parseArray(pRoot, 0, vRoot, nRootIndent)) {
           sError = m_sError;
           return false;
         }
       } else if (line.bHasKey) {
-        pRoot->doMap();
+        pRoot->do_map();
         if (!this->parseMapping(pRoot, nRootIndent, vRoot)) {
           sError = m_sError;
           return false;
@@ -2664,7 +2664,7 @@ public:
         sError = m_sError;
         return false;
       } else if (line.hasValue()) {
-        pRoot->setPlaceInFile(this->place(line)); // the root knows how it was written: '[]', '{}', '123'
+        pRoot->set_place_in_file(this->place(line)); // the root knows how it was written: '[]', '{}', '123'
         this->applyScalar(pRoot, line);
         m_nPos++;
       } else {
@@ -2680,15 +2680,15 @@ public:
       sError = m_sError;
       return false;
     }
-    if (pRoot->isUndefined()) {
-      pRoot->doMap(); // nothing in the file
+    if (pRoot->is_undefined()) {
+      pRoot->do_map(); // nothing in the file
     }
     sError = m_sError;
     return true;
   }
 
 private:
-  WsjcppYaml *m_pYaml;
+  yaml *m_pYaml;
   std::string m_sFileName;
   const std::vector<WsjcppYamlSourceLine> &m_vLines;
   size_t m_nPos;                                // the next line to build in
@@ -2715,33 +2715,33 @@ private:
   // The scalar of the line (it has one) as the value of pNode
   // The value the line holds becomes the value of pNode (a fresh undefined node): '[]' is an
   // empty array, '{}' is an empty mapping, the rest is a scalar
-  void applyScalar(WsjcppYamlNode *pNode, const WsjcppYamlSourceLine &line) {
+  void applyScalar(yaml_node *pNode, const WsjcppYamlSourceLine &line) {
     if (line.bEmptyArray) {
-      pNode->doArray();
+      pNode->do_array();
       this->commentFromLine(pNode, line);
       return;
     }
     if (line.bEmptyMap) {
-      pNode->doMap();
+      pNode->do_map();
       this->commentFromLine(pNode, line);
       return;
     }
-    pNode->doValue();
+    pNode->do_value();
     this->setScalar(pNode, line);
   }
 
   // The comment of the line on the node, with the spaces that stood before its '#': the
   // line is written back the way it was
-  void commentFromLine(WsjcppYamlNode *pNode, const WsjcppYamlSourceLine &line) {
-    pNode->setComment(line.sComment);
+  void commentFromLine(yaml_node *pNode, const WsjcppYamlSourceLine &line) {
+    pNode->set_comment(line.sComment);
     if (!line.sSpacesBeforeComment.empty()) {
       pNode->set_comment_spacing(line.sSpacesBeforeComment);
     }
   }
 
-  void setScalar(WsjcppYamlNode *pNode, const WsjcppYamlSourceLine &line) {
+  void setScalar(yaml_node *pNode, const WsjcppYamlSourceLine &line) {
     std::string sValue = line.sValue;
-    wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE;
+    yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE;
     std::string sError;
     if (!line.sValue.empty() && line.sValue[0] == '"') {
       nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
@@ -2755,7 +2755,7 @@ private:
   }
 
   // The name of the key of the line, and the quotes it was written with
-  static std::string keyName(const WsjcppYamlSourceLine &line, wsjcpp::WsjcppYamlQuotes &nQuotes) {
+  static std::string keyName(const WsjcppYamlSourceLine &line, yaml_quotes &nQuotes) {
     nQuotes = WSJCPP_YAML_QUOTES_NONE;
     std::string sName = line.sKey;
     std::string sError;
@@ -2772,8 +2772,8 @@ private:
   // -----------------------------------------------------------------
   // the empty lines and the comment lines
 
-  void addEmptyNode(WsjcppYamlNode *pContainer, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
-    WsjcppYamlNode *pNode = new WsjcppYamlNode(pContainer, m_pYaml, this->place(line), WSJCPP_YAML_NODE_EMPTY);
+  void addEmptyNode(yaml_node *pContainer, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
+    yaml_node *pNode = new yaml_node(pContainer, m_pYaml, this->place(line), WSJCPP_YAML_NODE_EMPTY);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
     pContainer->appendElement(pNode);
@@ -2781,7 +2781,7 @@ private:
 
   // The lines that waited: they are a part of pContainer (they stood before the line
   // that is a part of it)
-  void flushPending(WsjcppYamlNode *pContainer, const std::vector<int> &vIndents) {
+  void flushPending(yaml_node *pContainer, const std::vector<int> &vIndents) {
     for (size_t i = 0; i < m_vPending.size(); i++) {
       this->addEmptyNode(pContainer, m_vPending[i], vIndents);
     }
@@ -2792,7 +2792,7 @@ private:
   // line is a part of what the next line is a part of: it waits. A comment goes the
   // same way — unless the next line is less indented than it: then the comment closes
   // the block it stands in, and it is a part of pContainer
-  void takeEmptyLines(WsjcppYamlNode *pContainer, const std::vector<int> &vIndents) {
+  void takeEmptyLines(yaml_node *pContainer, const std::vector<int> &vIndents) {
     while (m_nPos < m_vLines.size() && m_vLines[m_nPos].bEmpty) {
       const WsjcppYamlSourceLine &line = m_vLines[m_nPos];
       bool bToContainer = false;
@@ -2818,19 +2818,19 @@ private:
 
   // The entry of pMap: the line is 'key: …' (it is read: m_nPos is after it). vIndents
   // is the stack of the indents of the elements of pMap
-  bool addEntry(WsjcppYamlNode *pMap, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
-    wsjcpp::WsjcppYamlQuotes nNameQuotes;
+  bool addEntry(yaml_node *pMap, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
+    yaml_quotes nNameQuotes;
     std::string sName = this->keyName(line, nNameQuotes);
-    if (pMap->hasElement(sName)) {
+    if (pMap->has_element(sName)) {
       this->fail(
         line,
         "the key '" + sName + "' is already there, on the line " +
-          WSJCPP_INT_TO_STR(pMap->getElement(sName)->getNumberOfLine() + 1)
+          WSJCPP_INT_TO_STR(pMap->get_element(sName)->getNumberOfLine() + 1)
       );
       return false;
     }
-    WsjcppYamlNode *pNode = new WsjcppYamlNode(pMap, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
-    pNode->setName(sName, nNameQuotes);
+    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+    pNode->set_name(sName, nNameQuotes);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
     pMap->setElement(sName, pNode);
@@ -2844,7 +2844,7 @@ private:
   // The entry written as '? key' on one line and ': value' on the next one (PyYAML
   // writes a key longer than 128 characters this way)
   bool addExplicitEntry(
-    WsjcppYamlNode *pMap, const WsjcppYamlSourceLine &keyLine, int nIndent, const std::vector<int> &vIndents
+    yaml_node *pMap, const WsjcppYamlSourceLine &keyLine, int nIndent, const std::vector<int> &vIndents
   ) {
     this->takeEmptyLines(pMap, vIndents);
     if (m_nPos >= m_vLines.size() || !m_vLines[m_nPos].bExplicitValue || m_vLines[m_nPos].nIndent != nIndent) {
@@ -2854,19 +2854,19 @@ private:
     const WsjcppYamlSourceLine &line = m_vLines[m_nPos];
     this->flushPending(pMap, vIndents);
     m_nPos++;
-    wsjcpp::WsjcppYamlQuotes nNameQuotes;
+    yaml_quotes nNameQuotes;
     std::string sName = this->keyName(keyLine, nNameQuotes);
-    if (pMap->hasElement(sName)) {
+    if (pMap->has_element(sName)) {
       this->fail(
         keyLine,
         "the key '" + sName + "' is already there, on the line " +
-          WSJCPP_INT_TO_STR(pMap->getElement(sName)->getNumberOfLine() + 1)
+          WSJCPP_INT_TO_STR(pMap->get_element(sName)->getNumberOfLine() + 1)
       );
       return false;
     }
     // the value is a scalar, or a mapping (an array) that begins on the line of the ':'
-    WsjcppYamlNode *pNode = new WsjcppYamlNode(pMap, m_pYaml, this->place(keyLine), WSJCPP_YAML_NODE_UNDEFINED);
-    pNode->setName(sName, nNameQuotes);
+    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(keyLine), WSJCPP_YAML_NODE_UNDEFINED);
+    pNode->set_name(sName, nNameQuotes);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
     pMap->setElement(sName, pNode);
@@ -2887,7 +2887,7 @@ private:
 
   // The lines with the elements of pMap on the column nIndent. vIndents is the stack of
   // the indents of the elements. The lines that are not elements of pMap are left
-  bool parseMapping(WsjcppYamlNode *pMap, int nIndent, const std::vector<int> &vIndents) {
+  bool parseMapping(yaml_node *pMap, int nIndent, const std::vector<int> &vIndents) {
     for (;;) {
       this->takeEmptyLines(pMap, vIndents);
       if (m_nPos >= m_vLines.size()) {
@@ -2926,7 +2926,7 @@ private:
   // of them is the current line). nArrayColumn is the column of pArray (of its key, or
   // of the '-' it is the item of), vIndents the stack of the indents of pArray as an
   // element of what holds it. The lines that are not items are left
-  bool parseArray(WsjcppYamlNode *pArray, int nArrayColumn, const std::vector<int> &vIndents, int nIndent) {
+  bool parseArray(yaml_node *pArray, int nArrayColumn, const std::vector<int> &vIndents, int nIndent) {
     std::vector<int> vItems = this->deeper(vIndents, nIndent - nArrayColumn);
     for (;;) {
       this->takeEmptyLines(pArray, vItems);
@@ -2939,7 +2939,7 @@ private:
       }
       this->flushPending(pArray, vItems);
       m_nPos++;
-      WsjcppYamlNode *pItem = new WsjcppYamlNode(pArray, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+      yaml_node *pItem = new yaml_node(pArray, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
       pItem->setNodeIndents(vItems);
       pArray->appendElement(pItem);
       // an item takes a block on the following lines only when it is deeper than its '-':
@@ -2947,10 +2947,10 @@ private:
       if (!this->fillFromLine(pItem, line, nIndent, vItems, 0, false)) {
         return false;
       }
-      if (pItem->isUndefined()) {
+      if (pItem->is_undefined()) {
         // '-' alone (maybe with a comment): the item is an empty value, the way it
         // always was in the library
-        pItem->doValue();
+        pItem->do_value();
         pItem->set_value_with_quotes("", WSJCPP_YAML_QUOTES_NONE);
       }
     }
@@ -2969,7 +2969,7 @@ private:
   // the value of a key: PyYAML writes an array under its key this way) — for an item of
   // an array it is false: there the next items are on that column
   bool fillFromLine(
-    WsjcppYamlNode *pNode,
+    yaml_node *pNode,
     const WsjcppYamlSourceLine &line,
     int nNodeColumn,
     const std::vector<int> &vIndents,
@@ -2981,7 +2981,7 @@ private:
       return this->startArrayOnLine(pNode, line, nNodeColumn, vIndents, nDash + 1);
     }
     if (line.bHasKey) {
-      pNode->doMap();
+      pNode->do_map();
       std::vector<int> vInner = this->deeper(vIndents, line.nContentColumn - nNodeColumn);
       if (!this->addEntry(pNode, line, vInner)) {
         return false;
@@ -3000,16 +3000,16 @@ private:
   // is the array of the items: the array begins on this line, its first item stands
   // after that '-'
   bool startArrayOnLine(
-    WsjcppYamlNode *pNode,
+    yaml_node *pNode,
     const WsjcppYamlSourceLine &line,
     int nNodeColumn,
     const std::vector<int> &vIndents,
     size_t nDash
   ) {
-    pNode->doArray();
+    pNode->do_array();
     int nItemColumn = line.vDashes[nDash];
     std::vector<int> vItems = this->deeper(vIndents, nItemColumn - nNodeColumn);
-    WsjcppYamlNode *pItem = new WsjcppYamlNode(pNode, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+    yaml_node *pItem = new yaml_node(pNode, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
     pItem->setNodeIndents(vItems);
     pNode->appendElement(pItem);
     if (!this->fillFromLine(pItem, line, nItemColumn, vItems, nDash, false)) {
@@ -3023,7 +3023,7 @@ private:
   // on the same column as the node (bArrayOnColumn: PyYAML writes an array under its key
   // this way); or there is nothing, and the node stays undefined (null)
   bool
-  fillFromNextLines(WsjcppYamlNode *pNode, int nNodeColumn, const std::vector<int> &vIndents, bool bArrayOnColumn) {
+  fillFromNextLines(yaml_node *pNode, int nNodeColumn, const std::vector<int> &vIndents, bool bArrayOnColumn) {
     size_t nNext = m_nPos;
     while (nNext < m_vLines.size() && m_vLines[nNext].bEmpty) {
       nNext++;
@@ -3034,11 +3034,11 @@ private:
     const WsjcppYamlSourceLine &next = m_vLines[nNext];
     if (next.nIndent > nNodeColumn || (bArrayOnColumn && next.nIndent == nNodeColumn && !next.vDashes.empty())) {
       if (!next.vDashes.empty()) {
-        pNode->doArray();
+        pNode->do_array();
         return this->parseArray(pNode, nNodeColumn, vIndents, next.nIndent);
       }
       if (next.bHasKey && !next.bExplicitValue) {
-        pNode->doMap();
+        pNode->do_map();
         return this->parseMapping(pNode, next.nIndent, this->deeper(vIndents, next.nIndent - nNodeColumn));
       }
       if (!next.bExplicitValue) {
@@ -3057,13 +3057,13 @@ private:
 
 } // namespace
 
-bool WsjcppYaml::parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError) {
+bool yaml::parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError) {
   this->clear();
   sError = "";
   try {
     delete m_pRoot; // the empty mapping clear() made: the document is built from an undefined root
-    m_pRoot = new WsjcppYamlNode(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_UNDEFINED);
-    m_pRoot->setPlaceInFile(yaml_place_in_file(sFileName, 0, ""));
+    m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_UNDEFINED);
+    m_pRoot->set_place_in_file(yaml_place_in_file(sFileName, 0, ""));
     // the byte order mark at the beginning of the file (editors on windows add it) is not
     // a part of the first name
     std::string sText = sBuffer;
@@ -3294,29 +3294,29 @@ std::string quote(const std::string &sValue) {
 }
 
 // The tree of nodes as plain values; the lines that hold nothing are left out
-static void wsjcpp_yaml_node_to_value(WsjcppYamlNode *pNode, yaml_value &value) {
-  if (pNode->isValue()) {
+static void wsjcpp_yaml_node_to_value(yaml_node *pNode, yaml_value &value) {
+  if (pNode->is_value()) {
     value.type = yaml_value::SCALAR;
-    value.scalar = pNode->getValue();
-    value.quoted = pNode->getValueQuotes() != WSJCPP_YAML_QUOTES_NONE;
+    value.scalar = pNode->get_value();
+    value.quoted = pNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE;
     return;
   }
-  if (pNode->isArray()) {
+  if (pNode->is_array()) {
     value.type = yaml_value::SEQUENCE;
-    std::vector<WsjcppYamlNode *> vItems = pNode->get_elements();
+    std::vector<yaml_node *> vItems = pNode->get_elements();
     value.seq.resize(vItems.size());
     for (size_t i = 0; i < vItems.size(); i++) {
       wsjcpp_yaml_node_to_value(vItems[i], value.seq[i]);
     }
     return;
   }
-  if (pNode->isMap()) {
+  if (pNode->is_map()) {
     value.type = yaml_value::MAP;
-    std::vector<WsjcppYamlNode *> vItems = pNode->get_elements();
+    std::vector<yaml_node *> vItems = pNode->get_elements();
     for (size_t i = 0; i < vItems.size(); i++) {
       yaml_value item;
       wsjcpp_yaml_node_to_value(vItems[i], item);
-      value.map.push_back(std::make_pair(vItems[i]->getName(), item));
+      value.map.push_back(std::make_pair(vItems[i]->get_name(), item));
     }
     return;
   }
@@ -3327,7 +3327,7 @@ static void wsjcpp_yaml_node_to_value(WsjcppYamlNode *pNode, yaml_value &value) 
 }
 
 bool parse(const std::string &sText, yaml_value &root, std::string &sError) {
-  WsjcppYaml yaml;
+  yaml yaml;
   if (!yaml.loadFromString("yaml", sText, sError)) {
     return false;
   }
@@ -3414,4 +3414,4 @@ std::string to_string(const yaml_value &root) {
   return sOut;
 }
 
-} // namespace wsjcpp
+} // namespace sea5kg

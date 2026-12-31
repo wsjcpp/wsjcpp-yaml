@@ -36,7 +36,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include "helpers.h"
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   loadYaml(
     yaml,
     "bo_version: v0.2.2\n"
@@ -78,24 +78,24 @@ int main() {
     "the number of the keys of the root (got " + std::to_string(yaml.getRoot()->getKeys().size()) + ")"
   );
 
-  wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
-  check(pWorkdirs->isMap() && pWorkdirs->getKeys().size() == 2, "workdirs: a mapping with the two directories");
+  sea5kg::yaml_node *pWorkdirs = yaml.getRoot()->get_element("workdirs");
+  check(pWorkdirs->is_map() && pWorkdirs->getKeys().size() == 2, "workdirs: a mapping with the two directories");
   check(
-    pWorkdirs->hasElement("/home/user/develop/bo") && pWorkdirs->hasElement("C:\\Users\\sea\\proj"),
+    pWorkdirs->has_element("/home/user/develop/bo") && pWorkdirs->has_element("C:\\Users\\sea\\proj"),
     "workdirs: the keys are the paths, as they are written"
   );
-  wsjcpp::WsjcppYamlNode *pBase =
-    pWorkdirs->getElement("/home/user/develop/bo")->getElement("servers")->getElement("base");
+  sea5kg::yaml_node *pBase =
+    pWorkdirs->get_element("/home/user/develop/bo")->get_element("servers")->get_element("base");
   checkValue(yaml, "bo_version", "v0.2.2");
-  check(pBase->getElement("host")->getValue() == "127.0.0.1", "host");
-  check(pBase->getElement("port")->getValue() == "4319", "port");
-  check(pBase->getElement("url")->getValue() == "http://host:8080/path", "a value with colons in it: an address");
-  check(pBase->getElement("time")->getValue() == "12:30", "a value with a colon in it: a time");
+  check(pBase->get_element("host")->get_value() == "127.0.0.1", "host");
+  check(pBase->get_element("port")->get_value() == "4319", "port");
+  check(pBase->get_element("url")->get_value() == "http://host:8080/path", "a value with colons in it: an address");
+  check(pBase->get_element("time")->get_value() == "12:30", "a value with a colon in it: a time");
   check(
-    pBase->getElement("path_win")->getValue() == "C:\\Users\\sea\\proj", "a value with a colon in it: a path of windows"
+    pBase->get_element("path_win")->get_value() == "C:\\Users\\sea\\proj", "a value with a colon in it: a path of windows"
   );
-  wsjcpp::WsjcppYamlNode *pWin = pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore");
-  check(pWin->isArray() && pWin->getLength() == 0, "[]: an empty array of a directory");
+  sea5kg::yaml_node *pWin = pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("ignore");
+  check(pWin->is_array() && pWin->getLength() == 0, "[]: an empty array of a directory");
 
   // the quotes a key was written with are kept
   std::string sWritten;
@@ -107,17 +107,17 @@ int main() {
   );
 
   // a colon that is not followed by a space makes the whole line a scalar: the document is one
-  wsjcpp::WsjcppYaml scalar;
+  sea5kg::yaml scalar;
   loadYaml(scalar, "a:1\n", "a document of one scalar");
-  check(scalar.getRoot()->isValue() && scalar.getRoot()->getValue() == "a:1", "'a:1' is a scalar, not a key");
+  check(scalar.getRoot()->is_value() && scalar.getRoot()->get_value() == "a:1", "'a:1' is a scalar, not a key");
 
   // the values of a list with colons in them
-  wsjcpp::WsjcppYaml list;
+  sea5kg::yaml list;
   loadYaml(list, "list:\n  - C:\\Windows\\System32\n  - http://h:80/p\n  - 12:30\n", "a list of scalars with colons");
-  wsjcpp::WsjcppYamlNode *pList = list.getRoot()->getElement("list");
+  sea5kg::yaml_node *pList = list.getRoot()->get_element("list");
   check(
-    pList->isArray() && pList->getLength() == 3 && pList->getElement(0)->getValue() == "C:\\Windows\\System32" &&
-      pList->getElement(1)->getValue() == "http://h:80/p" && pList->getElement(2)->getValue() == "12:30",
+    pList->is_array() && pList->getLength() == 3 && pList->get_element(0)->get_value() == "C:\\Windows\\System32" &&
+      pList->get_element(1)->get_value() == "http://h:80/p" && pList->get_element(2)->get_value() == "12:30",
     "the items of the list are scalars, not mappings"
   );
 

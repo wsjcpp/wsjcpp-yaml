@@ -33,7 +33,7 @@ int main() {
   std::string sInput = "# commet1:\n"
                        "val1: 1\n";
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("input.yml", sInput, sError)) {
     std::cerr << sError << std::endl;

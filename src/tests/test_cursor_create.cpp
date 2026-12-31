@@ -35,7 +35,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include "helpers.h"
 
 // the whole document as the library writes it
-static std::string textOf(wsjcpp::WsjcppYaml &yaml) {
+static std::string textOf(sea5kg::yaml &yaml) {
   std::string sText;
   std::string sError;
   if (!yaml.saveToString(sText, sError)) {
@@ -48,10 +48,10 @@ static std::string textOf(wsjcpp::WsjcppYaml &yaml) {
 int main() {
   // an empty document: the elements are made by the values set through the cursor
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml["n1"].val("n0");
     check(
-      yaml.getRoot()->hasElement("n1") && yaml.getRoot()->getElement("n1")->getValue() == "n0",
+      yaml.getRoot()->has_element("n1") && yaml.getRoot()->get_element("n1")->get_value() == "n0",
       "yaml[\"n1\"].val(\"n0\") makes the element"
     );
     yaml["n2"] = "x";
@@ -76,7 +76,7 @@ int main() {
 
   // deeper: the mappings and the arrays on the way are made too
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml["m"]["n1"].val("n0");
     yaml["m"]["n2"]["deep"].val(7);
     yaml["arr"][0].val("a");
@@ -100,7 +100,7 @@ int main() {
     check(sText == sExpected, "the mappings and the arrays made on the way:\n" + sText);
     // the elements are there now, and a cursor found the way to them
     check(
-      yaml["m"]["n2"]["deep"].valInt() == 7 && yaml["arr"][1].valStr() == "b" && yaml["list"][2][0].valStr() == "in" &&
+      yaml["m"]["n2"]["deep"].val_int() == 7 && yaml["arr"][1].val_str() == "b" && yaml["list"][2][0].val_str() == "in" &&
         yaml["list"].size() == 3,
       "what was made is read through the cursor"
     );
@@ -111,22 +111,22 @@ int main() {
 
   // until a value is set, nothing is made: the cursor of an element that is not there is null
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml.getRoot()->setElementValue("a", "1");
     check(
-      yaml["missing"].isNull() && !yaml["missing"].isUndefined() && yaml["missing"].node() == NULL,
+      yaml["missing"].is_null() && !yaml["missing"].is_undefined() && yaml["missing"].node() == NULL,
       "the cursor of an element that is not there is null"
     );
-    wsjcpp::WsjcppYamlCursor cursor = yaml["missing"];
-    check(cursor.isNull() && cursor.valStr() == "", "kept as it is, the cursor is still null");
-    check(!yaml.getRoot()->hasElement("missing"), "and the element is not made");
-    check(yaml["a"]["x"].isNull() && !yaml["a"].isMap(), "under a value there is no element: the cursor is null");
+    sea5kg::yaml_cursor cursor = yaml["missing"];
+    check(cursor.is_null() && cursor.val_str() == "", "kept as it is, the cursor is still null");
+    check(!yaml.getRoot()->has_element("missing"), "and the element is not made");
+    check(yaml["a"]["x"].is_null() && !yaml["a"].is_map(), "under a value there is no element: the cursor is null");
   }
 
   // in a document read from a file: the new elements go to the end, and what has nothing
   // after the colon takes them in
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadYaml(yaml, "a: 1\nempty:\n", "a document")) {
       yaml["b"].val("two");
       yaml["empty"]["x"].val(1);

@@ -50,7 +50,7 @@ int main() {
                           "\n" // empty line
     ;
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("hard_map", sTestYaml, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
@@ -59,74 +59,74 @@ int main() {
 
   int ret = 0;
 
-  wsjcpp::WsjcppYamlNode *pItem = nullptr;
+  sea5kg::yaml_node *pItem = nullptr;
 
-  pItem = yaml.getRoot()->getElement("map1")->getElement("map11")->getElement("map111");
+  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map111");
 
-  if (pItem->getElement("param1111")->getValue() != "v1111") {
+  if (pItem->get_element("param1111")->get_value() != "v1111") {
     std::cerr << "Check failed: param1111" << std::endl;
     ret = -1;
   }
 
-  if (pItem->getElement("param1112")->getValue() != "v1112") {
+  if (pItem->get_element("param1112")->get_value() != "v1112") {
     std::cerr << "Check failed: param1112" << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map1")->getElement("map11")->getElement("map112");
+  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map112");
 
-  if (pItem->getElement("param1121")->getValue() != "v1121") {
+  if (pItem->get_element("param1121")->get_value() != "v1121") {
     std::cerr << "Check failed: param1121" << std::endl;
     ret = -1;
   }
 
-  if (pItem->getElement("param1122")->getValue() != "v1122") {
+  if (pItem->get_element("param1122")->get_value() != "v1122") {
     std::cerr << "Check failed: param1122" << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map1")->getElement("map11")->getElement("map113");
+  pItem = yaml.getRoot()->get_element("map1")->get_element("map11")->get_element("map113");
 
-  if (pItem->getElement("param1131")->getValue() != "v1131") {
+  if (pItem->get_element("param1131")->get_value() != "v1131") {
     std::cerr << "Check failed: param1131" << std::endl;
     ret = -1;
   }
 
-  if (pItem->getElement("param1132")->getValue() != "v1132") {
+  if (pItem->get_element("param1132")->get_value() != "v1132") {
     std::cerr << "Check failed: param1132" << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map1")->getElement("map12");
+  pItem = yaml.getRoot()->get_element("map1")->get_element("map12");
 
-  if (pItem->getElement("param121")->getValue() != "v121") {
+  if (pItem->get_element("param121")->get_value() != "v121") {
     std::cerr << "Check failed: param121" << std::endl;
     ret = -1;
   }
 
-  if (pItem->getElement("param122")->getValue() != "v122") {
+  if (pItem->get_element("param122")->get_value() != "v122") {
     std::cerr << "Check failed: param122" << std::endl;
     ret = -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map1")->getElement("map12")->getElement("map123");
+  pItem = yaml.getRoot()->get_element("map1")->get_element("map12")->get_element("map123");
 
-  if (pItem->getElement("param1231")->getValue() != "v1231") {
+  if (pItem->get_element("param1231")->get_value() != "v1231") {
     std::cerr << "Check failed: param1231" << std::endl;
     ret = -1;
   }
 
-  if (pItem->getElement("param1232")->getValue() != "v1232") {
+  if (pItem->get_element("param1232")->get_value() != "v1232") {
     std::cerr << "Check failed: param1232" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("param2")->getValue() != "v2") {
+  if (yaml.getRoot()->get_element("param2")->get_value() != "v2") {
     std::cerr << "Check failed: param2" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("param2")->getComment() != "some comment 2") {
+  if (yaml.getRoot()->get_element("param2")->get_comment() != "some comment 2") {
     std::cerr << "Check failed: param2-comment" << std::endl;
     ret = -1;
   }

@@ -17,7 +17,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Breaking Changes & Fixes
 
 • Renamed setLogger to set_logger and made the library silent (parser no longer throws).
-• Strict type checking in cursor getters (valInt() no longer accepts quoted strings like "123"), plus new is_*() type helpers (#46).
+• Strict type checking in cursor getters (val_int() no longer accepts quoted strings like "123"), plus new is_*() type helpers (#46).
 • setElement now replaces existing keys instead of throwing, and clear() leaves an empty root.
 • Fixed indentation calculation, float serialization (2.0 instead of 2.), and eliminated global symbol leaks outside namespace wsjcpp.
 
@@ -41,7 +41,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Downgrade min c++ standart to C++11
 - Fixed #38: TODO escaping names
-- Fixed #24: Auto detect quotes on setValue setName
+- Fixed #24: Auto detect quotes on setValue set_name
 - Fixed #30: fixing pushing after empty lines
 
 ## [v0.1.9] - 2025-12-18 (2025 Dec 18)
@@ -51,7 +51,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [v0.1.8] - 2025-06-03 (2025 Jun 3)
 
-- Fixed #35 Add valFloat / valDouble
+- Fixed #35 Add val_float / val_double
 - Start migrating tests to cmake tests
 - Updated copyright
 - Fix for c++ builder 12.2
@@ -64,7 +64,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 - Make compatible code with `msvc2015x86`
 - Added script `msvc2015x86_build_simple.bat`
-- All logging will be use a `IWsjcppYamlLog`. Like a `yaml.setLogger(pLogger);`
+- All logging will be use a `yaml_logger`. Like a `yaml.setLogger(pLogger);`
 
 ## [v0.1.6] - 2022-01-08 (2022 Jan 8)
 

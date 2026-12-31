@@ -65,7 +65,7 @@ int main() {
   const int nFiles = 18000;
   std::string sText = snapshot(nFiles);
   std::chrono::steady_clock::time_point t0 = std::chrono::steady_clock::now();
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   bool bLoaded = yaml.loadFromString("snapshot.yml", sText, sError);
   double nReadMs = msSince(t0);
@@ -80,8 +80,8 @@ int main() {
   t0 = std::chrono::steady_clock::now();
   int nFound = 0;
   for (int i = 0; i < nFiles; i++) {
-    wsjcpp::WsjcppYamlNode *pFile = yaml.getRoot()->find_element(keyOf(i));
-    if (pFile != NULL && pFile->getElement("size")->getValue() == std::to_string(i)) {
+    sea5kg::yaml_node *pFile = yaml.getRoot()->find_element(keyOf(i));
+    if (pFile != NULL && pFile->get_element("size")->get_value() == std::to_string(i)) {
       nFound++;
     }
   }
@@ -103,7 +103,7 @@ int main() {
 
   // a document with a key twice, far from each other, is still refused at once
   std::string sTwice = snapshot(100) + "\"" + keyOf(50) + "\":\n  \"size\": 1\n";
-  wsjcpp::WsjcppYaml twice;
+  sea5kg::yaml twice;
   bool bTwiceLoaded = twice.loadFromString("twice.yml", sTwice, sError);
   check(
     !bTwiceLoaded && sError.find("already there, on the line 401") != std::string::npos,

@@ -61,7 +61,7 @@ private:
 };
 
 // counts the messages of the library
-class Counter : public wsjcpp::IWsjcppYamlLog {
+class Counter : public sea5kg::yaml_logger {
 public:
   Counter() : nErr(0), nWarn(0), nInfo(0), nThrow(0) {
   }
@@ -100,13 +100,13 @@ static bool tryDocument(const std::string &sText, const std::string &sName, bool
   sError = "<nothing>";
   bool bThrew = false;
   try {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     bLoaded = yaml.loadFromString(sName, sText, sError);
     if (bLoaded) {
       std::string sWritten;
       yaml.saveToString(sWritten, sError);
       // and once more: what was written back is read and written again
-      wsjcpp::WsjcppYaml again;
+      sea5kg::yaml again;
       bLoaded = again.loadFromString(sName + " (written back)", sWritten, sError);
       if (bLoaded) {
         std::string sWrittenAgain;
@@ -167,7 +167,7 @@ int main() {
   // a file that is not there: false, the error names the file, nothing is printed
   {
     Captured captured;
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromFile("no-such-file-for-the-test.yml", sError);
     bNotFound = !bLoaded && sError.find("no-such-file-for-the-test.yml") != std::string::npos;
@@ -187,13 +187,13 @@ int main() {
   // there: false
   {
     Captured captured;
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("file.yml", "a: 1\n", sError);
     std::string sFile = "test_silence_written.yml";
     bool bSaved = bLoaded && yaml.saveToFile(sFile, sError);
     std::string sContent;
-    bool bRead = bSaved && wsjcpp::WsjcppYaml::readTextFile(sFile, sContent, sError);
+    bool bRead = bSaved && sea5kg::yaml::readTextFile(sFile, sContent, sError);
     bool bRemoved = std::remove(sFile.c_str()) == 0;
     bWritten = bRead && sContent == "a: 1\n\n" && bRemoved; // the library ends a file with an empty line
     bNotWritten = bLoaded && !yaml.saveToFile("no-such-directory-for-the-test/out.yml", sError) && !sError.empty();
@@ -207,7 +207,7 @@ int main() {
 
   // the cursor: the size of what is not an array is 0
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     yaml.loadFromString("cursor.yml", "a: 1\nlist:\n  - one\n", sError);
     check(
@@ -218,7 +218,7 @@ int main() {
   // the messages of the library go to the logger; without one they are not printed
   {
     Captured captured;
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml.err("TAG", "an error");
     yaml.warn("TAG", "a warning");
     yaml.info("TAG", "an information");

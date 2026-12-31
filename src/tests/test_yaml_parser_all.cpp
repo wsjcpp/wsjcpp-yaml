@@ -51,7 +51,7 @@ int main() {
                           "  test70: opa1\n"
                           "  test80: opa2";
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("parse_all", sTestYaml, sError)) {
     std::cerr << sError << std::endl;
@@ -64,62 +64,62 @@ int main() {
     return -1;
   }
 
-  wsjcpp::WsjcppYamlNode *pItem = nullptr;
-  if (yaml.getRoot()->getElement("test10")->getValue() != "one") {
+  sea5kg::yaml_node *pItem = nullptr;
+  if (yaml.getRoot()->get_element("test10")->get_value() != "one") {
     std::cerr << "Failed check element 'test10'" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("test20")->getValue() != "two") {
+  if (yaml.getRoot()->get_element("test20")->get_value() != "two") {
     std::cerr << "Failed check element 'test20'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array30");
+  pItem = yaml.getRoot()->get_element("array30");
   if (pItem->getLength() != 3) {
     std::cerr << "Failed check element 'array30_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array30")->getElement(0);
-  if (pItem->getValue() != "one31") {
+  pItem = yaml.getRoot()->get_element("array30")->get_element(0);
+  if (pItem->get_value() != "one31") {
     std::cerr << "Failed check element 'test30_value'" << std::endl;
     return -1;
   }
-  if (pItem->getComment() != "this field for test array30") {
+  if (pItem->get_comment() != "this field for test array30") {
     std::cerr << "Failed check element 'test30_comment'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array30")->getElement(1);
-  if (pItem->getValue() != "two32") {
+  pItem = yaml.getRoot()->get_element("array30")->get_element(1);
+  if (pItem->get_value() != "two32") {
     std::cerr << "Failed check element 'test40_value'" << std::endl;
     return -1;
   }
-  if (pItem->getComment() != "") {
+  if (pItem->get_comment() != "") {
     std::cerr << "Failed check element 'test40_comment'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array40");
+  pItem = yaml.getRoot()->get_element("array40");
   if (pItem->getLength() != 2) {
     std::cerr << "Failed check element 'array40_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array50");
+  pItem = yaml.getRoot()->get_element("array50");
   if (pItem->getLength() != 2) {
     std::cerr << "Failed check element 'array50_length'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map60")->getElement("test70");
-  if (pItem->getValue() != "opa1") {
+  pItem = yaml.getRoot()->get_element("map60")->get_element("test70");
+  if (pItem->get_value() != "opa1") {
     std::cerr << "Failed check element 'test70_value'" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("map60")->getElement("test80");
-  if (pItem->getValue() != "opa2") {
+  pItem = yaml.getRoot()->get_element("map60")->get_element("test80");
+  if (pItem->get_value() != "opa2") {
     std::cerr << "Failed check element 'test80_comment'" << std::endl;
     return -1;
   }

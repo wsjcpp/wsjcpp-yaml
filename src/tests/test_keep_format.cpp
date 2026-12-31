@@ -55,7 +55,7 @@ int main() {
                        "    modified: 1600401759\n"
                        "    sha1: \"\"\n";
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("input.yml", sInput, sError)) {
     std::cerr << sError << std::endl;

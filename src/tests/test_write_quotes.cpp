@@ -39,7 +39,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 // the document 'a: <the value>' made by code, as the library writes it
 static std::string writtenValue(const std::string &sValue) {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   yaml.getRoot()->setElementValue("a", sValue);
   std::string sWritten;
   std::string sError;
@@ -52,7 +52,7 @@ static std::string writtenValue(const std::string &sValue) {
 
 // the document '<the name>: x' made by code, as the library writes it
 static std::string writtenName(const std::string &sName) {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   yaml.getRoot()->setElementValue(sName, "x");
   std::string sWritten;
   std::string sError;
@@ -86,7 +86,7 @@ static void checkPlain(const std::vector<std::string> &vValues, const std::strin
 }
 
 // the whole document as the library writes it
-static std::string textOf(wsjcpp::WsjcppYaml &yaml) {
+static std::string textOf(sea5kg::yaml &yaml) {
   std::string sText;
   std::string sError;
   if (!yaml.saveToString(sText, sError)) {
@@ -223,8 +223,8 @@ int main() {
   check(writtenValue("\\x") == "a: \"\\\\x\"\n", "a backslash in a value (got " + shown(writtenValue("\\x")) + ")");
   // the quotes asked for are kept
   {
-    wsjcpp::WsjcppYaml yaml;
-    yaml.getRoot()->setElementValue("a", "1234", wsjcpp::WSJCPP_YAML_QUOTES_NONE, wsjcpp::WSJCPP_YAML_QUOTES_SINGLE);
+    sea5kg::yaml yaml;
+    yaml.getRoot()->setElementValue("a", "1234", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
@@ -242,7 +242,7 @@ int main() {
 
   // what was read from a file is written the way it was written there
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sDocument = "a: 1234\nb: \"1234\"\nc: 'it''s'\nd: null\ne: yes\nf: ~\ng: -1\n";
     if (loadYaml(yaml, sDocument, "the way of writing")) {
       std::string sWritten;
@@ -254,10 +254,10 @@ int main() {
 
   // a value set by code on a node read from a file: a string is a string there too
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadYaml(yaml, "port: 1234\nhost: localhost\n", "a config")) {
-      yaml.getRoot()->getElement("port")->setValue("9999");
-      yaml.getRoot()->getElement("host")->setValue("");
+      yaml.getRoot()->get_element("port")->setValue("9999");
+      yaml.getRoot()->get_element("host")->setValue("");
       yaml.getRoot()->setElementValue("new", "true");
       std::string sWritten;
       std::string sError;
@@ -271,7 +271,7 @@ int main() {
 
   // a number or a boolean set as what it is: written as it is; a string is a string
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml.getRoot()->setElementValue("port", "0");
     yaml.getRoot()->setElementValue("ratio", "0");
     yaml.getRoot()->setElementValue("enabled", "x");
@@ -292,20 +292,20 @@ int main() {
   // a document made by code: a config with maps and arrays in it, the indent is made by the
   // library, two spaces deeper at every level
   {
-    wsjcpp::WsjcppYaml yaml;
-    wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
+    sea5kg::yaml yaml;
+    sea5kg::yaml_node *pRoot = yaml.getRoot();
     pRoot->setElementValue("app_version", "v0.2.2");
     pRoot->createElementMap("server");
-    wsjcpp::WsjcppYamlNode *pServer = pRoot->getElement("server");
+    sea5kg::yaml_node *pServer = pRoot->get_element("server");
     pServer->setElementValue("host", "localhost");
     pServer->setElementValue("port", "9999");
     pServer->createElementArray("dirs");
-    wsjcpp::WsjcppYamlNode *pDirs = pServer->getElement("dirs");
+    sea5kg::yaml_node *pDirs = pServer->get_element("dirs");
     pDirs->appendElementValue("/var/lib/demo");
     pDirs->appendElementValue("/tmp");
     // a map made by hand, without a parent at first, and attached with setElement
-    wsjcpp::yaml_place_in_file place;
-    wsjcpp::WsjcppYamlNode *pUser = new wsjcpp::WsjcppYamlNode(NULL, &yaml, place, wsjcpp::WSJCPP_YAML_NODE_MAP);
+    sea5kg::yaml_place_in_file place;
+    sea5kg::yaml_node *pUser = new sea5kg::yaml_node(NULL, &yaml, place, sea5kg::WSJCPP_YAML_NODE_MAP);
     pUser->setElementValue("login", "1234");
     pUser->setElementValue("password", "a b #c");
     pServer->setElement("user", pUser);
@@ -328,14 +328,14 @@ int main() {
   // what was set by code is read back as the same text: the values and the names
   {
     std::vector<std::string> vTexts = trickyTexts();
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     for (size_t i = 0; i < vTexts.size(); i++) {
       yaml.getRoot()->setElementValue("k" + std::to_string(i), vTexts[i]);
     }
     std::string sWritten;
     std::string sError;
     if (yaml.saveToString(sWritten, sError)) {
-      wsjcpp::WsjcppYaml again;
+      sea5kg::yaml again;
       if (loadYaml(again, sWritten, "the document made by code")) {
         for (size_t i = 0; i < vTexts.size(); i++) {
           checkValue(again, ("k" + std::to_string(i)).c_str(), vTexts[i]);
@@ -344,18 +344,18 @@ int main() {
     } else {
       check(false, "could not write the values made by code: " + sError);
     }
-    wsjcpp::WsjcppYaml yaml2;
+    sea5kg::yaml yaml2;
     for (size_t i = 0; i < vTexts.size(); i++) {
       yaml2.getRoot()->setElementValue(vTexts[i], "v");
     }
     std::string sWritten2;
     if (yaml2.saveToString(sWritten2, sError)) {
-      wsjcpp::WsjcppYaml again;
+      sea5kg::yaml again;
       if (loadYaml(again, sWritten2, "the document with the names made by code")) {
         for (size_t i = 0; i < vTexts.size(); i++) {
-          wsjcpp::WsjcppYamlNode *pNode = again.getRoot()->getElement(vTexts[i]);
+          sea5kg::yaml_node *pNode = again.getRoot()->get_element(vTexts[i]);
           check(
-            pNode != NULL && pNode->isValue() && pNode->getValue() == "v",
+            pNode != NULL && pNode->is_value() && pNode->get_value() == "v",
             "the name '" + shown(vTexts[i]) + "' is read back as it was set"
           );
         }
@@ -368,12 +368,12 @@ int main() {
   // the spaces between the text and the '#' of a comment are written back as they were; a
   // comment set by code gets the usual one space
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sDocument = "a: 1   # three\nb:    # four\n  c: 2\nd: \"x\"  # two\n";
     if (loadYaml(yaml, sDocument, "the spaces before a comment")) {
       std::string sWritten = textOf(yaml);
       check(sWritten == sDocument, "the spaces before a comment are kept:\n" + sWritten);
-      yaml.getRoot()->getElement("a")->setComment("new");
+      yaml.getRoot()->get_element("a")->set_comment("new");
       std::string sWrittenNew = textOf(yaml);
       check(
         sWrittenNew.find("a: 1   # new\n") != std::string::npos,
@@ -381,9 +381,9 @@ int main() {
       );
     }
     // a comment made by code: one space
-    wsjcpp::WsjcppYaml made;
+    sea5kg::yaml made;
     made.getRoot()->setElementValue("a", "1");
-    made.getRoot()->getElement("a")->setComment("made by code");
+    made.getRoot()->get_element("a")->set_comment("made by code");
     check(textOf(made) == "a: \"1\" # made by code\n", "a comment made by code:\n" + textOf(made));
   }
 
@@ -404,7 +404,7 @@ int main() {
       {"--- just text\n...\n", "---\njust text\n...\n"},
     };
     for (unsigned int i = 0; i < sizeof(aCases) / sizeof(aCases[0]); i++) {
-      wsjcpp::WsjcppYaml yaml;
+      sea5kg::yaml yaml;
       if (loadYaml(yaml, aCases[i].sDocument, "a document with markers")) {
         std::string sWritten;
         std::string sError;
@@ -418,7 +418,7 @@ int main() {
     }
     // a line of such a document that is less indented than its start is an error
     {
-      wsjcpp::WsjcppYaml yaml;
+      sea5kg::yaml yaml;
       std::string sError;
       bool bLoaded = yaml.loadFromString("less.yml", "--- a: 1\n  b: 2\n", sError);
       check(
@@ -427,7 +427,7 @@ int main() {
       );
     }
     // a document made by code has no markers, and clear() forgets them
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     yaml.getRoot()->setElementValue("a", "b");
     check(textOf(yaml) == "a: b\n", "a document made by code has no markers:\n" + textOf(yaml));
     loadYaml(yaml, "---\na: 1\n...\n", "a document with markers");

@@ -37,18 +37,18 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 int main() {
   // a mapping inside the markers
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("markers.yml", "---\na: 1\n...\n", sError);
     check(
-      bLoaded && yaml.getRoot()->isMap() && yaml.getRoot()->hasElement("a") &&
-        yaml.getRoot()->getElement("a")->getValue() == "1",
+      bLoaded && yaml.getRoot()->is_map() && yaml.getRoot()->has_element("a") &&
+        yaml.getRoot()->get_element("a")->get_value() == "1",
       "a mapping between '---' and '...'" + std::string(bLoaded ? "" : ": " + sError)
     );
   }
   // the second document of a file is not read
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("two.yml", "a: 1\n---\nb: 2\n", sError);
     check(
@@ -58,12 +58,12 @@ int main() {
   }
   // the root is an array
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("array.yml", "- a\n- b\n", sError);
     check(
-      bLoaded && yaml.getRoot()->isArray() && yaml.getRoot()->getLength() == 2 &&
-        yaml.getRoot()->getElement(0)->getValue() == "a" && yaml.getRoot()->getElement(1)->getValue() == "b",
+      bLoaded && yaml.getRoot()->is_array() && yaml.getRoot()->getLength() == 2 &&
+        yaml.getRoot()->get_element(0)->get_value() == "a" && yaml.getRoot()->get_element(1)->get_value() == "b",
       "the root of the document is an array" + std::string(bLoaded ? "" : ": " + sError)
     );
     std::string sWritten;
@@ -72,68 +72,68 @@ int main() {
   }
   // the root is a scalar
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("scalar.yml", "just text\n  more\n", sError);
     check(
-      bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "just text more",
+      bLoaded && yaml.getRoot()->is_value() && yaml.getRoot()->get_value() == "just text more",
       "the root of the document is a scalar, over two lines" + std::string(bLoaded ? "" : ": " + sError)
     );
   }
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("scalar.yml", "--- just text\n", sError);
     check(
-      bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "just text",
+      bLoaded && yaml.getRoot()->is_value() && yaml.getRoot()->get_value() == "just text",
       "'--- scalar': the root is the scalar after the marker" + std::string(bLoaded ? "" : ": " + sError)
     );
   }
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("quoted.yml", "\"quoted root\"\n", sError);
     check(
-      bLoaded && yaml.getRoot()->isValue() && yaml.getRoot()->getValue() == "quoted root",
+      bLoaded && yaml.getRoot()->is_value() && yaml.getRoot()->get_value() == "quoted root",
       "a quoted scalar as the root" + std::string(bLoaded ? "" : ": " + sError)
     );
   }
   // a mapping indented in the file
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("indented.yml", "  a: 1\n  b: 2\n", sError);
     std::string sWritten;
     bool bSaved = bLoaded && yaml.saveToString(sWritten, sError);
     check(
-      bSaved && yaml.getRoot()->getElement("a")->getValue() == "1" &&
-        yaml.getRoot()->getElement("b")->getValue() == "2" && sWritten == "  a: 1\n  b: 2\n",
+      bSaved && yaml.getRoot()->get_element("a")->get_value() == "1" &&
+        yaml.getRoot()->get_element("b")->get_value() == "2" && sWritten == "  a: 1\n  b: 2\n",
       "a mapping indented by two spaces is read, and written back with its indentation" +
         std::string(bLoaded ? "" : ": " + sError)
     );
   }
   // nothing in the file
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString("empty.yml", "", sError);
-    check(bLoaded && yaml.getRoot()->isMap() && yaml.getRoot()->getKeys().empty(), "an empty file is an empty mapping");
+    check(bLoaded && yaml.getRoot()->is_map() && yaml.getRoot()->getKeys().empty(), "an empty file is an empty mapping");
     bLoaded = yaml.loadFromString("empty.yml", "\n\n  \n", sError);
     check(
-      bLoaded && yaml.getRoot()->isMap() && yaml.getRoot()->getKeys().empty(),
+      bLoaded && yaml.getRoot()->is_map() && yaml.getRoot()->getKeys().empty(),
       "a file of empty lines is an empty mapping"
     );
     bLoaded = yaml.loadFromString("comments.yml", "# one\n# two\n", sError);
     std::string sWritten;
     bool bSaved = bLoaded && yaml.saveToString(sWritten, sError);
     check(
-      bSaved && yaml.getRoot()->isMap() && yaml.getRoot()->getKeys().empty() && sWritten == "# one\n# two\n",
+      bSaved && yaml.getRoot()->is_map() && yaml.getRoot()->getKeys().empty() && sWritten == "# one\n# two\n",
       "a file of comments only: an empty mapping, written back as it was"
     );
   }
   // the byte order mark
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromString(
       "bom.yml",
@@ -141,28 +141,28 @@ int main() {
       "a: 1\n",
       sError
     );
-    check(bLoaded && yaml.getRoot()->hasElement("a"), "the byte order mark before a document is skipped");
+    check(bLoaded && yaml.getRoot()->has_element("a"), "the byte order mark before a document is skipped");
   }
   // the file of fixed with the markers and the comments (doc.yml): it came from the corpus
   // when the markers began to be written back
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bLoaded = yaml.loadFromFile(find_test_data_file("data/fixed/handmade/doc.yml"), sError);
     check(bLoaded, "doc.yml: " + sError);
     if (bLoaded) {
       checkValue(yaml, "bo_version", "v0.2.2");
       check(
-        yaml.getRoot()->getElement("bo_version")->getComment() == "a trailing comment", "doc.yml: the trailing comment"
+        yaml.getRoot()->get_element("bo_version")->get_comment() == "a trailing comment", "doc.yml: the trailing comment"
       );
       check(
-        yaml.getRoot()->getElement("empty")->isUndefined(),
+        yaml.getRoot()->get_element("empty")->is_undefined(),
         "doc.yml: nothing after the colon is a value that is not there"
       );
       checkValue(yaml, "nullval", "null");
       checkValue(yaml, "tilde", "~");
       check(
-        yaml.getRoot()->getElement("list")->isArray() && yaml.getRoot()->getElement("list")->getLength() == 2,
+        yaml.getRoot()->get_element("list")->is_array() && yaml.getRoot()->get_element("list")->getLength() == 2,
         "doc.yml: the list"
       );
       checkValue(yaml, "flow", "[a, b]");

@@ -28,22 +28,22 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <sea5kg_yaml.h>
 
 int main() {
-  wsjcpp::WsjcppYaml yml;
+  sea5kg::yaml yml;
   yml.getRoot()->setElementValue("p1", "val1");
   yml.getRoot()->createElementMap("some");
-  wsjcpp::WsjcppYamlNode *pSome = yml.getRoot()->getElement("some");
+  sea5kg::yaml_node *pSome = yml.getRoot()->get_element("some");
   pSome->setElementValue("p2", "val2");
   pSome->createElementMap("sub-some");
-  wsjcpp::WsjcppYamlNode *pSubSome = pSome->getElement("sub-some");
+  sea5kg::yaml_node *pSubSome = pSome->get_element("sub-some");
   pSubSome->setElementValue("p3", "val3");
   pSome->createElementArray("arr-some");
-  wsjcpp::WsjcppYamlNode *pArrSome = pSome->getElement("arr-some");
-  pArrSome->setComment("some array here");
+  sea5kg::yaml_node *pArrSome = pSome->get_element("arr-some");
+  pArrSome->set_comment("some array here");
   pArrSome->appendElementValue("1234"); // a string that looks like a number: it stays a string
-  wsjcpp::yaml_place_in_file placeInFile;
-  wsjcpp::WsjcppYamlNode *pItemMap =
-    new wsjcpp::WsjcppYamlNode(pArrSome, &yml, placeInFile, wsjcpp::WSJCPP_YAML_NODE_MAP);
-  pItemMap->setComment("some comment for a map"); // why not work ????
+  sea5kg::yaml_place_in_file placeInFile;
+  sea5kg::yaml_node *pItemMap =
+    new sea5kg::yaml_node(pArrSome, &yml, placeInFile, sea5kg::WSJCPP_YAML_NODE_MAP);
+  pItemMap->set_comment("some comment for a map"); // why not work ????
   pArrSome->appendElement(pItemMap);
   pItemMap->setElementValue("p4", "val4");
   pItemMap->setElementValue("p5", "val5");

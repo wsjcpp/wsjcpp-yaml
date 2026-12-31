@@ -61,127 +61,127 @@ int main() {
                           "\n" // empty line
     ;
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("test_cursor", sTestYaml, sError)) {
     std::cerr << "Error parsing " << sError << std::endl;
     return -1;
   }
 
-  if (yaml["map1"].isNull() != false) {
+  if (yaml["map1"].is_null() != false) {
     std::cerr << "map1 is null" << std::endl;
     return -1;
   }
-  if (yaml["map1"].isUndefined() != false) {
+  if (yaml["map1"].is_undefined() != false) {
     std::cerr << "map1 is undefined" << std::endl;
     return -1;
   }
-  if (yaml["map1"].isValue() != false) {
+  if (yaml["map1"].is_value() != false) {
     std::cerr << "map1 is value" << std::endl;
     return -1;
   }
-  if (yaml["map1"].isArray() != false) {
+  if (yaml["map1"].is_array() != false) {
     std::cerr << "map1 is array" << std::endl;
     return -1;
   }
-  if (yaml["map1"].isMap() != true) {
+  if (yaml["map1"].is_map() != true) {
     std::cerr << "map1 is map" << std::endl;
     return -1;
   }
 
-  if (yaml["map1-1111"].isNull() != true) {
+  if (yaml["map1-1111"].is_null() != true) {
     std::cerr << "map1-1111 is null" << std::endl;
     return -1;
   }
-  if (yaml["map1-1111"].isUndefined() != false) {
+  if (yaml["map1-1111"].is_undefined() != false) {
     std::cerr << "map1 is undefined" << std::endl;
     return -1;
   }
-  if (yaml["map1-1111"].isValue() != false) {
+  if (yaml["map1-1111"].is_value() != false) {
     std::cerr << "map1 is value" << std::endl;
     return -1;
   }
-  if (yaml["map1-1111"].isArray() != false) {
+  if (yaml["map1-1111"].is_array() != false) {
     std::cerr << "map1-1111 is array" << std::endl;
     return -1;
   }
-  if (yaml["map1-1111"].isMap() != false) {
+  if (yaml["map1-1111"].is_map() != false) {
     std::cerr << "map1-1111 is map" << std::endl;
     return -1;
   }
 
-  if (yaml["arr1"].isNull() != false) {
+  if (yaml["arr1"].is_null() != false) {
     std::cerr << "arr1 is null" << std::endl;
     return -1;
   }
-  if (yaml["arr1"].isUndefined() != false) {
+  if (yaml["arr1"].is_undefined() != false) {
     std::cerr << "arr1 is undefined" << std::endl;
     return -1;
   }
-  if (yaml["arr1"].isValue() != false) {
+  if (yaml["arr1"].is_value() != false) {
     std::cerr << "arr1 is value" << std::endl;
     return -1;
   }
-  if (yaml["arr1"].isArray() != true) {
+  if (yaml["arr1"].is_array() != true) {
     std::cerr << "arr1 is array" << std::endl;
     return -1;
   }
-  if (yaml["arr1"].isMap() != false) {
+  if (yaml["arr1"].is_map() != false) {
     std::cerr << "arr1 is map" << std::endl;
     return -1;
   }
 
-  if (yaml["map1"]["map11"]["sss"].isNull() != false) {
+  if (yaml["map1"]["map11"]["sss"].is_null() != false) {
     std::cerr << "map1.map11.sss is null" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["sss"].isUndefined() != true) {
+  if (yaml["map1"]["map11"]["sss"].is_undefined() != true) {
     std::cerr << "map1.map11.sss is undefined" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["sss"].isValue() != false) {
+  if (yaml["map1"]["map11"]["sss"].is_value() != false) {
     std::cerr << "map1.map11.sss is value" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["sss"].isArray() != false) {
+  if (yaml["map1"]["map11"]["sss"].is_array() != false) {
     std::cerr << "map1.map11.sss is array" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["sss"].isMap() != false) {
+  if (yaml["map1"]["map11"]["sss"].is_map() != false) {
     std::cerr << "map1.map11.sss is map" << std::endl;
     return -1;
   }
 
-  if (yaml["map1"]["map11"]["map111"]["param1111"].isNull() != false) {
+  if (yaml["map1"]["map11"]["map111"]["param1111"].is_null() != false) {
     std::cerr << "map1.map11.map111.param1111 is null" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["map111"]["param1111"].isUndefined() != false) {
+  if (yaml["map1"]["map11"]["map111"]["param1111"].is_undefined() != false) {
     std::cerr << "map1.map11.map111.param1111 is undefined" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["map111"]["param1111"].isValue() != true) {
+  if (yaml["map1"]["map11"]["map111"]["param1111"].is_value() != true) {
     std::cerr << "map1.map11.map111.param1111 is value" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["map111"]["param1111"].isArray() != false) {
+  if (yaml["map1"]["map11"]["map111"]["param1111"].is_array() != false) {
     std::cerr << "map1.map11.map111.param1111 is array" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map11"]["map111"]["param1111"].isMap() != false) {
+  if (yaml["map1"]["map11"]["map111"]["param1111"].is_map() != false) {
     std::cerr << "map1.map11.map111.param1111 is map" << std::endl;
     return -1;
   }
 
-  if (yaml["map1"][0].isNull() != true) {
+  if (yaml["map1"][0].is_null() != true) {
     std::cerr << "map use as array" << std::endl;
     return -1;
   }
-  if (yaml["arr1"]["0"].isNull() != true) {
+  if (yaml["arr1"]["0"].is_null() != true) {
     std::cerr << "array use as map" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][0].isNull() != false) {
+  if (yaml["arr1"][0].is_null() != false) {
     std::cerr << "array use as array" << std::endl;
     return -1;
   }
@@ -194,67 +194,67 @@ int main() {
     std::cerr << "array size 6" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][0].valStr() != "some1") {
+  if (yaml["arr1"][0].val_str() != "some1") {
     std::cerr << "array el 0" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][1].valStr() != "3") {
+  if (yaml["arr1"][1].val_str() != "3") {
     std::cerr << "array el 1" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][2].valStr() != "Yes") {
+  if (yaml["arr1"][2].val_str() != "Yes") {
     std::cerr << "array el 2" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][3].valStr() != "no") {
+  if (yaml["arr1"][3].val_str() != "no") {
     std::cerr << "array el 3" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].valStr() != "true") {
+  if (yaml["arr1"][4].val_str() != "true") {
     std::cerr << "array el 4" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][5].valStr() != "False") {
+  if (yaml["arr1"][5].val_str() != "False") {
     std::cerr << "array el 5" << std::endl;
     return -1;
   }
 
-  if (yaml["arr1"][2].valBool() != true) {
+  if (yaml["arr1"][2].val_bool() != true) {
     std::cerr << "array bool el 2" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][3].valBool() != false) {
+  if (yaml["arr1"][3].val_bool() != false) {
     std::cerr << "array bool el 3" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].valBool() != true) {
+  if (yaml["arr1"][4].val_bool() != true) {
     std::cerr << "array bool el 4" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][5].valBool() != false) {
+  if (yaml["arr1"][5].val_bool() != false) {
     std::cerr << "array bool el 5" << std::endl;
     return -1;
   }
 
   // int
-  if (yaml["arr1"][1].valInt() != 3) {
+  if (yaml["arr1"][1].val_int() != 3) {
     std::cerr << "array 1 val 3" << std::endl;
     return -1;
   }
   yaml["arr1"][1].val(10);
-  if (yaml["arr1"][1].valInt() != 10) {
+  if (yaml["arr1"][1].val_int() != 10) {
     std::cerr << "array 1 val 10" << std::endl;
     return -1;
   }
 
   // string
-  if (yaml["arr1"][0].valStr() != "some1") {
+  if (yaml["arr1"][0].val_str() != "some1") {
     std::cerr << "array el 0 - 1" << std::endl;
     return -1;
   }
 
   yaml["arr1"][0].val("different value").comment("1234");
-  if (yaml["arr1"][0].valStr() != "different value") {
+  if (yaml["arr1"][0].val_str() != "different value") {
     std::cerr << "array el 0 - 2" << std::endl;
     return -1;
   }
@@ -264,39 +264,39 @@ int main() {
   }
 
   // bool
-  if (yaml["arr1"][4].valStr() != "true") {
+  if (yaml["arr1"][4].val_str() != "true") {
     std::cerr << "array bool el 4 (1)" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].node()->getValue() != "true") {
+  if (yaml["arr1"][4].node()->get_value() != "true") {
     std::cerr << "array bool el 4 (2)" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].valBool() != true) {
+  if (yaml["arr1"][4].val_bool() != true) {
     std::cerr << "array bool el 4 (3)" << std::endl;
     return -1;
   }
   yaml["arr1"][4].val(true);
-  if (yaml["arr1"][4].valStr() != "yes") {
+  if (yaml["arr1"][4].val_str() != "yes") {
     std::cerr << "array bool el 4 (4)" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].valBool() != true) {
+  if (yaml["arr1"][4].val_bool() != true) {
     std::cerr << "array bool el 4 (5)" << std::endl;
     return -1;
   }
   yaml["arr1"][4].val(false);
-  if (yaml["arr1"][4].valStr() != "no") {
+  if (yaml["arr1"][4].val_str() != "no") {
     std::cerr << "array bool el 4 (6)" << std::endl;
     return -1;
   }
-  if (yaml["arr1"][4].valBool() != false) {
+  if (yaml["arr1"][4].val_bool() != false) {
     std::cerr << "array bool el 4 (7)" << std::endl;
     return -1;
   }
 
   // map
-  if (yaml["map1"]["map12"].isMap() != true) {
+  if (yaml["map1"]["map12"].is_map() != true) {
     std::cerr << "map1.map12" << std::endl;
     return -1;
   }
@@ -324,27 +324,27 @@ int main() {
       return -1;
     }
   }
-  if (yaml["map1"]["map12"].hasKey("some") != false) {
+  if (yaml["map1"]["map12"].has_key("some") != false) {
     std::cerr << "map1.map12 has key1" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map12"].hasKey("map123") != true) {
+  if (yaml["map1"]["map12"].has_key("map123") != true) {
     std::cerr << "map1.map12 has key2" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map12"]["map123"].isValue() != false) {
+  if (yaml["map1"]["map12"]["map123"].is_value() != false) {
     std::cerr << "map1.map12 is value" << std::endl;
     return -1;
   }
-  if (yaml["map1"]["map12"]["param122"].isValue() != true) {
+  if (yaml["map1"]["map12"]["param122"].is_value() != true) {
     std::cerr << "map1.map12 is value" << std::endl;
     return -1;
   }
 
-  /*    wsjcpp::WsjcppYamlCursor &push(const std::string &sVal);
-      wsjcpp::WsjcppYamlCursor &push(int nVal);
-      wsjcpp::WsjcppYamlCursor &push(bool bVal);
-      wsjcpp::WsjcppYamlCursor &remove(int nIdx);*/
+  /*    sea5kg::yaml_cursor &push(const std::string &sVal);
+      sea5kg::yaml_cursor &push(int nVal);
+      sea5kg::yaml_cursor &push(bool bVal);
+      sea5kg::yaml_cursor &remove(int nIdx);*/
 
   return 0;
 }

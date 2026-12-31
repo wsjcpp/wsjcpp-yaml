@@ -48,7 +48,7 @@ mustBeRefused(const std::string &sText, int nLine, const std::string &sWhat, con
   bool bLoaded = true;
   bool bThrew = false;
   try {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     bLoaded = yaml.loadFromString("errors.yml", sText, sError);
   } catch (const std::exception &e) {
     bThrew = true;
@@ -118,7 +118,7 @@ int main() {
 
   // the name of the file is a part of the error
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError = "<no error>";
     bool bLoaded = yaml.loadFromFile(find_test_data_file("data/corpus/handmade/tabs.yml"), sError);
     check(
@@ -129,11 +129,11 @@ int main() {
 
   // after an error a new document can be read with the same object
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     std::string sError;
     bool bRefused = !yaml.loadFromString("bad.yml", "a: \"unterminated\n", sError);
     bool bLoaded = yaml.loadFromString("good.yml", "a: 1\n", sError);
-    check(bRefused && bLoaded && yaml.getRoot()->getElement("a")->getValue() == "1", "a good document after a bad one");
+    check(bRefused && bLoaded && yaml.getRoot()->get_element("a")->get_value() == "1", "a good document after a bad one");
   }
 
   return testResult();

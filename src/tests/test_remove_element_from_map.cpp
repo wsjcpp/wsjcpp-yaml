@@ -52,73 +52,73 @@ int main() {
                           "\n" // empty line
     ;
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("rm_elem_in_map", sTestYaml, sError)) {
     std::cerr << "Error parsing " << sError << std::endl;
     return -1;
   }
 
-  wsjcpp::WsjcppYamlNode *pMap1 = yaml.getRoot()->getElement("map1");
-  wsjcpp::WsjcppYamlNode *pMap11 = pMap1->getElement("map11");
+  sea5kg::yaml_node *pMap1 = yaml.getRoot()->get_element("map1");
+  sea5kg::yaml_node *pMap11 = pMap1->get_element("map11");
 
-  if (!pMap11->hasElement("map111")) {
+  if (!pMap11->has_element("map111")) {
     std::cerr << "Failed check 'has map111'" << std::endl;
     ret = -1;
   }
 
-  if (!pMap11->hasElement("map112")) {
+  if (!pMap11->has_element("map112")) {
     std::cerr << "Failed check 'has map112'" << std::endl;
     ret = -1;
   }
 
-  if (!pMap11->hasElement("map113")) {
+  if (!pMap11->has_element("map113")) {
     std::cerr << "Failed check 'has map113'" << std::endl;
     ret = -1;
   }
 
-  pMap11->removeElement("map112");
+  pMap11->remove_element("map112");
 
-  if (!pMap11->hasElement("map111")) {
+  if (!pMap11->has_element("map111")) {
     std::cerr << "Failed check 'has map111'" << std::endl;
     ret = -1;
   }
 
-  if (pMap11->hasElement("map112")) {
+  if (pMap11->has_element("map112")) {
     std::cerr << "Failed check 'has map112'" << std::endl;
     ret = -1;
   }
 
-  if (!pMap11->hasElement("map113")) {
+  if (!pMap11->has_element("map113")) {
     std::cerr << "Failed check 'has map113'" << std::endl;
     ret = -1;
   }
 
-  pMap11->removeElement("map111");
+  pMap11->remove_element("map111");
 
-  if (pMap11->hasElement("map111")) {
+  if (pMap11->has_element("map111")) {
     std::cerr << "Failed check 'has map111'" << std::endl;
     ret = -1;
   }
 
-  if (pMap11->hasElement("map112")) {
+  if (pMap11->has_element("map112")) {
     std::cerr << "Failed check 'has map112'" << std::endl;
     ret = -1;
   }
 
-  if (!pMap11->hasElement("map113")) {
+  if (!pMap11->has_element("map113")) {
     std::cerr << "Failed check 'has map113'" << std::endl;
     ret = -1;
   }
 
-  if (!pMap1->hasElement("map11")) {
+  if (!pMap1->has_element("map11")) {
     std::cerr << "Failed check 'has map11'" << std::endl;
     ret = -1;
   }
 
-  yaml.getRoot()->getElement("map1")->removeElement("map11");
+  yaml.getRoot()->get_element("map1")->remove_element("map11");
 
-  if (pMap1->hasElement("map11")) {
+  if (pMap1->has_element("map11")) {
     std::cerr << "Failed check 'has map11'" << std::endl;
     ret = -1;
   }

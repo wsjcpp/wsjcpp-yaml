@@ -35,23 +35,23 @@ int main() {
                           "\n" // empty line
     ;
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromString("simple_map", sTestYaml, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
     return -1;
   }
 
-  wsjcpp::WsjcppYamlNode *pItem = nullptr;
-  if (yaml.getRoot()->getElement("param1")->getValue() != "value1") {
+  sea5kg::yaml_node *pItem = nullptr;
+  if (yaml.getRoot()->get_element("param1")->get_value() != "value1") {
     std::cerr << "param1" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param2")->getValue() != "value2") {
+  if (yaml.getRoot()->get_element("param2")->get_value() != "value2") {
     std::cerr << "param2" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param2")->getComment() != "some comment 2") {
+  if (yaml.getRoot()->get_element("param2")->get_comment() != "some comment 2") {
     std::cerr << "param2" << std::endl;
     return -1;
   }

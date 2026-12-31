@@ -31,7 +31,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 int main() {
   std::string sFilepath = find_test_data_file("data/remove-element-from-array.yml");
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
@@ -40,50 +40,50 @@ int main() {
 
   int ret = 0;
 
-  wsjcpp::WsjcppYamlNode *pArr1 = yaml.getRoot()->getElement("arr1");
+  sea5kg::yaml_node *pArr1 = yaml.getRoot()->get_element("arr1");
   if (pArr1->getLength() != 4) {
     std::cerr << "Check failed: arr1 len" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(0)->getElement("name")->getValue() != "i1") {
+  if (pArr1->get_element(0)->get_element("name")->get_value() != "i1") {
     std::cerr << "Check failed: arr1 name0" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(1)->getElement("name")->getValue() != "i2") {
+  if (pArr1->get_element(1)->get_element("name")->get_value() != "i2") {
     std::cerr << "Check failed: arr1 name1" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(2)->getElement("name")->getValue() != "i3") {
+  if (pArr1->get_element(2)->get_element("name")->get_value() != "i3") {
     std::cerr << "Check failed: arr1 name2" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(3)->getValue() != "very different array items type") {
+  if (pArr1->get_element(3)->get_value() != "very different array items type") {
     std::cerr << "Check failed: arr1 name3" << std::endl;
     ret = -1;
   }
 
-  pArr1->removeElement(1);
+  pArr1->remove_element(1);
 
   if (pArr1->getLength() != 3) {
     std::cerr << "Check failed: arr1 len (2)" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(0)->getElement("name")->getValue() != "i1") {
+  if (pArr1->get_element(0)->get_element("name")->get_value() != "i1") {
     std::cerr << "Check failed: arr1 name0 (2)" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(1)->getElement("name")->getValue() != "i3") {
+  if (pArr1->get_element(1)->get_element("name")->get_value() != "i3") {
     std::cerr << "Check failed: arr1 name1 (2)" << std::endl;
     ret = -1;
   }
 
-  if (pArr1->getElement(2)->getValue() != "very different array items type") {
+  if (pArr1->get_element(2)->get_value() != "very different array items type") {
     std::cerr << "Check failed: arr1 name2 (2)" << std::endl;
     ret = -1;
   }

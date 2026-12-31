@@ -43,7 +43,7 @@ int createManyTimesObjects() {
 
   std::string sError;
   for (int i = 0; i < 10000; i++) {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
 
     if (!yaml.loadFromFile(sFilepath, sError)) {
       std::cerr << sError << std::endl;

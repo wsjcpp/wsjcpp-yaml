@@ -49,20 +49,20 @@ void example_iterate_array() {
                       "  - code: '300159'\n"
                       "    focusstr: ''\n";
 
-  wsjcpp::WsjcppYaml yaml2;
+  sea5kg::yaml yaml2;
   std::string sError;
   if (!yaml2.loadFromString("test", sTest, sError)) {
     std::cerr << sError.c_str() << std::endl;
     return;
   }
-  wsjcpp::WsjcppYamlCursor cur = yaml2.getCursor();
+  sea5kg::yaml_cursor cur = yaml2.getCursor();
   std::vector<std::string> vKeys = cur.keys();
   for (unsigned int i = 0; i < vKeys.size(); i++) {
     std::string sKey = vKeys[i];
     int nCount = cur[sKey].size(); // musts array
     for (int n = 0; n < nCount; n++) {
-      wsjcpp::WsjcppYamlCursor el = cur[sKey][n];
-      std::cout << "code = " << el["code"].valInt() << "; focusstr = " << el["focusstr"].valStr().c_str() << ";"
+      sea5kg::yaml_cursor el = cur[sKey][n];
+      std::cout << "code = " << el["code"].val_int() << "; focusstr = " << el["focusstr"].val_str().c_str() << ";"
                 << std::endl;
     }
   }

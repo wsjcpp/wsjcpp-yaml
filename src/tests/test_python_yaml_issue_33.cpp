@@ -31,7 +31,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <sea5kg_yaml.h>
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sFilepath = find_test_data_file("data/python_yaml_issue_33/example.yaml");
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
@@ -41,12 +41,12 @@ int main() {
 
   int ret = 0;
 
-  if (!yaml.getRoot()->hasElement("2021-10-08")) {
+  if (!yaml.getRoot()->has_element("2021-10-08")) {
     std::cerr << "Element '2021-10-08' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("2021-10-11")) {
+  if (!yaml.getRoot()->has_element("2021-10-11")) {
     std::cerr << "Element '2021-10-08' not found" << std::endl;
     ret = -1;
   }

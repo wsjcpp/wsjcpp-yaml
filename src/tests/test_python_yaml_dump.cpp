@@ -33,7 +33,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include "helpers.h"
 
-static bool loadFixed(wsjcpp::WsjcppYaml &yaml, const std::string &name) {
+static bool loadFixed(sea5kg::yaml &yaml, const std::string &name) {
   std::string sError;
   bool bLoaded = yaml.loadFromFile(find_test_data_file("data/fixed/pyyaml/" + name), sError);
   check(bLoaded, name + ": could not read: " + sError);
@@ -43,39 +43,39 @@ static bool loadFixed(wsjcpp::WsjcppYaml &yaml, const std::string &name) {
 int main() {
   // the config.yml of the client of bo, as the python version of bo wrote it
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "config.yml")) {
       checkValue(yaml, "bo_version", "v0.2.2");
-      wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
-      check(pWorkdirs->isMap() && pWorkdirs->getKeys().size() == 2, "config.yml: two working directories");
-      wsjcpp::WsjcppYamlNode *pDir = pWorkdirs->getElement("/home/user/develop/bo");
-      wsjcpp::WsjcppYamlNode *pCommands = pDir->getElement("commands");
+      sea5kg::yaml_node *pWorkdirs = yaml.getRoot()->get_element("workdirs");
+      check(pWorkdirs->is_map() && pWorkdirs->getKeys().size() == 2, "config.yml: two working directories");
+      sea5kg::yaml_node *pDir = pWorkdirs->get_element("/home/user/develop/bo");
+      sea5kg::yaml_node *pCommands = pDir->get_element("commands");
       check(
-        pCommands->isArray() && pCommands->getLength() == 4 && pCommands->getElement(0)->getValue() == "make -j8" &&
-          pCommands->getElement(1)->getValue() == "echo \"hello world\"" &&
-          pCommands->getElement(2)->getValue() == "cd build && ./run: debug #x" &&
-          pCommands->getElement(3)->getValue() == "C:\\Windows\\System32",
+        pCommands->is_array() && pCommands->getLength() == 4 && pCommands->get_element(0)->get_value() == "make -j8" &&
+          pCommands->get_element(1)->get_value() == "echo \"hello world\"" &&
+          pCommands->get_element(2)->get_value() == "cd build && ./run: debug #x" &&
+          pCommands->get_element(3)->get_value() == "C:\\Windows\\System32",
         "config.yml: the commands of the directory"
       );
-      wsjcpp::WsjcppYamlNode *pIgnore = pDir->getElement("ignore");
+      sea5kg::yaml_node *pIgnore = pDir->get_element("ignore");
       check(
-        pIgnore->isArray() && pIgnore->getLength() == 7 && pIgnore->getElement(0)->getValue() == "*.o" &&
-          pIgnore->getElement(3)->getValue() == "!keep.txt" && pIgnore->getElement(4)->getValue() == "[abc]*.log" &&
-          pIgnore->getElement(5)->getValue() == "a\\*b" && pIgnore->getElement(6)->getValue() == "it's*",
+        pIgnore->is_array() && pIgnore->getLength() == 7 && pIgnore->get_element(0)->get_value() == "*.o" &&
+          pIgnore->get_element(3)->get_value() == "!keep.txt" && pIgnore->get_element(4)->get_value() == "[abc]*.log" &&
+          pIgnore->get_element(5)->get_value() == "a\\*b" && pIgnore->get_element(6)->get_value() == "it's*",
         "config.yml: the patterns to ignore"
       );
-      wsjcpp::WsjcppYamlNode *pBase = pDir->getElement("servers")->getElement("base");
+      sea5kg::yaml_node *pBase = pDir->get_element("servers")->get_element("base");
       check(
-        pBase->getElement("host")->getValue() == "127.0.0.1" && pBase->getElement("port")->getValue() == "4319" &&
-          pBase->getElement("tls_impl")->getValue() == "openssl" &&
-          pBase->getElement("tls_fingerprint")->getValue().length() == 64,
+        pBase->get_element("host")->get_value() == "127.0.0.1" && pBase->get_element("port")->get_value() == "4319" &&
+          pBase->get_element("tls_impl")->get_value() == "openssl" &&
+          pBase->get_element("tls_fingerprint")->get_value().length() == 64,
         "config.yml: the server"
       );
       check(
-        pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore")->isArray() &&
-          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("ignore")->getLength() == 0 &&
-          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("servers")->isMap() &&
-          pWorkdirs->getElement("C:\\Users\\sea\\proj")->getElement("servers")->getKeys().empty(),
+        pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("ignore")->is_array() &&
+          pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("ignore")->getLength() == 0 &&
+          pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("servers")->is_map() &&
+          pWorkdirs->get_element("C:\\Users\\sea\\proj")->get_element("servers")->getKeys().empty(),
         "config.yml: an empty list and an empty mapping of a directory"
       );
       // and written back it is the same file
@@ -90,19 +90,19 @@ int main() {
   }
   // the same with the keys of the directories in double quotes
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "config_quoted.yml")) {
       checkValue(yaml, "bo_version", "v0.2.2");
-      wsjcpp::WsjcppYamlNode *pWorkdirs = yaml.getRoot()->getElement("workdirs");
+      sea5kg::yaml_node *pWorkdirs = yaml.getRoot()->get_element("workdirs");
       check(
-        pWorkdirs->hasElement("/home/user/develop/bo") && pWorkdirs->hasElement("C:\\Users\\sea\\proj"),
+        pWorkdirs->has_element("/home/user/develop/bo") && pWorkdirs->has_element("C:\\Users\\sea\\proj"),
         "config_quoted.yml: the quoted keys are read (a backslash in double quotes is escaped)"
       );
     }
   }
   // the escapes
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "escapes.yml")) {
       checkValue(yaml, "dq", "a \"quoted\" value, a tab\there, a back\\slash");
       checkValue(
@@ -127,7 +127,7 @@ int main() {
   }
   // the scalars: the numbers, the booleans, the empty collections, what looks like something else
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "scalars.yml")) {
       checkValue(yaml, "url", "http://host:8080/path");
       checkValue(yaml, "big", "12345678901234567890");
@@ -136,21 +136,21 @@ int main() {
       checkValue(yaml, "false", "false");
       checkValue(yaml, "exp", "1000.0");
       check(
-        yaml.getRoot()->getElement("empty_list")->isArray() &&
-          yaml.getRoot()->getElement("empty_list")->getLength() == 0 &&
-          yaml.getRoot()->getElement("empty_map")->isMap() &&
-          yaml.getRoot()->getElement("empty_map")->getKeys().empty(),
+        yaml.getRoot()->get_element("empty_list")->is_array() &&
+          yaml.getRoot()->get_element("empty_list")->getLength() == 0 &&
+          yaml.getRoot()->get_element("empty_map")->is_map() &&
+          yaml.getRoot()->get_element("empty_map")->getKeys().empty(),
         "scalars.yml: an empty list and an empty mapping are an array and a mapping without elements"
       );
-      wsjcpp::WsjcppYamlNode *pC =
-        yaml.getRoot()->getElement("nested")->getElement("a")->getElement("b")->getElement("c");
+      sea5kg::yaml_node *pC =
+        yaml.getRoot()->get_element("nested")->get_element("a")->get_element("b")->get_element("c");
       check(
-        pC->isArray() && pC->getLength() == 4 && pC->getElement(0)->getValue() == "1" &&
-          pC->getElement(3)->getElement("d")->getValue() == "e",
+        pC->is_array() && pC->getLength() == 4 && pC->get_element(0)->get_value() == "1" &&
+          pC->get_element(3)->get_element("d")->get_value() == "e",
         "scalars.yml: a list of scalars and of a mapping, under three keys"
       );
     }
-    wsjcpp::WsjcppYaml quoted;
+    sea5kg::yaml quoted;
     if (loadFixed(quoted, "singlequote.yml")) {
       checkValue(quoted, "one", "it's");
       checkValue(quoted, "many", "it's a ''quoted'' value");
@@ -162,46 +162,46 @@ int main() {
   }
   // a key longer than 128 characters: '? key' and ': value' on two lines
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "longkey.yml")) {
       std::string sLongKey(130, 'k');
       checkValue(yaml, sLongKey.c_str(), "value");
-      wsjcpp::WsjcppYamlNode *pDir = yaml.getRoot()->getElement("/home/user/project/" + std::string(110, 'x'));
+      sea5kg::yaml_node *pDir = yaml.getRoot()->get_element("/home/user/project/" + std::string(110, 'x'));
       check(
-        pDir->isMap() && pDir->getElement("host")->getValue() == "127.0.0.1" &&
-          pDir->getElement("port")->getValue() == "4319",
+        pDir->is_map() && pDir->get_element("host")->get_value() == "127.0.0.1" &&
+          pDir->get_element("port")->get_value() == "4319",
         "longkey.yml: the value of the long key is a mapping whose first entry stood on the line of the ':'"
       );
     }
   }
   // a sequence on the indent of its key, of mappings (issue 33 of sea5kg-yaml)
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "issue_33_sequences_at_parent_indent.yml")) {
-      wsjcpp::WsjcppYamlNode *pFirst = yaml.getRoot()->getElement("2021-10-08");
+      sea5kg::yaml_node *pFirst = yaml.getRoot()->get_element("2021-10-08");
       check(
-        pFirst->isArray() && pFirst->getLength() == 4 &&
-          pFirst->getElement(0)->getElement("code")->getValue() == "300209" &&
-          pFirst->getElement(0)->getElement("focusstr")->getValue() == "" &&
-          pFirst->getElement(3)->getElement("code")->getValue() == "300288",
+        pFirst->is_array() && pFirst->getLength() == 4 &&
+          pFirst->get_element(0)->get_element("code")->get_value() == "300209" &&
+          pFirst->get_element(0)->get_element("focusstr")->get_value() == "" &&
+          pFirst->get_element(3)->get_element("code")->get_value() == "300288",
         "issue 33: the array on the indent of its key, of mappings"
       );
       check(
-        yaml.getRoot()->getElement("2021-10-11")->isArray() &&
-          yaml.getRoot()->getElement("2021-10-11")->getLength() == 4,
+        yaml.getRoot()->get_element("2021-10-11")->is_array() &&
+          yaml.getRoot()->get_element("2021-10-11")->getLength() == 4,
         "issue 33: the second date"
       );
     }
   }
   // the snapshot of the client of bo: every key in double quotes, the files of a project
   {
-    wsjcpp::WsjcppYaml yaml;
+    sea5kg::yaml yaml;
     if (loadFixed(yaml, "snapshot_small.yml")) {
-      wsjcpp::WsjcppYamlNode *pFile = yaml.getRoot()->getElement("src/dir1/file_1.cpp");
+      sea5kg::yaml_node *pFile = yaml.getRoot()->get_element("src/dir1/file_1.cpp");
       check(
-        pFile->isMap() && pFile->getElement("md5")->getValue() == "00000000000000000000000000000001" &&
-          pFile->getElement("required_sync")->getValue() == "UPDATE" && pFile->getElement("size")->getValue() == "1" &&
-          pFile->getElement("mode")->getValue() == "420",
+        pFile->is_map() && pFile->get_element("md5")->get_value() == "00000000000000000000000000000001" &&
+          pFile->get_element("required_sync")->get_value() == "UPDATE" && pFile->get_element("size")->get_value() == "1" &&
+          pFile->get_element("mode")->get_value() == "420",
         "snapshot_small.yml: one file of the snapshot"
       );
       check(yaml.getRoot()->getKeys().size() == 3, "snapshot_small.yml: three files");

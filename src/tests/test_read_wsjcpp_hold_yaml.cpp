@@ -29,7 +29,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <sea5kg_yaml.h>
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sFilepath = find_test_data_file("data/read-wsjcpp-hold-yml/wsjcpp.hold.yml");
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {

@@ -35,7 +35,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 int main() {
   std::string sFilepath = find_test_data_file("data/float-double/example.yml");
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
@@ -43,24 +43,24 @@ int main() {
   }
 
   int ret = 0;
-  if (!yaml.getRoot()->hasElement("double")) {
+  if (!yaml.getRoot()->has_element("double")) {
     std::cerr << "Parameter 'float' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("double")) {
+  if (!yaml.getRoot()->has_element("double")) {
     std::cerr << "Parameter 'double' has not value" << std::endl;
     ret = -1;
   }
 
   std::string expected_val_str = "1.0002";
-  if (yaml.getRoot()->getElement("double")->getValue() != expected_val_str) {
-    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->getElement("double")->getValue()
+  if (yaml.getRoot()->get_element("double")->get_value() != expected_val_str) {
+    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->get_element("double")->get_value()
               << "', but expected '" << expected_val_str << "'" << std::endl;
     ret = -1;
   }
 
-  double val_double = yaml["double"].valDouble();
+  double val_double = yaml["double"].val_double();
   double expected_double = 1.0002f;
   // std::numeric_limits<double>::epsilon() => 2.22045e-16
   // std::numeric_limits<float>::epsilon() => 1.19209e-07
@@ -74,20 +74,20 @@ int main() {
   yaml["double"].val(1.0003f);
 
   expected_val_str = "1.0003";
-  if (yaml.getRoot()->getElement("double")->getValue() != expected_val_str) {
-    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->getElement("double")->getValue()
+  if (yaml.getRoot()->get_element("double")->get_value() != expected_val_str) {
+    std::cerr << "Parameter 'double' has value string '" << yaml.getRoot()->get_element("double")->get_value()
               << "', but expected '" << expected_val_str << "'" << std::endl;
     ret = -1;
   }
 
   expected_double = 1.0003f;
-  val_double = yaml["double"].valDouble();
+  val_double = yaml["double"].val_double();
   if (abs(val_double - expected_double) > FLT_EPSILON) {
     std::cerr << "Parameter 'double' has value number '" << val_double << "', but expected '" << expected_double << "'"
               << std::endl;
     ret = -1;
   }
-  float val_double_like_float = yaml["double"].valFloat();
+  float val_double_like_float = yaml["double"].val_float();
   float expected_float = 1.0003f;
   if (abs(val_double_like_float - expected_float) > FLT_EPSILON) {
     std::cerr << "Parameter 'double' has value number (like float) '" << val_double_like_float << "', but expected '"
@@ -95,7 +95,7 @@ int main() {
     ret = -1;
   }
 
-  // compareD("has double value is 1.0003 (double 2)", yaml["double"].valDouble(), 1.0003f);
+  // compareD("has double value is 1.0003 (double 2)", yaml["double"].val_double(), 1.0003f);
 
   return ret;
 }

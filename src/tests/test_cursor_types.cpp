@@ -76,20 +76,20 @@ static const Case CASES[] = {
 };
 
 // does the call of a getter throw
-static bool throws(const wsjcpp::WsjcppYamlCursor &cursor, int nGetter) {
+static bool throws(const sea5kg::yaml_cursor &cursor, int nGetter) {
   try {
     switch (nGetter) {
     case 0:
-      (void)cursor.valInt();
+      (void)cursor.val_int();
       break;
     case 1:
-      (void)cursor.valFloat();
+      (void)cursor.val_float();
       break;
     case 2:
-      (void)cursor.valBool();
+      (void)cursor.val_bool();
       break;
     default:
-      (void)cursor.valDouble();
+      (void)cursor.val_double();
       break;
     }
   } catch (const std::exception &) {
@@ -105,17 +105,17 @@ int main() {
   for (int i = 0; i < nCases; i++) {
     sDocument += std::string(CASES[i].sName) + ":" + (CASES[i].sText[0] == '\0' ? "" : " ") + CASES[i].sText + "\n";
   }
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   if (!loadYaml(yaml, sDocument, "the values of every kind")) {
     return testResult();
   }
   for (int i = 0; i < nCases; i++) {
     const Case &c = CASES[i];
-    wsjcpp::WsjcppYamlCursor cursor = yaml[c.sName];
+    sea5kg::yaml_cursor cursor = yaml[c.sName];
     bool bOk = cursor.is_int() == c.bInt && cursor.is_float() == c.bFloat && cursor.is_bool() == c.bBool &&
                cursor.is_string() == c.bString;
     if (c.bInt || c.bFloat || c.bBool || c.bString) {
-      bOk = bOk && cursor.isValue();
+      bOk = bOk && cursor.is_value();
     }
     std::string sWhat = std::string("'") + c.sName + "' (" + shown(c.sText) + "): is_int " +
                         (cursor.is_int() ? "yes" : "no") + ", is_float " + (cursor.is_float() ? "yes" : "no") +
@@ -131,10 +131,10 @@ int main() {
     // the getters take what is_int, is_float, is_bool say - and throw on the rest (an integer
     // that does not fit in an int is checked below)
     bool bIntFits = c.bInt && std::string(c.sName) != "big";
-    check(throws(cursor, 0) == !bIntFits, sWhat + ": valInt " + (bIntFits ? "gives it" : "throws"));
-    check(throws(cursor, 1) == !c.bFloat, sWhat + ": valFloat " + (c.bFloat ? "gives it" : "throws"));
-    check(throws(cursor, 3) == !c.bFloat, sWhat + ": valDouble " + (c.bFloat ? "gives it" : "throws"));
-    check(throws(cursor, 2) == !c.bBool, sWhat + ": valBool " + (c.bBool ? "gives it" : "throws"));
+    check(throws(cursor, 0) == !bIntFits, sWhat + ": val_int " + (bIntFits ? "gives it" : "throws"));
+    check(throws(cursor, 1) == !c.bFloat, sWhat + ": val_float " + (c.bFloat ? "gives it" : "throws"));
+    check(throws(cursor, 3) == !c.bFloat, sWhat + ": val_double " + (c.bFloat ? "gives it" : "throws"));
+    check(throws(cursor, 2) == !c.bBool, sWhat + ": val_bool " + (c.bBool ? "gives it" : "throws"));
   }
   // one of them, or null
   for (int i = 0; i < nCases; i++) {
@@ -143,30 +143,30 @@ int main() {
     check(nOf <= 1, std::string("the case '") + c.sName + "' is of one kind in the table");
   }
   // the values the getters give
-  check(yaml["i"].valInt() == 123 && yaml["n"].valInt() == -5 && yaml["plus"].valInt() == 7, "valInt");
+  check(yaml["i"].val_int() == 123 && yaml["n"].val_int() == -5 && yaml["plus"].val_int() == 7, "val_int");
   bool bThrew = false;
   try {
-    (void)yaml["big"].valInt(); // an integer that does not fit in an int
+    (void)yaml["big"].val_int(); // an integer that does not fit in an int
   } catch (const std::exception &e) {
     bThrew = std::string(e.what()).find("fit in an int") != std::string::npos;
   }
-  check(bThrew, "valInt of an integer too big for an int throws, and says so");
+  check(bThrew, "val_int of an integer too big for an int throws, and says so");
   check(
-    yaml["f"].valFloat() == 1.5f && yaml["g"].valFloat() == 0.5f && yaml["h"].valDouble() == 1000.0,
-    "valFloat, valDouble"
+    yaml["f"].val_float() == 1.5f && yaml["g"].val_float() == 0.5f && yaml["h"].val_double() == 1000.0,
+    "val_float, val_double"
   );
-  check(yaml["b1"].valBool() && yaml["b2"].valBool() && yaml["b3"].valBool(), "yes, True, on are true");
-  check(!yaml["b4"].valBool() && !yaml["b5"].valBool(), "OFF, false are false");
+  check(yaml["b1"].val_bool() && yaml["b2"].val_bool() && yaml["b3"].val_bool(), "yes, True, on are true");
+  check(!yaml["b4"].val_bool() && !yaml["b5"].val_bool(), "OFF, false are false");
 
   // on a cursor of nothing, of a mapping, of an array, of a value that is not there: none of them
   {
-    wsjcpp::WsjcppYamlCursor nothing = yaml["nope"];
+    sea5kg::yaml_cursor nothing = yaml["nope"];
     check(
-      !nothing.is_int() && !nothing.is_float() && !nothing.is_bool() && !nothing.is_string() && nothing.valInt() == 0 &&
-        nothing.valFloat() == 0.0f && !nothing.valBool(),
+      !nothing.is_int() && !nothing.is_float() && !nothing.is_bool() && !nothing.is_string() && nothing.val_int() == 0 &&
+        nothing.val_float() == 0.0f && !nothing.val_bool(),
       "a cursor of an element that is not there: none of them, and 0"
     );
-    wsjcpp::WsjcppYaml other;
+    sea5kg::yaml other;
     if (loadYaml(other, "m:\n  a: 1\narr:\n  - 1\nu:\n", "not values")) {
       check(
         !other["m"].is_int() && !other["m"].is_string() && !other["arr"].is_int() && !other["arr"].is_string(),
@@ -179,7 +179,7 @@ int main() {
   // what is set through the cursor is what it is; a float that is a whole number is written
   // '2.0', not '2.' — a number for a reader of YAML
   {
-    wsjcpp::WsjcppYaml made;
+    sea5kg::yaml made;
     made["s"].val(std::string("1234"));
     made["i"].val(7);
     made["b"].val(true);
@@ -198,12 +198,12 @@ int main() {
       bSaved && sText == "s: \"1234\"\ni: 7\nb: yes\nf: 1.5\nwhole: 2.0\nwhole2: 3.0\n",
       "a float that is a whole number is written with its point:\n" + sText
     );
-    wsjcpp::WsjcppYaml again;
+    sea5kg::yaml again;
     if (loadYaml(again, sText, "the document made by the cursor")) {
       check(
-        again["whole"].is_float() && again["whole"].valFloat() == 2.0f && !again["whole"].is_int(), "read back: a float"
+        again["whole"].is_float() && again["whole"].val_float() == 2.0f && !again["whole"].is_int(), "read back: a float"
       );
-      check(again["whole2"].valDouble() == 3.0, "read back: a double");
+      check(again["whole2"].val_double() == 3.0, "read back: a double");
       check(again["s"].is_string() && again["i"].is_int() && again["b"].is_bool(), "read back: the kinds are kept");
     }
   }

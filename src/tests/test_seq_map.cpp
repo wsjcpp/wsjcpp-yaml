@@ -69,81 +69,81 @@ same_indent:
 )YAML";
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   loadYaml(yaml, S_DOCUMENT, "the sequences");
-  wsjcpp::WsjcppYamlNode *pRoot = yaml.getRoot();
+  sea5kg::yaml_node *pRoot = yaml.getRoot();
 
-  wsjcpp::WsjcppYamlNode *pList = pRoot->getElement("list");
-  check(pList->isArray() && pList->getLength() == 4, "list: an array of 4 items on the indent of its key");
-  if (pList->isArray() && pList->getLength() == 4) {
-    check(pList->getElement(0)->getValue() == "make -j8", "list[0]");
-    check(pList->getElement(1)->getValue() == "echo \"hello world\"", "list[1]: a plain scalar with quotes inside it");
+  sea5kg::yaml_node *pList = pRoot->get_element("list");
+  check(pList->is_array() && pList->getLength() == 4, "list: an array of 4 items on the indent of its key");
+  if (pList->is_array() && pList->getLength() == 4) {
+    check(pList->get_element(0)->get_value() == "make -j8", "list[0]");
+    check(pList->get_element(1)->get_value() == "echo \"hello world\"", "list[1]: a plain scalar with quotes inside it");
     check(
-      pList->getElement(2)->getValue() == "C:\\Windows\\System32", "list[2]: a scalar with a colon in it, not a mapping"
+      pList->get_element(2)->get_value() == "C:\\Windows\\System32", "list[2]: a scalar with a colon in it, not a mapping"
     );
-    check(pList->getElement(3)->getValue() == "cd build && ./run: debug #x", "list[3]: a single quoted scalar");
-    check(pList->getElement(3)->getComment().empty(), "list[3]: the '#' inside the quotes is not a comment");
+    check(pList->get_element(3)->get_value() == "cd build && ./run: debug #x", "list[3]: a single quoted scalar");
+    check(pList->get_element(3)->get_comment().empty(), "list[3]: the '#' inside the quotes is not a comment");
   }
 
-  wsjcpp::WsjcppYamlNode *pItems = pRoot->getElement("items");
-  check(pItems->isArray() && pItems->getLength() == 2, "items: an array of 2 items on a deeper indent");
-  if (pItems->isArray() && pItems->getLength() == 2) {
-    wsjcpp::WsjcppYamlNode *pOne = pItems->getElement(0);
+  sea5kg::yaml_node *pItems = pRoot->get_element("items");
+  check(pItems->is_array() && pItems->getLength() == 2, "items: an array of 2 items on a deeper indent");
+  if (pItems->is_array() && pItems->getLength() == 2) {
+    sea5kg::yaml_node *pOne = pItems->get_element(0);
     check(
-      pOne->isMap() && pOne->getKeys().size() == 2 && pOne->getElement("name")->getValue() == "one" &&
-        pOne->getElement("x")->getValue() == "1",
+      pOne->is_map() && pOne->getKeys().size() == 2 && pOne->get_element("name")->get_value() == "one" &&
+        pOne->get_element("x")->get_value() == "1",
       "items[0]: a mapping that begins on the line of the '-'"
     );
-    wsjcpp::WsjcppYamlNode *pTwo = pItems->getElement(1);
+    sea5kg::yaml_node *pTwo = pItems->get_element(1);
     check(
-      pTwo->isMap() && pTwo->getKeys().size() == 3 && pTwo->getElement("name")->getValue() == "two",
+      pTwo->is_map() && pTwo->getKeys().size() == 3 && pTwo->get_element("name")->get_value() == "two",
       "items[1]: a mapping with 3 keys"
     );
-    wsjcpp::WsjcppYamlNode *pNested = pTwo->getElement("nested");
+    sea5kg::yaml_node *pNested = pTwo->get_element("nested");
     check(
-      pNested->isArray() && pNested->getLength() == 2 && pNested->getElement(0)->getValue() == "a" &&
-        pNested->getElement(1)->getValue() == "b",
+      pNested->is_array() && pNested->getLength() == 2 && pNested->get_element(0)->get_value() == "a" &&
+        pNested->get_element(1)->get_value() == "b",
       "items[1].nested: an array under a key of the item"
     );
   }
 
-  wsjcpp::WsjcppYamlNode *pBlocks = pRoot->getElement("blocks");
+  sea5kg::yaml_node *pBlocks = pRoot->get_element("blocks");
   check(
-    pBlocks->isArray() && pBlocks->getLength() == 2 && pBlocks->getElement(0)->isMap() &&
-      pBlocks->getElement(0)->getElement("a")->getValue() == "1" &&
-      pBlocks->getElement(0)->getElement("b")->getValue() == "2" && pBlocks->getElement(1)->isValue() &&
-      pBlocks->getElement(1)->getValue() == "c",
+    pBlocks->is_array() && pBlocks->getLength() == 2 && pBlocks->get_element(0)->is_map() &&
+      pBlocks->get_element(0)->get_element("a")->get_value() == "1" &&
+      pBlocks->get_element(0)->get_element("b")->get_value() == "2" && pBlocks->get_element(1)->is_value() &&
+      pBlocks->get_element(1)->get_value() == "c",
     "blocks: '-' alone, then a mapping on the following lines; then a scalar"
   );
 
-  wsjcpp::WsjcppYamlNode *pInline = pRoot->getElement("inline");
+  sea5kg::yaml_node *pInline = pRoot->get_element("inline");
   check(
-    pInline->isArray() && pInline->getLength() == 2 && pInline->getElement(0)->isArray() &&
-      pInline->getElement(0)->getLength() == 2 && pInline->getElement(0)->getElement(0)->getValue() == "1" &&
-      pInline->getElement(0)->getElement(1)->getValue() == "2" && pInline->getElement(1)->isArray() &&
-      pInline->getElement(1)->getLength() == 1 && pInline->getElement(1)->getElement(0)->getValue() == "3",
+    pInline->is_array() && pInline->getLength() == 2 && pInline->get_element(0)->is_array() &&
+      pInline->get_element(0)->getLength() == 2 && pInline->get_element(0)->get_element(0)->get_value() == "1" &&
+      pInline->get_element(0)->get_element(1)->get_value() == "2" && pInline->get_element(1)->is_array() &&
+      pInline->get_element(1)->getLength() == 1 && pInline->get_element(1)->get_element(0)->get_value() == "3",
     "inline: an array inside the array, on one line ('- - 1')"
   );
 
-  wsjcpp::WsjcppYamlNode *pUnder = pRoot->getElement("under_key");
+  sea5kg::yaml_node *pUnder = pRoot->get_element("under_key");
   check(
-    pUnder->isArray() && pUnder->getLength() == 1 && pUnder->getElement(0)->getElement("a")->getValue() == "1" &&
-      pUnder->getElement(0)->getElement("sub")->isArray() &&
-      pUnder->getElement(0)->getElement("sub")->getElement(0)->getValue() == "1",
+    pUnder->is_array() && pUnder->getLength() == 1 && pUnder->get_element(0)->get_element("a")->get_value() == "1" &&
+      pUnder->get_element(0)->get_element("sub")->is_array() &&
+      pUnder->get_element(0)->get_element("sub")->get_element(0)->get_value() == "1",
     "under_key: an array under a key of an item, on the indent of the key"
   );
 
-  wsjcpp::WsjcppYamlNode *pEmpty = pRoot->getElement("empty_item");
+  sea5kg::yaml_node *pEmpty = pRoot->get_element("empty_item");
   check(
-    pEmpty->isArray() && pEmpty->getLength() == 3 && pEmpty->getElement(0)->getValue() == "a" &&
-      pEmpty->getElement(1)->isValue() && pEmpty->getElement(1)->getValue().empty() &&
-      pEmpty->getElement(2)->getValue() == "b",
+    pEmpty->is_array() && pEmpty->getLength() == 3 && pEmpty->get_element(0)->get_value() == "a" &&
+      pEmpty->get_element(1)->is_value() && pEmpty->get_element(1)->get_value().empty() &&
+      pEmpty->get_element(2)->get_value() == "b",
     "empty_item: '-' alone is an empty value, and the next '-' is the next item"
   );
 
-  wsjcpp::WsjcppYamlNode *pSame = pRoot->getElement("same_indent");
+  sea5kg::yaml_node *pSame = pRoot->get_element("same_indent");
   check(
-    pSame->isArray() && pSame->getLength() == 1 && pSame->getElement(0)->getValue() == "first",
+    pSame->is_array() && pSame->getLength() == 1 && pSame->get_element(0)->get_value() == "first",
     "same_indent: an array on a deeper indent than its key"
   );
 
@@ -152,14 +152,14 @@ int main() {
   std::string sWritten;
   std::string sError;
   bool bSaved = yaml.saveToString(sWritten, sError);
-  wsjcpp::WsjcppYaml again;
+  sea5kg::yaml again;
   bool bLoadedAgain = bSaved && again.loadFromString("seq_map_written.yml", sWritten, sError);
   std::string sWrittenAgain;
   bool bSavedAgain = bLoadedAgain && again.saveToString(sWrittenAgain, sError);
   check(
     bSavedAgain && sWrittenAgain == sWritten &&
-      again.getRoot()->getElement("inline")->getElement(0)->getElement(1)->getValue() == "2" &&
-      again.getRoot()->getElement("empty_item")->getElement(1)->getValue().empty(),
+      again.getRoot()->get_element("inline")->get_element(0)->get_element(1)->get_value() == "2" &&
+      again.getRoot()->get_element("empty_item")->get_element(1)->get_value().empty(),
     "written back, read again and written back once more: the text does not change"
   );
 

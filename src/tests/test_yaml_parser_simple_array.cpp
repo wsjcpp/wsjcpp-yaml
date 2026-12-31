@@ -31,7 +31,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 int main() {
 
   std::string sFilepath = find_test_data_file("data/parser-simple-array.yml");
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
 
   if (!yaml.loadFromFile(sFilepath, sError)) {
@@ -39,158 +39,158 @@ int main() {
     return -1;
   }
 
-  wsjcpp::WsjcppYamlNode *pItem = nullptr;
+  sea5kg::yaml_node *pItem = nullptr;
 
-  if (yaml.getRoot()->getElement("param1")->getValue() != "none value1") {
+  if (yaml.getRoot()->get_element("param1")->get_value() != "none value1") {
     std::cerr << "param1-value" << std::endl;
     return -1;
   }
   if (
-    yaml.getRoot()->getElement("param1")->getPlaceInFile().getLine() !=
+    yaml.getRoot()->get_element("param1")->get_place_in_file().getLine() !=
     "param1: none value1 # it's value for something # olala  "
   ) {
     std::cerr << "param1-line" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("param1")->getPlaceInFile().getNumberOfLine() != 1) {
+  if (yaml.getRoot()->get_element("param1")->get_place_in_file().getNumberOfLine() != 1) {
     std::cerr << "param1-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param1")->getComment() != "it's value for something # olala") {
+  if (yaml.getRoot()->get_element("param1")->get_comment() != "it's value for something # olala") {
     std::cerr << "param1-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getLength() != 7) {
+  if (yaml.getRoot()->get_element("array-test2")->getLength() != 7) {
     std::cerr << "array-test2-length" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getComment() != "some comment 2") {
+  if (yaml.getRoot()->get_element("array-test2")->get_comment() != "some comment 2") {
     std::cerr << "array-test2-comment" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array-test2")->getElement(0);
-  if (pItem->getValue() != "value21") {
+  pItem = yaml.getRoot()->get_element("array-test2")->get_element(0);
+  if (pItem->get_value() != "value21") {
     std::cerr << "array-test2-element0-value" << std::endl;
     return -1;
   }
-  if (pItem->getComment() != "comment v21") {
+  if (pItem->get_comment() != "comment v21") {
     std::cerr << "array-test2-element0-comment" << std::endl;
     return -1;
   }
 
-  pItem = yaml.getRoot()->getElement("array-test2")->getElement(1);
-  if (pItem->getValue() != "value22") {
+  pItem = yaml.getRoot()->get_element("array-test2")->get_element(1);
+  if (pItem->get_value() != "value22") {
     std::cerr << "array-test2-element1-value" << std::endl;
     return -1;
   }
-  if (pItem->getComment() != "comment v22") {
+  if (pItem->get_comment() != "comment v22") {
     std::cerr << "array-test2-element1-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getElement(2)->getValue() != "true") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(2)->get_value() != "true") {
     std::cerr << "array-test2-element2-value" << std::endl;
     return -1;
   }
   if (
-    yaml.getRoot()->getElement("array-test2")->getElement(2)->getPlaceInFile().getLine() != "  - true # comment true "
+    yaml.getRoot()->get_element("array-test2")->get_element(2)->get_place_in_file().getLine() != "  - true # comment true "
   ) {
     std::cerr << "array-test2-element2-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(2)->getPlaceInFile().getNumberOfLine() != 5) {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(2)->get_place_in_file().getNumberOfLine() != 5) {
     std::cerr << "array-test2-element2-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(2)->getComment() != "comment true") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(2)->get_comment() != "comment true") {
     std::cerr << "array-test2-element2-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getElement(3)->getValue() != "falsesome") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(3)->get_value() != "falsesome") {
     std::cerr << "array-test2-element3-value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(3)->getPlaceInFile().getLine() != "  - falsesome   ") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(3)->get_place_in_file().getLine() != "  - falsesome   ") {
     std::cerr << "array-test2-element3-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(3)->getPlaceInFile().getNumberOfLine() != 7) {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(3)->get_place_in_file().getNumberOfLine() != 7) {
     std::cerr << "array-test2-element3-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(3)->getComment() != "") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(3)->get_comment() != "") {
     std::cerr << "array-test2-element3-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getElement(4)->getValue() != "free@free") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(4)->get_value() != "free@free") {
     std::cerr << "array-test2-element4-value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(4)->getPlaceInFile().getLine() != "  - free@free   ") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(4)->get_place_in_file().getLine() != "  - free@free   ") {
     std::cerr << "array-test2-element4-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(4)->getPlaceInFile().getNumberOfLine() != 8) {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(4)->get_place_in_file().getNumberOfLine() != 8) {
     std::cerr << "array-test2-element4-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(4)->getComment() != "") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(4)->get_comment() != "") {
     std::cerr << "array-test2-element4-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getElement(5)->getValue() != "") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(5)->get_value() != "") {
     std::cerr << "array-test2-element5-value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(5)->getPlaceInFile().getLine() != "  - # empty ") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(5)->get_place_in_file().getLine() != "  - # empty ") {
     std::cerr << "array-test2-element5-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(5)->getPlaceInFile().getNumberOfLine() != 9) {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(5)->get_place_in_file().getNumberOfLine() != 9) {
     std::cerr << "array-test2-element5-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(5)->getComment() != "empty") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(5)->get_comment() != "empty") {
     std::cerr << "array-test2-element5-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("array-test2")->getElement(6)->getValue() != "1") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(6)->get_value() != "1") {
     std::cerr << "array-test2-element6-value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(6)->getPlaceInFile().getLine() != "  - 1") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(6)->get_place_in_file().getLine() != "  - 1") {
     std::cerr << "array-test2-element6-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(6)->getPlaceInFile().getNumberOfLine() != 10) {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(6)->get_place_in_file().getNumberOfLine() != 10) {
     std::cerr << "array-test2-element6-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("array-test2")->getElement(6)->getComment() != "") {
+  if (yaml.getRoot()->get_element("array-test2")->get_element(6)->get_comment() != "") {
     std::cerr << "array-test2-element6-comment" << std::endl;
     return -1;
   }
 
-  if (yaml.getRoot()->getElement("param2")->getValue() != "val2") {
+  if (yaml.getRoot()->get_element("param2")->get_value() != "val2") {
     std::cerr << "param2-value" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param2")->getPlaceInFile().getLine() != "param2: val2 #  value 2 ") {
+  if (yaml.getRoot()->get_element("param2")->get_place_in_file().getLine() != "param2: val2 #  value 2 ") {
     std::cerr << "param2-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param2")->getPlaceInFile().getNumberOfLine() != 11) {
+  if (yaml.getRoot()->get_element("param2")->get_place_in_file().getNumberOfLine() != 11) {
     std::cerr << "param2-original-number-of-line" << std::endl;
     return -1;
   }
-  if (yaml.getRoot()->getElement("param2")->getComment() != "value 2") {
+  if (yaml.getRoot()->get_element("param2")->get_comment() != "value 2") {
     std::cerr << "param2-comment" << std::endl;
     return -1;
   }

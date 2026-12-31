@@ -35,7 +35,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 int main() {
   std::string sFilepath = find_test_data_file("data/float-double/example.yml");
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   if (!yaml.loadFromFile(sFilepath, sError)) {
     std::cerr << "Error parsing: " << sError << std::endl;
@@ -43,12 +43,12 @@ int main() {
   }
 
   int ret = 0;
-  if (!yaml.getRoot()->hasElement("float")) {
+  if (!yaml.getRoot()->has_element("float")) {
     std::cerr << "Parameter 'float' not found" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->hasElement("float")) {
+  if (!yaml.getRoot()->has_element("float")) {
     std::cerr << "Parameter 'float' has not value" << std::endl;
     ret = -1;
   }
@@ -62,7 +62,7 @@ int main() {
     ret = -1;
   }
 
-  float val_float = yaml["float"].valFloat();
+  float val_float = yaml["float"].val_float();
   float expected_float = 1.0001f;
   if (abs(val_float - expected_float) > FLT_EPSILON) {
     std::cerr << "Parameter 'float' has value '" << val_float << "', but expected '" << expected_float << "'"

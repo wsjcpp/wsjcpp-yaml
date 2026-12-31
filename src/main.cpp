@@ -34,9 +34,9 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include "examples.h"
 #include "sea5kg_yaml.h"
 
-class MyLogger : public wsjcpp::IWsjcppYamlLog {
+class MyLogger : public sea5kg::yaml_logger {
 public:
-// IWsjcppYamlLog
+// yaml_logger
 #if defined(__CODEGEARC__) && !defined(__clang__)
   virtual void err(const std::string &TAG, const std::string &sMessage) {
 #else
@@ -76,7 +76,7 @@ int main(int argc, char *argv[]) {
   std::string TAG = "MAIN";
   MyLogger *pLogger = new MyLogger();
 
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   yaml.set_logger(pLogger);
   std::string sError;
   std::string sFilePath = "./unit-tests.wsjcpp/data-tests/read-file/example-voiting-app/docker-compose.yml";

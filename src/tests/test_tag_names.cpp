@@ -28,13 +28,13 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <sea5kg_yaml.h>
 
 int main() {
-  wsjcpp::WsjcppYaml yaml;
+  sea5kg::yaml yaml;
   std::string sError;
   int ret = 0;
   // a plain key is any text up to the colon: a path, dots and slashes in it
   if (
-    !yaml.loadFromString("plain name", "./test10: one", sError) || !yaml.getRoot()->hasElement("./test10") ||
-    yaml.getRoot()->getElement("./test10")->getValue() != "one"
+    !yaml.loadFromString("plain name", "./test10: one", sError) || !yaml.getRoot()->has_element("./test10") ||
+    yaml.getRoot()->get_element("./test10")->get_value() != "one"
   ) {
     std::cerr << "Failed check 'plain name with dots and slashes'" << std::endl;
     ret = -1;
@@ -66,37 +66,37 @@ int main() {
     ret = -1;
   };
 
-  if (!yaml.getRoot()->getElement("arr1")->isArray()) {
+  if (!yaml.getRoot()->get_element("arr1")->is_array()) {
     std::cerr << "Failed check 'arr1 is array'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("arr1")->getLength() != 2) {
+  if (yaml.getRoot()->get_element("arr1")->getLength() != 2) {
     std::cerr << "Failed check 'arr1 size 2'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->getElement("arr1")->getElement(0)->isValue()) {
+  if (!yaml.getRoot()->get_element("arr1")->get_element(0)->is_value()) {
     std::cerr << "Failed check 'arr1 el 0 is value'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("arr1")->getElement(0)->getValue() != "./te:11") {
+  if (yaml.getRoot()->get_element("arr1")->get_element(0)->get_value() != "./te:11") {
     std::cerr << "Failed check 'arr1 el 0 is value'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->getElement("arr1")->getElement(1)->isMap()) {
+  if (!yaml.getRoot()->get_element("arr1")->get_element(1)->is_map()) {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }
 
-  if (!yaml.getRoot()->getElement("arr1")->getElement(1)->hasElement("./te")) {
+  if (!yaml.getRoot()->get_element("arr1")->get_element(1)->has_element("./te")) {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }
 
-  if (yaml.getRoot()->getElement("arr1")->getElement(1)->getElement("./te")->getValue() != "11") {
+  if (yaml.getRoot()->get_element("arr1")->get_element(1)->get_element("./te")->get_value() != "11") {
     std::cerr << "Failed check 'arr1 el 1 is map'" << std::endl;
     ret = -1;
   }

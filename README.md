@@ -30,8 +30,8 @@ In you main file configure logger:
 int main(int argc, char* argv[]) {
   std::string TAG = "MAIN";
 
-  // now you can use wsjcpp::WsjcppYaml
-  wsjcpp::WsjcppYaml yaml;
+  // now you can use wsjcpp::yaml
+  sea5kg::yaml yaml;
   std::string sYaml =
     "# yaml content\n"
     "yaml1: nice format\n"
@@ -52,19 +52,19 @@ int main(int argc, char* argv[]) {
     return -1;
   }
 
-  std::cout << "yaml is " << yaml["yaml1"].valStr() << std::endl;
-  std::cout << "some-map is " << yaml["some-map"].valStr() << std::endl;
-  std::cout << "some-map2 is " << yaml["some-map2"].valStr() << std::endl;
-  std::cout << "some-array has " << std::to_string(yaml["some-array"].valStr()) << std::endl;
-  std::cout << "some-array element 0 is " << yaml["some-array"][0].valStr() << std::endl;
-  std::cout << "some-array element 1 is " << yaml["some-array"][1].valStr() << std::endl;
+  std::cout << "yaml is " << yaml["yaml1"].val_str() << std::endl;
+  std::cout << "some-map is " << yaml["some-map"].val_str() << std::endl;
+  std::cout << "some-map2 is " << yaml["some-map2"].val_str() << std::endl;
+  std::cout << "some-array has " << std::to_string(yaml["some-array"].val_str()) << std::endl;
+  std::cout << "some-array element 0 is " << yaml["some-array"][0].val_str() << std::endl;
+  std::cout << "some-array element 1 is " << yaml["some-array"][1].val_str() << std::endl;
   std::cout << "some-am has " << std::to_string(yaml["some-am"].size()) << std::endl;
-  std::cout << "some-am is array: " << (yaml["some-am"].isArray() ? "yes" : "no") << std::endl;
+  std::cout << "some-am is array: " << (yaml["some-am"].is_array() ? "yes" : "no") << std::endl;
   std::cout << "some-am has comment " << yaml["some-am"].comment() << std::endl;
-  std::cout << "some-am element 0 : p1 is  " << yaml["some-am"][0]["p1"].valStr() << std::endl;
-  std::cout << "some-am element 0 : p2 is  " << yaml["some-am"][0]["p2"].valStr() << std::endl;
-  std::cout << "some-am element 1 : p1 is  " << yaml["some-am"][1]["p1"].valStr() << std::endl;
-  std::cout << "some-am element 1 : p2 is  " << yaml["some-am"][1]["p2"].valStr() << std::endl;
+  std::cout << "some-am element 0 : p1 is  " << yaml["some-am"][0]["p1"].val_str() << std::endl;
+  std::cout << "some-am element 0 : p2 is  " << yaml["some-am"][0]["p2"].val_str() << std::endl;
+  std::cout << "some-am element 1 : p1 is  " << yaml["some-am"][1]["p1"].val_str() << std::endl;
+  std::cout << "some-am element 1 : p2 is  " << yaml["some-am"][1]["p2"].val_str() << std::endl;
 
   return 0;
 }
@@ -78,9 +78,9 @@ More examples:
 
 ## a little doc:
 
-### class methods (WsjcppYaml)
+### class methods (yaml)
 
-**`WsjcppYaml()`**
+**`yaml()`**
 
 Just a constructor
 
@@ -88,16 +88,16 @@ Just a constructor
 
 Clear all nodes: the document is an empty mapping afterwards
 
-**`void set_logger(IWsjcppYamlLog *pLog);`**
+**`void set_logger(yaml_logger *pLog);`**
 
 The library prints nothing by default — not to stdout, not to stderr. A problem of a file is
 said in `sError` (with the number of the line), and the parser does not throw. The few messages
 the library has go to the logger set here, when there is one:
 
 ```cpp
-class MyLogger : public wsjcpp::IWsjcppYamlLog {
+class MyLogger : public wsjcpp::yaml_logger {
 public:
-  // IWsjcppYamlLog
+  // yaml_logger
   virtual void err(const std::string &TAG, const std::string &sMessage) override {
     std::cerr << TAG << " [error] : " << sMessage << std::endl;
   };
@@ -114,7 +114,7 @@ public:
 };
 
 MyLogger *pLogger = new MyLogger();
-WsjcppYaml yaml;
+yaml yaml;
 yaml.set_logger(pLogger);
 ```
 
@@ -148,23 +148,23 @@ Will retrun:
 - `true` - success 
 - `false` - failed (information about error will be in sError)
 
-**`WsjcppYamlNode *getRoot();`**
+**`yaml_node *getRoot();`**
 
 return root node
 
-**`WsjcppYamlCursor getCursor() const;`**
+**`yaml_cursor getCursor() const;`**
 
 return cursor (for walk by yaml tree)
 
-**`WsjcppYamlCursor operator[](int idx) const;`**
+**`yaml_cursor operator[](int idx) const;`**
 
 return cursor if current element is array else will be error
 
-**`WsjcppYamlCursor operator[](const std::string &sName) const;`**
+**`yaml_cursor operator[](const std::string &sName) const;`**
 
 return cursor if current element is map else will be error
 
-#### Static methods (WsjcppYaml)
+#### Static methods (yaml)
 
 **`bool readTextFile(const std::string &sFilename, std::string &sOutputContent, std::string &sError);`**
 
@@ -198,7 +198,7 @@ static method. left and right trim
 
 static method. to lower characters (will be work only for latin coding)
 
-#### methods for logging (WsjcppYaml)
+#### methods for logging (yaml)
 
 **`void err(const std::string &TAG, const std::string &sMessage);`**
 
@@ -218,22 +218,22 @@ goes to the logger set with `set_logger`; without one nothing happens
 goes to the logger set with `set_logger`; without one nothing happens
 
 
-### class method (WsjcppYamlCursor)
+### class method (yaml_cursor)
 
-WsjcppYamlCursor - keep a pointer to node ()
+yaml_cursor - keep a pointer to node ()
 
 
-**`bool isNull() const;`**
+**`bool is_null() const;`**
 
 return `true` if node is null or undefined
 
 
-**`bool isUndefined() const;`**
+**`bool is_undefined() const;`**
 
 return `true` if node is undefined.
 It's possible if definintion in yaml without value like a `some: ` - undefined node
 
-**`bool isValue() const;`**
+**`bool is_value() const;`**
 
 return `true` if node is a simple type with a value
 
@@ -242,10 +242,10 @@ return `true` if node is a simple type with a value
 what the text of the value is: an integer written without quotes, a number with a point or an
 exponent, `yes` / `no` / `on` / `off` / `true` / `false`, or a string — a value that is none of
 the others. A quoted text is a string, whatever it looks like; null is none of them. The
-getters take what they say: `valInt()`, `valFloat()`, `valDouble()` and `valBool()` throw on a
+getters take what they say: `val_int()`, `val_float()`, `val_double()` and `val_bool()` throw on a
 value of another kind
 
-**`bool isArray() const;`**
+**`bool is_array() const;`**
 
 return `true` if node is a array
 
@@ -253,7 +253,7 @@ return `true` if node is a array
 
 return size of array if node is a array
 
-**`bool isMap() const;`**
+**`bool is_map() const;`**
 
 return `true` if node is map
 
@@ -261,7 +261,7 @@ return `true` if node is map
 
 return list of keys if node is map
 
-**`bool hasKey(const std::string &sKey) const;`**
+**`bool has_key(const std::string &sKey) const;`**
 
 return true if node is map and key exists
 
@@ -269,51 +269,51 @@ return true if node is map and key exists
 
 return user comment or empty for node
 
-**`WsjcppYamlCursor &comment(const std::string& sComment);`**
+**`yaml_cursor &comment(const std::string& sComment);`**
 
 set new comment
 
-**`std::string valStr();`**
+**`std::string val_str();`**
 
 return value as string
 
-example: `yaml["some"].valStr()`
+example: `yaml["some"].val_str()`
 
-**`WsjcppYamlCursor &val(const std::string &sValue);`**
-
-set new string value
-
-**`WsjcppYamlCursor &val(const char *sValue);`**
+**`yaml_cursor &val(const std::string &sValue);`**
 
 set new string value
 
-**`int valInt();`**
+**`yaml_cursor &val(const char *sValue);`**
+
+set new string value
+
+**`int val_int();`**
 
 return value as integer (`is_int()`), 0 if node is null
 
-**`WsjcppYamlCursor &val(int nValue);`**
+**`yaml_cursor &val(int nValue);`**
 
 set new integer value
 
-**`bool valBool();`**
+**`bool val_bool();`**
 
 return value as boolean: `yes`, `true`, `on` are true, `no`, `false`, `off` are false
 
-**`WsjcppYamlCursor &val(bool bValue);`**
+**`yaml_cursor &val(bool bValue);`**
 
 set new boolean value
 
-**`WsjcppYamlNode *node();`**
+**`yaml_node *node();`**
 
 return pointer to node
 
-**`WsjcppYamlCursor operator[](int idx) const;`**
+**`yaml_cursor operator[](int idx) const;`**
 
 return node by index if current node is array
 
 example: `yaml["somearr"][0]`
 
-**`WsjcppYamlCursor operator[](const std::string &sName) const;`**
+**`yaml_cursor operator[](const std::string &sName) const;`**
 
 return node by index if current node is map
 
@@ -330,28 +330,28 @@ yaml["arr"][0].val("n0");    // arr:    - and the array
                              //   - n0
 ```
 
-Until then the cursor is null (`isNull()`), as it always was for an element that is not there.
+Until then the cursor is null (`is_null()`), as it always was for an element that is not there.
 A value set through the cursor is written the way `setValue` writes it: a string in quotes
 when it looks like something else (`yaml["n"].val("1234")` writes `n: "1234"`), a number or a
 boolean set as what it is is written as it is (`yaml["n"].val(1234)` writes `n: 1234`)
 
-### the nodes (WsjcppYamlNode)
+### the nodes (yaml_node)
 
-A node is a value, a mapping, an array, or nothing yet (`isUndefined()`); the lines of the file
+A node is a value, a mapping, an array, or nothing yet (`is_undefined()`); the lines of the file
 that hold nothing are nodes too (`isEmpty()`) — the library keeps them to write the file back as
 it was. A node owns its children, so it can not be copied: `clone()` makes a deep copy.
 
-**`bool setElement(const std::string &sName, WsjcppYamlNode *pItem);`**
+**`bool setElement(const std::string &sName, yaml_node *pItem);`**
 
 adds the element to the mapping — or replaces the element the mapping has under this name (it is
 deleted), on its place; the element gets the name when it has none, and the mapping becomes its
-parent. `hasElement`, `getElement` and `find_element` go through an index of the mapping: a
+parent. `has_element`, `get_element` and `find_element` go through an index of the mapping: a
 document of 18000 elements is read in a fraction of a second and every element is found at once
 
-**`WsjcppYamlNode *find_element(const std::string &sName);`**
+**`yaml_node *find_element(const std::string &sName);`**
 
 the element with the name, or `NULL` when there is none — and when the node is not a mapping
-(`getElement` throws in both cases)
+(`get_element` throws in both cases)
 
 **`bool is_null();`**
 
@@ -361,28 +361,28 @@ a value that is not there: nothing after the colon, or `null`, `Null`, `NULL`, `
 
 the value is an integer written without quotes (it must fit in a `long long`); `val_int64` gives
 it, or `0` and `false` when it is not one. `[]` and `{}` are read as an array and a mapping
-without elements (`isArray()`, `isMap()`), not as a value
+without elements (`is_array()`, `is_map()`), not as a value
 
-**`std::vector<WsjcppYamlNode *> get_elements();`**
+**`std::vector<yaml_node *> get_elements();`**
 
 the children in the order of the document, without the lines that hold nothing
 
-**`WsjcppYamlNode *clone(WsjcppYamlNode *pParent);`**
+**`yaml_node *clone(yaml_node *pParent);`**
 
 a deep copy of the node with its children, as a child of `pParent`
 
-**`WsjcppYamlNode *append_element_map();`** and **`WsjcppYamlNode *append_element_array();`**
+**`yaml_node *append_element_map();`** and **`yaml_node *append_element_array();`**
 
 a new mapping (a new array) as the last item of an array
 
-**`void setValue(const std::string &sValue, wsjcpp::WsjcppYamlQuotes nQuotes = WSJCPP_YAML_QUOTES_NONE);`**
+**`void setValue(const std::string &sValue, wsjcpp::yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE);`**
 
 the value is written so that it is read back as this text: when it looks like a number, like
 `null` or like a boolean (`yes`, `no`, `on`, `off`, `y`, `n` too — YAML 1.1), when it starts
 with a sign of YAML (`-`, `?`, `:`, `[`, `{`, `#`, a quote …), or when it can not stand in a
 plain scalar (a line break, a tab, `: `, ` #`, an empty text), it is written in double quotes.
-The same for the name in `setName`. `set_value_with_quotes(sValue, nQuotes)` writes the value
-exactly with these quotes: the parser uses it, and `WsjcppYamlCursor::val(int)` and the like
+The same for the name in `set_name`. `set_value_with_quotes(sValue, nQuotes)` writes the value
+exactly with these quotes: the parser uses it, and `yaml_cursor::val(int)` and the like
 
 ### the layer of values (yaml_value)
 
