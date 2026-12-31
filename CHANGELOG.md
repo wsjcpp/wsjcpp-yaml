@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [v0.3.0] - 2026-12-?? (2026 Dec ??)
 
+- The difference of two documents (closes #21): `yaml1.diff(yaml0)` gives the changes from
+  yaml0 to yaml1 — every element added, removed, changed, down to the values; the mappings by
+  their keys, the arrays item by item from the end to the beginning (or by a key
+  `sequence_key`, or as sets `sequences_as_sets`), with cursors into both documents (`before`,
+  `after`, `parent_in_new`) and `to_string()` ('~ server/ports[1]: 6379 -> 6380'). A diff with an
+  empty document is the whole document, added. `yaml0.apply(change)` makes a change in the old
+  document by the way to the element — all of them, or the ones a user picked. New in the nodes:
+  `insert_element(i, node)`. The new test: test_diff.
 - Block scalars are read (closes #6): `|` keeps the line breaks of the block, `>` folds them into
   spaces; `-` / `+` is the chomping (one line break at the end without it), a digit is the
   indentation of the block — the values are the ones PyYAML reads. As the value of a key, an item

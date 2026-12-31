@@ -165,6 +165,9 @@ public:
   // Missing keys, null values and collections do not match.
   yaml_node *find_array_element_where_has(const std::string &sKey, const std::string &sValue);
   bool append_element(yaml_node *pItem);
+  // The item takes the place i among the items of the array (the lines that hold nothing are
+  // not items); i equal to the number of the items puts it to the end. False when i is beyond
+  bool insert_element(int i, yaml_node *pItem);
   bool append_element_value(const std::string &sValue, yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE);
   // a new mapping (a new array) as the last item of the array
   yaml_node *append_element_map();
@@ -335,6 +338,9 @@ public:
 
   // node
   yaml_node *node();
+  yaml_node *node() const {
+    return m_pCurrentNode;
+  }
 
   // The way from the root of the document to the node: the names of the mappings through a
   // slash, an item of an array as [index] — 'server/ports[1]', 'list[3]/name'. Nothing for the
@@ -382,6 +388,64 @@ private:
   int m_nIndexForNew;
 };
 
+// ---------------------------------------------------------------------
+// the difference of two documents (issue #21)
+
+// How two sequences are compared
+struct yaml_diff_options {
+  // Without the order: an item that is in both sequences is not a change, wherever it stands
+  // (a list of patterns, for example). What is added goes to the end of the old sequence
+  bool sequences_as_sets = false;
+  // The name of the key the items of a sequence of mappings are known by (an id, a name, a
+  // path): the items are compared by it, not by their place, so an item inserted does not move
+  // the others. Empty: the items are compared by their place
+  std::string sequence_key;
+  // '1' and "1" are the same value
+  bool ignore_quotes = false;
+};
+
+enum class yaml_change_kind { added, removed, changed };
+
+// One step of the way to an element: a key of a mapping, or the place of an item of an array
+// (-1: the end of the array)
+struct yaml_path_step {
+  bool b_index = false;
+  int n_index = -1;
+  std::string s_key;
+};
+
+/*! \brief One change between two documents: what, where, and cursors into both documents
+ *
+ *  yaml1.diff(yaml0) gives the changes from yaml0 (the old document) to yaml1 (the new one):
+ *  every element of the old document that is not in the new one (removed), every element of
+ *  the new one that is not in the old one (added), every value that is another one (changed).
+ *  The changes of one array go from its end to its beginning, so they can be applied one by
+ *  one — all of them, or the ones a user picked — and the places stay right.
+ *
+ *  `before` is a cursor into the old document (the element as it was; a null cursor for an
+ *  added element), `after` a cursor into the new one (the element as it is; a null cursor for
+ *  a removed one), `parent_in_new` the mapping (the array) the change is in, in the new
+ *  document. The cursors are valid as long as the documents live and are not restructured.
+ *
+ *  old.apply(change) makes the change in the old document: it goes to the element by its way
+ *  (steps_old), not by the cursor, so it works after other changes were applied too.
+ */
+struct yaml_change {
+  yaml_change_kind kind = yaml_change_kind::changed;
+  std::string path;                      // 'server/ports[1]' — the way to the element in the new document
+  std::vector<yaml_path_step> steps_old; // the way to the element in the old document
+  std::vector<yaml_path_step> steps_new; // the way to the element in the new document
+  yaml_cursor parent_in_new;
+  yaml_cursor before;
+  yaml_cursor after;
+
+  // '~ server/ports[1]: 6379 -> 6380', '+ ignore[2]: *.log', '- workdirs/old'
+  std::string to_string() const;
+};
+
+// The way to an element as text: the keys through a slash, an item of an array as [index]
+std::string yaml_path_to_string(const std::vector<yaml_path_step> &vSteps);
+
 class yaml : public yaml_logger {
 public:
   yaml();
@@ -396,7 +460,21 @@ public:
   bool save_to_file(const std::string &sFileName, std::string &sError);
   bool load_from_string(const std::string &sBufferName, const std::string &sBuffer, std::string &sError);
   bool save_to_string(std::string &sBuffer, std::string &sError);
+
+  // The changes from the old document to this one (issue #21): what was added, removed,
+  // changed — down to the values, the mappings by their keys, the arrays item by item (see
+  // yaml_diff_options). A diff with an empty document is the whole document, added
+  std::vector<yaml_change> diff(const yaml &old, const yaml_diff_options &options = yaml_diff_options()) const;
+  // Makes a change of a diff (got from this.diff(...) inverted: the diff of the new document
+  // against this one) in this document — the element is made, changed or removed, as the
+  // change says. The element of a change is found by its way in this document, so the changes
+  // of one diff can be applied one by one, in their order, all of them or some of them
+  bool apply(const yaml_change &change);
+  bool apply(const std::vector<yaml_change> &changes);
   yaml_node *get_root();
+  yaml_node *get_root() const {
+    return m_pRoot;
+  }
 
   yaml_cursor get_cursor() const;
   yaml_cursor find_array_element_where_has(const std::string &sKey, const std::string &sValue) const;

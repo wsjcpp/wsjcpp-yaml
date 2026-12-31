@@ -466,6 +466,54 @@ mapping two spaces deeper than its key, an array on the lines of its key, nothin
 
 the text as a double quoted scalar, with the escapes
 
+### the difference of two documents (diff, apply)
+
+What changed between two documents — every element added, removed or changed, down to the
+values, the mappings by their keys, the arrays item by item — and the changes made in the old
+document, all of them or the ones a user picked (issue #21):
+
+```cpp
+sea5kg::yaml yaml0; // what was read at the start
+sea5kg::parse(sText0, ...)
+sea5kg::yaml yaml1; // the file changed on the disk: read again
+sea5kg::parse(sText1, ...)
+
+std::vector<sea5kg::yaml_change> vChanges = yaml1.diff(yaml0); // what changed from yaml0 to yaml1
+for (size_t i = 0; i < vChanges.size(); i++) {
+  std::cout << i << ") " << vChanges[i].to_string() << std::endl; // "~ server/ports[1]: 6379 -> 6380"
+}
+// the user picks the changes: 0 2 5 ...
+yaml0.apply(vChanges[n]); // the change is made in the old document
+```
+
+**`std::vector<yaml_change> yaml::diff(const yaml &old, const yaml_diff_options &options) const;`**
+
+the changes from `old` to `this`. A diff with an empty document is the whole document, added —
+so a first reading is a diff too. The mappings are compared by their keys (the order of the keys
+is not a change), the values as they are (`"1"` and `1` are not the same value, unless
+`ignore_quotes`), the arrays item by item from the end to the beginning — so the changes can be
+applied one by one and the places stay right. `yaml_diff_options`: `sequences_as_sets` (the
+order of the items is not a change; what is added goes to the end), `sequence_key` (the items
+of a sequence of mappings are known by this key — an id, a name — and are compared by it, not
+by their place).
+
+**`yaml_change`**: `kind` (`added`, `removed`, `changed`), `path` (`server/ports[1]`, the way to
+the element in the new document), `to_string()` (`~ server/ports[1]: 6379 -> 6380`), and the
+cursors into both documents: `before` — the element as it was, in the old document (nothing for
+an added element); `after` — the element as it is, in the new document (nothing for a removed
+one); `parent_in_new` — the mapping (the array) the change is in, in the new document. The
+cursors are valid as long as the documents live and are not restructured.
+
+**`bool yaml::apply(const yaml_change &change);`**, **`bool yaml::apply(const std::vector<yaml_change> &changes);`**
+
+on the old document (`yaml0.apply(c)` for a change of `yaml1.diff(yaml0)`): the element is made,
+changed or removed as the change says. The element is found by its way in the old document
+(`steps_old`), not by the cursor — so the changes of one diff are applied in their order, all of
+them or some of them, and after other changes were applied. A value is set on the element itself
+(it keeps its comment and its place in the file); an element of another kind is replaced by a
+copy of the new one, with the way it is written (the quotes, a block scalar, a collection in
+brackets). An element that is not there is made, with the mappings (the arrays) on the way.
+
 ## What is read
 
 The block structure of YAML: mappings and sequences by the indentation, keys of any text

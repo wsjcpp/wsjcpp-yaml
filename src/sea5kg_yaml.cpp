@@ -1170,6 +1170,34 @@ bool yaml_node::append_element(yaml_node *pNode) {
   return true;
 }
 
+bool yaml_node::insert_element(int i, yaml_node *pNode) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
+    throw std::runtime_error(TAG + ": insert_element, Element must be array for " + this->get_for_log_format());
+  }
+  this->mark_flow_dirty(); // the collection is changed
+  pNode->m_pParent = this; // the array owns it from now on
+  if (!pNode->m_b_indent_set) {
+    pNode->default_indent();
+  }
+  // the place of the i-th item among the items (the lines that hold nothing are not items)
+  int nCounter = 0;
+  size_t n = 0;
+  while (n < m_vObjects.size()) {
+    if (!m_vObjects[n]->is_empty()) {
+      if (nCounter == i) {
+        break;
+      }
+      nCounter++;
+    }
+    n++;
+  }
+  if (i > nCounter) {
+    return false; // beyond the end of the array
+  }
+  m_vObjects.insert(m_vObjects.begin() + static_cast<long>(n), pNode);
+  return true;
+}
+
 bool yaml_node::append_element_value(const std::string &sValue, yaml_quotes nValueQuotes) {
   if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": append_element_value, Element must be array for " + this->get_for_log_format());
@@ -3788,6 +3816,578 @@ std::string to_string(const yaml_value &root) {
   }
   yaml_helpers::write_node(root, 0, sOut);
   return sOut;
+}
+
+// ---------------------------------------------------------------------
+// the difference of two documents (issue #21)
+
+namespace {
+
+// The value as one text: two values with the same text are the same value. A scalar is its
+// text with a mark of its quotes (unless they are ignored), a mapping is its pairs by key —
+// sorted, the order of the keys is not a change —, an array is its items in their order
+std::string diff_value_text(const yaml_value &v, bool bIgnoreQuotes) {
+  std::string sRet;
+  if (v.is_map()) {
+    std::vector<std::string> vPairs;
+    for (size_t i = 0; i < v.map.size(); i++) {
+      vPairs.push_back(
+        "k" + yaml_helpers::int_to_str(static_cast<int>(v.map[i].first.length())) + ":" + v.map[i].first +
+        diff_value_text(v.map[i].second, bIgnoreQuotes)
+      );
+    }
+    std::sort(vPairs.begin(), vPairs.end());
+    sRet = "{";
+    for (size_t i = 0; i < vPairs.size(); i++) {
+      sRet += vPairs[i];
+    }
+    return sRet + "}";
+  }
+  if (v.is_sequence()) {
+    sRet = "[";
+    for (size_t i = 0; i < v.seq.size(); i++) {
+      sRet += diff_value_text(v.seq[i], bIgnoreQuotes);
+    }
+    return sRet + "]";
+  }
+  sRet = (v.quoted && !bIgnoreQuotes) ? "s1:" : "s0:";
+  sRet += yaml_helpers::int_to_str(static_cast<int>(v.scalar.length())) + ":" + v.scalar;
+  return sRet;
+}
+
+bool diff_same_scalar(const yaml_value &a, const yaml_value &b, const yaml_diff_options &options) {
+  return a.scalar == b.scalar && (options.ignore_quotes || a.quoted == b.quoted);
+}
+
+struct DiffContext {
+  const yaml_diff_options *pOptions;
+  std::vector<yaml_change> *pChanges;
+  yaml_node *pOldRoot;
+  yaml_node *pNewRoot;
+};
+
+// The node the way leads to in the document (NULL when there is no such element)
+yaml_node *diff_node_at(yaml_node *pRoot, const std::vector<yaml_path_step> &vSteps) {
+  yaml_node *pNode = pRoot;
+  for (size_t i = 0; i < vSteps.size() && pNode != YAML_NULL; i++) {
+    const yaml_path_step &step = vSteps[i];
+    if (step.b_index) {
+      if (!pNode->is_array() || step.n_index < 0 || step.n_index >= pNode->get_length()) {
+        return YAML_NULL;
+      }
+      pNode = pNode->get_element(step.n_index);
+    } else {
+      if (!pNode->is_map() || !pNode->has_element(step.s_key)) {
+        return YAML_NULL;
+      }
+      pNode = pNode->get_element(step.s_key);
+    }
+  }
+  return pNode;
+}
+
+yaml_path_step diff_key_step(const std::string &sKey) {
+  yaml_path_step step;
+  step.b_index = false;
+  step.s_key = sKey;
+  return step;
+}
+
+yaml_path_step diff_index_step(int nIndex) {
+  yaml_path_step step;
+  step.b_index = true;
+  step.n_index = nIndex;
+  return step;
+}
+
+void diff_emit(
+  yaml_change_kind nKind,
+  const std::vector<yaml_path_step> &vOld,
+  const std::vector<yaml_path_step> &vNew,
+  const DiffContext &ctx
+) {
+  yaml_change change;
+  change.kind = nKind;
+  change.steps_old = vOld;
+  change.steps_new = vNew;
+  change.path = yaml_path_to_string(vNew);
+  if (nKind != yaml_change_kind::added) {
+    change.before = yaml_cursor(diff_node_at(ctx.pOldRoot, vOld));
+  }
+  if (nKind != yaml_change_kind::removed) {
+    change.after = yaml_cursor(diff_node_at(ctx.pNewRoot, vNew));
+  }
+  std::vector<yaml_path_step> vParent = vNew;
+  if (!vParent.empty()) {
+    vParent.pop_back();
+    change.parent_in_new = yaml_cursor(diff_node_at(ctx.pNewRoot, vParent)); // the whole document has no parent
+  }
+  ctx.pChanges->push_back(change);
+}
+
+void diff_values(
+  const yaml_value &a,
+  const yaml_value &b,
+  std::vector<yaml_path_step> &vOld,
+  std::vector<yaml_path_step> &vNew,
+  const DiffContext &ctx
+);
+
+// The changes of an array go from its end to its beginning: so they can be applied one by one
+// and the places stay right (what is applied does not move what is still to be applied)
+void diff_sequences(
+  const yaml_value &a,
+  const yaml_value &b,
+  std::vector<yaml_path_step> &vOld,
+  std::vector<yaml_path_step> &vNew,
+  const DiffContext &ctx
+) {
+  int n = static_cast<int>(a.seq.size());
+  int m = static_cast<int>(b.seq.size());
+  const yaml_diff_options &options = *ctx.pOptions;
+  if (options.sequences_as_sets) {
+    // an item that is in both is not a change; what is added goes to the end of the old array
+    std::map<std::string, int> mOldCounts;
+    std::map<std::string, int> mNewCounts;
+    for (int i = 0; i < n; i++) {
+      mOldCounts[diff_value_text(a.seq[i], options.ignore_quotes)]++;
+    }
+    for (int j = 0; j < m; j++) {
+      mNewCounts[diff_value_text(b.seq[j], options.ignore_quotes)]++;
+    }
+    for (int j = m - 1; j >= 0; j--) {
+      std::string sText = diff_value_text(b.seq[j], options.ignore_quotes);
+      if (mOldCounts[sText] > 0) {
+        mOldCounts[sText]--;
+        continue;
+      }
+      vOld.push_back(diff_index_step(-1));
+      vNew.push_back(diff_index_step(j));
+      diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+      vOld.pop_back();
+      vNew.pop_back();
+    }
+    for (int i = n - 1; i >= 0; i--) {
+      std::string sText = diff_value_text(a.seq[i], options.ignore_quotes);
+      if (mNewCounts[sText] > 0) {
+        mNewCounts[sText]--;
+        continue;
+      }
+      vOld.push_back(diff_index_step(i));
+      vNew.push_back(diff_index_step(i));
+      diff_emit(yaml_change_kind::removed, vOld, vNew, ctx);
+      vOld.pop_back();
+      vNew.pop_back();
+    }
+    return;
+  }
+  // the items are known by a key (an id, a name): compared by it, not by their place
+  if (!options.sequence_key.empty()) {
+    bool bKeyed = true;
+    std::map<std::string, int> mOld;
+    std::map<std::string, int> mNew;
+    for (int i = 0; i < n && bKeyed; i++) {
+      const yaml_value *pKey = a.seq[i].is_map() ? a.seq[i].find(options.sequence_key) : YAML_NULL;
+      bKeyed = pKey != YAML_NULL && pKey->is_scalar() && mOld.count(diff_value_text(*pKey, options.ignore_quotes)) == 0;
+      if (bKeyed) {
+        mOld[diff_value_text(*pKey, options.ignore_quotes)] = i;
+      }
+    }
+    for (int j = 0; j < m && bKeyed; j++) {
+      const yaml_value *pKey = b.seq[j].is_map() ? b.seq[j].find(options.sequence_key) : YAML_NULL;
+      bKeyed = pKey != YAML_NULL && pKey->is_scalar() && mNew.count(diff_value_text(*pKey, options.ignore_quotes)) == 0;
+      if (bKeyed) {
+        mNew[diff_value_text(*pKey, options.ignore_quotes)] = j;
+      }
+    }
+    if (bKeyed) {
+      for (int i = n - 1; i >= 0; i--) {
+        const yaml_value &pKey = *a.seq[i].find(options.sequence_key);
+        std::map<std::string, int>::iterator it = mNew.find(diff_value_text(pKey, options.ignore_quotes));
+        vOld.push_back(diff_index_step(i));
+        vNew.push_back(diff_index_step(it != mNew.end() ? it->second : i));
+        if (it != mNew.end()) {
+          diff_values(a.seq[i], b.seq[it->second], vOld, vNew, ctx);
+        } else {
+          diff_emit(yaml_change_kind::removed, vOld, vNew, ctx);
+        }
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+      for (int j = m - 1; j >= 0; j--) {
+        const yaml_value &pKey = *b.seq[j].find(options.sequence_key);
+        if (mOld.count(diff_value_text(pKey, options.ignore_quotes)) > 0) {
+          continue;
+        }
+        vOld.push_back(diff_index_step(j));
+        vNew.push_back(diff_index_step(j));
+        diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+      return;
+    }
+  }
+  // by their place: the longest common subsequence of the items; between two items that are
+  // in both arrays the removed and the added items are paired as changed, when they are as many
+  if (static_cast<long>(n) * static_cast<long>(m) > 4000000) {
+    // too many items for the table: the items are compared place by place
+    for (int i = (n > m ? n : m) - 1; i >= 0; i--) {
+      vOld.push_back(diff_index_step(i));
+      vNew.push_back(diff_index_step(i));
+      if (i < n && i < m) {
+        diff_values(a.seq[i], b.seq[i], vOld, vNew, ctx);
+      } else if (i < n) {
+        diff_emit(yaml_change_kind::removed, vOld, vNew, ctx);
+      } else {
+        diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+      }
+      vOld.pop_back();
+      vNew.pop_back();
+    }
+    return;
+  }
+  std::vector<std::vector<int>> vTable(n + 1, std::vector<int>(m + 1, 0));
+  for (int i = 1; i <= n; i++) {
+    for (int j = 1; j <= m; j++) {
+      vTable[i][j] =
+        diff_value_text(a.seq[i - 1], options.ignore_quotes) == diff_value_text(b.seq[j - 1], options.ignore_quotes)
+          ? vTable[i - 1][j - 1] + 1
+          : (vTable[i - 1][j] >= vTable[i][j - 1] ? vTable[i - 1][j] : vTable[i][j - 1]);
+    }
+  }
+  std::vector<int> vGapOld; // the items of the old array between two common ones (from the end)
+  std::vector<int> vGapNew;
+  // The items of the gap are written out — paired as changed when they are as many. The
+  // changes go from the end of the array to its beginning, so they can be applied one by one
+  // and the places stay right: what is applied does not move what is still to be applied.
+  // A removed item is named by its place in the old array (the part of the old array before
+  // the gap is still untouched when it is applied); an added one is put right after that
+  // part — iCurrent is how long the part is when the gap is reached, without the removed items
+  auto flushGap = [&](int iCurrent) {
+    if (vGapOld.size() == vGapNew.size()) {
+      for (size_t t = 0; t < vGapOld.size(); t++) {
+        vOld.push_back(diff_index_step(vGapOld[t]));
+        vNew.push_back(diff_index_step(vGapNew[t]));
+        diff_values(a.seq[vGapOld[t]], b.seq[vGapNew[t]], vOld, vNew, ctx);
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+    } else {
+      for (size_t t = 0; t < vGapOld.size(); t++) {
+        vOld.push_back(diff_index_step(vGapOld[t]));
+        vNew.push_back(diff_index_step(vGapOld[t]));
+        diff_emit(yaml_change_kind::removed, vOld, vNew, ctx);
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+      int iGap = vGapOld.empty() ? iCurrent : vGapOld.back();
+      for (size_t t = 0; t < vGapNew.size(); t++) {
+        vOld.push_back(diff_index_step(iGap));
+        vNew.push_back(diff_index_step(vGapNew[t]));
+        diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+    }
+    vGapOld.clear();
+    vGapNew.clear();
+  };
+  int i = n;
+  int j = m;
+  while (i > 0 || j > 0) {
+    if (i > 0 && j > 0 &&
+        diff_value_text(a.seq[i - 1], options.ignore_quotes) == diff_value_text(b.seq[j - 1], options.ignore_quotes)) {
+      flushGap(i);
+      i--;
+      j--;
+    } else if (j > 0 && (i == 0 || vTable[i][j - 1] >= vTable[i - 1][j])) {
+      vGapNew.push_back(j - 1);
+      j--;
+    } else {
+      vGapOld.push_back(i - 1);
+      i--;
+    }
+  }
+  flushGap(i);
+}
+
+void diff_values(
+  const yaml_value &a,
+  const yaml_value &b,
+  std::vector<yaml_path_step> &vOld,
+  std::vector<yaml_path_step> &vNew,
+  const DiffContext &ctx
+) {
+  if (a.is_map() && b.is_map()) {
+    for (size_t i = 0; i < a.map.size(); i++) {
+      const yaml_value *pb = b.find(a.map[i].first);
+      vOld.push_back(diff_key_step(a.map[i].first));
+      vNew.push_back(diff_key_step(a.map[i].first));
+      if (pb != YAML_NULL) {
+        diff_values(a.map[i].second, *pb, vOld, vNew, ctx);
+      } else {
+        diff_emit(yaml_change_kind::removed, vOld, vNew, ctx);
+      }
+      vOld.pop_back();
+      vNew.pop_back();
+    }
+    for (size_t i = 0; i < b.map.size(); i++) {
+      if (a.find(b.map[i].first) == YAML_NULL) {
+        vOld.push_back(diff_key_step(b.map[i].first));
+        vNew.push_back(diff_key_step(b.map[i].first));
+        diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+        vOld.pop_back();
+        vNew.pop_back();
+      }
+    }
+    return;
+  }
+  if (a.is_sequence() && b.is_sequence()) {
+    diff_sequences(a, b, vOld, vNew, ctx);
+    return;
+  }
+  if (a.is_scalar() && b.is_scalar()) {
+    if (!diff_same_scalar(a, b, *ctx.pOptions)) {
+      diff_emit(yaml_change_kind::changed, vOld, vNew, ctx);
+    }
+    return;
+  }
+  // a value of another kind: a scalar where a collection was, a mapping where an array was
+  diff_emit(yaml_change_kind::changed, vOld, vNew, ctx);
+}
+
+// The element of a cursor as text for a message: a scalar with the marks of its quotes (a
+// line break in it is escaped), a collection by its content — the first elements only
+std::string diff_describe(const yaml_cursor &cursor, int nDepth) {
+  yaml_node *pNode = cursor.node();
+  if (pNode == YAML_NULL) {
+    return "<none>";
+  }
+  if (pNode->is_undefined()) {
+    return "<nothing>";
+  }
+  if (pNode->is_value()) {
+    const std::string &sValue = pNode->get_value();
+    bool bControl = false;
+    for (size_t i = 0; i < sValue.length(); i++) {
+      bControl = bControl || static_cast<unsigned char>(sValue[i]) < 0x20;
+    }
+    if (pNode->get_value_quotes() == SEA5KG_YAML_QUOTES_DOUBLE || bControl) {
+      return quote(sValue);
+    }
+    if (pNode->get_value_quotes() == SEA5KG_YAML_QUOTES_SINGLE) {
+      return "'" + sValue + "'";
+    }
+    return sValue.empty() ? "<empty>" : sValue;
+  }
+  if (nDepth >= 2) {
+    return pNode->is_map() ? "{…}" : "[…]";
+  }
+  std::string sRet = pNode->is_map() ? "{" : "[";
+  if (pNode->is_map()) {
+    std::vector<std::string> vKeys = pNode->get_keys();
+    for (size_t i = 0; i < vKeys.size() && i < 5; i++) {
+      sRet +=
+        (i > 0 ? ", " : "") + vKeys[i] + ": " + diff_describe(yaml_cursor(pNode->get_element(vKeys[i])), nDepth + 1);
+    }
+    if (vKeys.size() > 5) {
+      sRet += ", …";
+    }
+  } else {
+    for (int i = 0; i < pNode->get_length() && i < 5; i++) {
+      sRet += (i > 0 ? ", " : "") + diff_describe(yaml_cursor(pNode->get_element(i)), nDepth + 1);
+    }
+    if (pNode->get_length() > 5) {
+      sRet += ", …";
+    }
+  }
+  return sRet + (pNode->is_map() ? "}" : "]");
+}
+
+} // namespace
+
+std::string yaml_path_to_string(const std::vector<yaml_path_step> &vSteps) {
+  std::string sRet;
+  for (size_t i = 0; i < vSteps.size(); i++) {
+    const yaml_path_step &step = vSteps[i];
+    if (step.b_index) {
+      sRet += step.n_index < 0 ? "[end]" : "[" + yaml_helpers::int_to_str(step.n_index) + "]";
+    } else {
+      const std::string &sKey = step.s_key;
+      bool bQuote = sKey.empty() || sKey[0] == ' ' || sKey[sKey.length() - 1] == ' ' ||
+                    sKey.find_first_of("/[]{}:,") != std::string::npos || sKey.find(": ") != std::string::npos ||
+                    sKey.find(" #") != std::string::npos;
+      if (!sRet.empty()) {
+        sRet += "/";
+      }
+      sRet += bQuote ? quote(sKey) : sKey;
+    }
+  }
+  return sRet;
+}
+
+std::string yaml_change::to_string() const {
+  std::string sWhat = path.empty() ? "(the document)" : path;
+  switch (kind) {
+  case yaml_change_kind::added:
+    return "+ " + sWhat + ": " + diff_describe(after, 0);
+  case yaml_change_kind::removed:
+    return "- " + sWhat + ": " + diff_describe(before, 0);
+  case yaml_change_kind::changed:
+    return "~ " + sWhat + ": " + diff_describe(before, 0) + " -> " + diff_describe(after, 0);
+  }
+  return sWhat;
+}
+
+std::vector<yaml_change> yaml::diff(const yaml &old, const yaml_diff_options &options) const {
+  std::vector<yaml_change> vChanges;
+  yaml_value a;
+  yaml_value b;
+  yaml_helpers::node_to_value(old.get_root(), a);
+  yaml_helpers::node_to_value(this->get_root(), b);
+  DiffContext ctx;
+  ctx.pOptions = &options;
+  ctx.pChanges = &vChanges;
+  ctx.pOldRoot = old.get_root();
+  ctx.pNewRoot = this->get_root();
+  std::vector<yaml_path_step> vOld;
+  std::vector<yaml_path_step> vNew;
+  bool bOldEmpty = (a.is_map() && a.map.empty()) || (a.is_sequence() && a.seq.empty());
+  bool bNewEmpty = (b.is_map() && b.map.empty()) || (b.is_sequence() && b.seq.empty());
+  if (bOldEmpty && !bNewEmpty) {
+    // the old document is empty: the whole of the new one is added (a first reading is a diff
+    // with nothing)
+    diff_emit(yaml_change_kind::added, vOld, vNew, ctx);
+    return vChanges;
+  }
+  diff_values(a, b, vOld, vNew, ctx);
+  return vChanges;
+}
+
+bool yaml::apply(const std::vector<yaml_change> &changes) {
+  bool bOk = true;
+  for (size_t i = 0; i < changes.size(); i++) {
+    if (!this->apply(changes[i])) {
+      bOk = false;
+    }
+  }
+  return bOk;
+}
+
+bool yaml::apply(const yaml_change &change) {
+  // the mapping (the array) the element is in, by its way in this document: the mappings (the
+  // arrays) on the way that are not there yet are made
+  yaml_node *pParent = m_pRoot;
+  for (size_t i = 0; i + 1 < change.steps_old.size(); i++) {
+    const yaml_path_step &step = change.steps_old[i];
+    const yaml_path_step &next = change.steps_old[i + 1];
+    if (pParent->is_undefined()) {
+      if (next.b_index) {
+        pParent->do_array();
+      } else {
+        pParent->do_map();
+      }
+    }
+    if (step.b_index) {
+      if (!pParent->is_array()) {
+        return false;
+      }
+      if (step.n_index < pParent->get_length()) {
+        pParent = pParent->get_element(step.n_index);
+      } else if (step.n_index == pParent->get_length()) {
+        yaml_node *pItem = new yaml_node(
+          pParent, this, yaml_place_in_file(), next.b_index ? SEA5KG_YAML_NODE_ARRAY : SEA5KG_YAML_NODE_MAP
+        );
+        pParent->append_element(pItem);
+        pParent = pItem;
+      } else {
+        return false;
+      }
+    } else {
+      if (!pParent->is_map()) {
+        return false;
+      }
+      if (pParent->has_element(step.s_key)) {
+        pParent = pParent->get_element(step.s_key);
+      } else {
+        yaml_node *pItem = new yaml_node(
+          pParent, this, yaml_place_in_file(), next.b_index ? SEA5KG_YAML_NODE_ARRAY : SEA5KG_YAML_NODE_MAP
+        );
+        pParent->set_element(step.s_key, pItem);
+        pParent = pItem;
+      }
+    }
+  }
+  if (change.steps_old.empty()) {
+    // the whole document: the root becomes the root of the new document
+    yaml_node *pNewRoot = change.after.node();
+    if (pNewRoot == YAML_NULL || change.kind != yaml_change_kind::added) {
+      return false;
+    }
+    delete m_pRoot;
+    m_pRoot = pNewRoot->clone(YAML_NULL);
+    m_bStartMarker = false;
+    m_bEndMarker = false;
+    return true;
+  }
+  const yaml_path_step &last = change.steps_old.back();
+  yaml_node *pAfter = change.after.node();
+  if (change.kind == yaml_change_kind::removed) {
+    if (last.b_index) {
+      return pParent->is_array() && last.n_index >= 0 && last.n_index < pParent->get_length() &&
+             pParent->remove_element(last.n_index);
+    }
+    return pParent->is_map() && pParent->has_element(last.s_key) && pParent->remove_element(last.s_key);
+  }
+  if (pAfter == YAML_NULL) {
+    return false;
+  }
+  if (change.kind == yaml_change_kind::added) {
+    yaml_node *pCopy = pAfter->clone(pParent);
+    if (last.b_index) {
+      if (!pParent->is_array()) {
+        delete pCopy;
+        return false;
+      }
+      if (last.n_index < 0) {
+        return pParent->append_element(pCopy);
+      }
+      if (!pParent->insert_element(last.n_index, pCopy)) {
+        delete pCopy;
+        return false;
+      }
+      return true;
+    }
+    if (!pParent->is_map()) {
+      delete pCopy;
+      return false;
+    }
+    return pParent->set_element(last.s_key, pCopy);
+  }
+  // changed: the value is set on the element itself when both are values (the element keeps
+  // its place in the file, its comment); else the element is replaced by a copy of the new one
+  yaml_node *pBefore = YAML_NULL;
+  if (last.b_index) {
+    if (pParent->is_array() && last.n_index >= 0 && last.n_index < pParent->get_length()) {
+      pBefore = pParent->get_element(last.n_index);
+    }
+  } else if (pParent->is_map() && pParent->has_element(last.s_key)) {
+    pBefore = pParent->get_element(last.s_key);
+  }
+  if (pBefore == YAML_NULL) {
+    return false;
+  }
+  if (pBefore->is_value() && pAfter->is_value()) {
+    pBefore->set_value_with_quotes(pAfter->get_value(), pAfter->get_value_quotes());
+    return true;
+  }
+  yaml_node *pCopy = pAfter->clone(pParent);
+  if (last.b_index) {
+    pParent->remove_element(last.n_index);
+    return pParent->insert_element(last.n_index, pCopy);
+  }
+  return pParent->set_element(last.s_key, pCopy);
 }
 
 } // namespace sea5kg
