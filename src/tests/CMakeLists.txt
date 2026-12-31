@@ -31,19 +31,19 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY tests)
 list (APPEND TEST_YAML_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/../sea5kg_yaml.cpp")
 
 foreach(_TEST ${ALL_TESTS})
-    get_filename_component(TESTNAME ${_TEST} NAME_WE)
-    add_executable(${TESTNAME}
+    get_filename_component(TEST_NAME ${_TEST} NAME_WE)
+    add_executable(${TEST_NAME}
         ${_TEST}
         ${TEST_YAML_SOURCES}
     )
-    target_link_libraries(${TESTNAME} -lpthread ${WSJCPP_LIBRARIES})
+    target_link_libraries(${TEST_NAME} -lpthread ${SEA5KG_YAML_LIBRARIES})
 
     add_test(
-      NAME ${TESTNAME}
-      COMMAND $<TARGET_FILE:${TESTNAME}>
+      NAME ${TEST_NAME}
+      COMMAND $<TARGET_FILE:${TEST_NAME}>
     )
     message(${CMAKE_CURRENT_BINARY_DIR}/tests)
-    set_target_properties (${TESTNAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY tests)
+    set_target_properties (${TEST_NAME} PROPERTIES RUNTIME_OUTPUT_DIRECTORY tests)
 endforeach()
 
 # A header of the build directory with the list of the files of a directory of data: an array

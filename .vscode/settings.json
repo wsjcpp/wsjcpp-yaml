@@ -71,7 +71,10 @@
     "cSpell.words": [
         "cerr",
         "cout",
+        "endforeach",
+        "endfunction",
         "endl",
+        "lpthread",
         "pyyaml",
         "wsjcpp"
     ]

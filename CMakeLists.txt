@@ -31,27 +31,27 @@ set(EXECUTABLE_OUTPUT_PATH ${sea5kg-yaml_SOURCE_DIR})
 
 # Sources
 
-set (WSJCPP_LIBRARIES "")
-set (WSJCPP_INCLUDE_DIRS "")
-set (WSJCPP_SOURCES "")
+set (SEA5KG_YAML_LIBRARIES "")
+set (SEA5KG_YAML_INCLUDE_DIRS "")
+set (SEA5KG_YAML_SOURCES "")
 
 # include header dirs
-list (APPEND WSJCPP_INCLUDE_DIRS "src")
+list (APPEND SEA5KG_YAML_INCLUDE_DIRS "src")
 
-list (APPEND WSJCPP_SOURCES "src/sea5kg_yaml.h")
-list (APPEND WSJCPP_SOURCES "src/sea5kg_yaml.cpp")
-list (APPEND WSJCPP_SOURCES "src/main.cpp")
-list (APPEND WSJCPP_SOURCES "src/examples/example_iterate_array.cpp")
-list (APPEND WSJCPP_SOURCES "src/examples/example_operators.cpp")
+list (APPEND SEA5KG_YAML_SOURCES "src/sea5kg_yaml.h")
+list (APPEND SEA5KG_YAML_SOURCES "src/sea5kg_yaml.cpp")
+list (APPEND SEA5KG_YAML_SOURCES "src/main.cpp")
+list (APPEND SEA5KG_YAML_SOURCES "src/examples/example_iterate_array.cpp")
+list (APPEND SEA5KG_YAML_SOURCES "src/examples/example_operators.cpp")
 
-include_directories(${WSJCPP_INCLUDE_DIRS})
+include_directories(${SEA5KG_YAML_INCLUDE_DIRS})
 
-add_executable ("sea5kg-yaml" ${WSJCPP_SOURCES})
+add_executable ("sea5kg-yaml" ${SEA5KG_YAML_SOURCES})
 
 if(WIN32)
-    target_link_libraries("sea5kg-yaml" ${WSJCPP_LIBRARIES} )
+    target_link_libraries("sea5kg-yaml" ${SEA5KG_YAML_LIBRARIES} )
 else()
-    target_link_libraries("sea5kg-yaml" -lpthread ${WSJCPP_LIBRARIES} )
+    target_link_libraries("sea5kg-yaml" -lpthread ${SEA5KG_YAML_LIBRARIES} )
 endif()
 
 install(

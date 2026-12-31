@@ -239,7 +239,7 @@ private:
 
 class yaml_cursor {
 public:
-  yaml_cursor(yaml_node *pCurrentNode);
+  yaml_cursor(yaml_node *current_node);
   yaml_cursor();
   ~yaml_cursor();
   bool is_null() const; // null or undefined
@@ -387,8 +387,6 @@ private:
   // as '{}' in the file is '{}' again (an empty document is nothing)
   std::string documentText();
 
-  // TODO replace to WsjcppCore::split()
-  std::vector<std::string> splitToLines(const std::string &sBuffer);
   bool parse(const std::string &sFileName, const std::string &sBuffer, std::string &sError);
 
   yaml_node *m_pRoot;
