@@ -159,6 +159,9 @@ public:
   bool is_array();
   int get_length();
   yaml_node *get_element(int i);
+  // The first mapping in the array whose sKey has the scalar text sValue, or NULL.
+  // Missing keys, null values and collections do not match.
+  yaml_node *find_array_element_where_has(const std::string &sKey, const std::string &sValue);
   bool append_element(yaml_node *pItem);
   bool append_element_value(const std::string &sValue, yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE);
   // a new mapping (a new array) as the last item of the array
@@ -255,6 +258,8 @@ public:
   // array
   bool is_array() const;
   size_t size() const;
+  // A cursor on the matching mapping, or a null cursor without a pending element.
+  yaml_cursor find_array_element_where_has(const std::string &sKey, const std::string &sValue) const;
   // yaml_cursor &push(const std::string &sVal);
   // yaml_cursor &push(int nVal);
   // yaml_cursor &push(bool bVal);
@@ -349,6 +354,7 @@ public:
   yaml_node *get_root();
 
   yaml_cursor get_cursor() const;
+  yaml_cursor find_array_element_where_has(const std::string &sKey, const std::string &sValue) const;
   yaml_cursor operator[](int idx) const;
   yaml_cursor operator[](const std::string &sName) const;
 

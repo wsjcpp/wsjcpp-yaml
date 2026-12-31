@@ -147,6 +147,42 @@ int main() {
     "same_indent: an array on a deeper indent than its key"
   );
 
+  // Find the first mapping with a given key and value, even in a mixed array (issue #42).
+  {
+    sea5kg::yaml files;
+    loadYaml(files, "- filepath: a.cpp\n- filepath: b.cpp\n", "root array");
+    check(files.find_array_element_where_has("filepath", "b.cpp").node() == files[1].node(), "a root array");
+  }
+  {
+    sea5kg::yaml files;
+    loadYaml(files, R"YAML(files:
+  - plain
+  - other: src/main.cpp
+  - filepath:
+      name: src/main.cpp
+  # two entries with the same path
+  - filepath: 'src/main.cpp'
+    version: 1
+  - filepath: src/main.cpp
+    version: 2
+  - filepath: ''
+  - filepath: null
+empty: []
+)YAML", "files");
+    const sea5kg::yaml_cursor items = files["files"];
+    sea5kg::yaml_cursor found = items.find_array_element_where_has("filepath", "src/main.cpp");
+    check(found["version"].val_int() == 1, "the first matching mapping, with quotes removed");
+    found["version"] = 3;
+    check(items[3]["version"].val_int() == 3, "the cursor refers to the mapping in the document");
+    check(items.find_array_element_where_has("filepath", "").node() == items[5].node(), "an empty string matches");
+    check(items.find_array_element_where_has("filepath", "null").is_null(), "a null value has no text to match");
+    check(items.find_array_element_where_has("filepath", "main.cpp").is_null(), "no partial matches");
+    check(files["empty"].find_array_element_where_has("filepath", "").is_null(), "an empty array");
+    check(files["missing"].find_array_element_where_has("filepath", "").is_null(), "a missing array");
+    check(files.get_root()->find_array_element_where_has("filepath", "") == NULL, "a mapping is not an array");
+    check(!files.get_root()->has_element("missing") && items.size() == 7, "a lookup adds no elements");
+  }
+
   // written back and read again, the document is the same; written back once more, the text
   // does not change (the writer puts an array in an array on the lines a little differently)
   std::string sWritten;

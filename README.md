@@ -156,6 +156,10 @@ return root node
 
 return cursor (for walk by yaml tree)
 
+**`yaml_cursor find_array_element_where_has(const std::string &sKey, const std::string &sValue) const;`**
+
+Search a root array just as `get_cursor().find_array_element_where_has(sKey, sValue)` does.
+
 **`yaml_cursor operator[](int idx) const;`**
 
 return cursor if current element is array else will be error
@@ -252,6 +256,19 @@ return `true` if node is a array
 **`size_t size() const;`**
 
 return size of array if node is a array
+
+**`yaml_cursor find_array_element_where_has(const std::string &sKey, const std::string &sValue) const;`**
+
+Find the first mapping in an array with the given key and exact scalar text. Quotes are
+ignored. Missing keys, null values and collections are skipped. A miss or a lookup outside
+an array returns a null cursor and leaves the document unchanged.
+
+```cpp
+sea5kg::yaml_cursor file = yaml["files"].find_array_element_where_has("filepath", "src/main.cpp");
+if (!file.is_null()) {
+  file["version"] = 3;
+}
+```
 
 **`bool is_map() const;`**
 
@@ -352,6 +369,10 @@ document of 18000 elements is read in a fraction of a second and every element i
 
 the element with the name, or `NULL` when there is none — and when the node is not a mapping
 (`get_element` throws in both cases)
+
+**`yaml_node *find_array_element_where_has(const std::string &sKey, const std::string &sValue);`**
+
+The same lookup as on a cursor. Returns the matching mapping owned by the array, or `NULL`.
 
 **`bool is_null();`**
 
