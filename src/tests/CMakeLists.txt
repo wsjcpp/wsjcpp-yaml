@@ -71,11 +71,11 @@ endfunction()
 # of it and writes the results into a directory of the build, where oracle.py compares them
 # with what PyYAML reads in the originals (see data/corpus/README.md)
 wsjcpp_yaml_list_files(corpus "the files of the corpus" CORPUS_FILES test_corpus_files.h)
-set(WSJCPP_YAML_CORPUS_RESULTS_DIR "${CMAKE_CURRENT_BINARY_DIR}/corpus-results")
-file(MAKE_DIRECTORY "${WSJCPP_YAML_CORPUS_RESULTS_DIR}")
+set(SEA5KG_YAML_CORPUS_RESULTS_DIR "${CMAKE_CURRENT_BINARY_DIR}/corpus-results")
+file(MAKE_DIRECTORY "${SEA5KG_YAML_CORPUS_RESULTS_DIR}")
 target_include_directories(test_corpus PRIVATE "${CMAKE_CURRENT_BINARY_DIR}")
 target_compile_definitions(test_corpus PRIVATE
-    WSJCPP_YAML_CORPUS_RESULTS_DIR="${WSJCPP_YAML_CORPUS_RESULTS_DIR}"
+    SEA5KG_YAML_CORPUS_RESULTS_DIR="${SEA5KG_YAML_CORPUS_RESULTS_DIR}"
 )
 
 # The files that work (data/fixed): test_fixed reads every one and compares what the library

@@ -42,7 +42,7 @@ int main() {
   pArrSome->appendElementValue("1234"); // a string that looks like a number: it stays a string
   sea5kg::yaml_place_in_file placeInFile;
   sea5kg::yaml_node *pItemMap =
-    new sea5kg::yaml_node(pArrSome, &yml, placeInFile, sea5kg::WSJCPP_YAML_NODE_MAP);
+    new sea5kg::yaml_node(pArrSome, &yml, placeInFile, sea5kg::SEA5KG_YAML_NODE_MAP);
   pItemMap->set_comment("some comment for a map"); // why not work ????
   pArrSome->appendElement(pItemMap);
   pItemMap->setElementValue("p4", "val4");

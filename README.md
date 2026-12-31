@@ -375,7 +375,7 @@ a deep copy of the node with its children, as a child of `pParent`
 
 a new mapping (a new array) as the last item of an array
 
-**`void setValue(const std::string &sValue, wsjcpp::yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE);`**
+**`void setValue(const std::string &sValue, wsjcpp::yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);`**
 
 the value is written so that it is read back as this text: when it looks like a number, like
 `null` or like a boolean (`yes`, `no`, `on`, `off`, `y`, `n` too — YAML 1.1), when it starts

@@ -429,8 +429,8 @@ yaml_node::yaml_node(
   m_placeInFile.setLine(placeInFile.getLine());
   m_placeInFile.setNumberOfLine(placeInFile.getNumberOfLine());
   m_nItemType = nItemType;
-  m_nValueQuotes = WSJCPP_YAML_QUOTES_NONE;
-  m_nNameQuotes = WSJCPP_YAML_QUOTES_NONE;
+  m_nValueQuotes = SEA5KG_YAML_QUOTES_NONE;
+  m_nNameQuotes = SEA5KG_YAML_QUOTES_NONE;
   m_sSpacesBeforeComment = " ";
   m_b_indent_set = false;
   this->default_indent(); // a node made by code: two spaces deeper than the node it is attached to
@@ -465,16 +465,16 @@ void yaml_node::set_comment_spacing(const std::string &sSpaces) {
 }
 
 void yaml_node::set_comment(const std::string &sComment) {
-  m_sComment = sComment;
+  m_comment = sComment;
 }
 
 std::string yaml_node::get_comment() {
-  return m_sComment;
+  return m_comment;
 }
 
 void yaml_node::set_name(const std::string &sName, yaml_quotes nNameQuotes) {
-  if (nNameQuotes == WSJCPP_YAML_QUOTES_NONE && this->made_by_code() && wsjcpp_yaml_needs_quotes(sName)) {
-    nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE; // a name made by code that can not stand as it is
+  if (nNameQuotes == SEA5KG_YAML_QUOTES_NONE && this->made_by_code() && wsjcpp_yaml_needs_quotes(sName)) {
+    nNameQuotes = SEA5KG_YAML_QUOTES_DOUBLE; // a name made by code that can not stand as it is
   }
   // an element of a map that is renamed: the index of the map must learn the new name
   if (m_pParent != WSJCPP_NULL && m_pParent->is_map() && m_sName != sName && m_pParent->m_mapIndex.count(m_sName) > 0) {
@@ -486,7 +486,7 @@ void yaml_node::set_name(const std::string &sName, yaml_quotes nNameQuotes) {
   m_sName = sName;
   if (m_sName.find('\n') != std::string::npos) {
     // automaticly set quotes double for escaping
-    nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+    nNameQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
   }
   m_nNameQuotes = nNameQuotes;
 }
@@ -500,58 +500,58 @@ yaml_quotes yaml_node::get_name_quotes() {
 }
 
 bool yaml_node::isEmpty() {
-  return m_nItemType == WSJCPP_YAML_NODE_EMPTY;
+  return m_nItemType == SEA5KG_YAML_NODE_EMPTY;
 }
 
 void yaml_node::doEmpty() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_EMPTY;
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_EMPTY;
   } else {
     throw std::runtime_error(TAG + ": Element already defined as '" + this->getNodeTypeAsString() + "'");
   }
 }
 
 bool yaml_node::is_undefined() {
-  return m_nItemType == WSJCPP_YAML_NODE_UNDEFINED;
+  return m_nItemType == SEA5KG_YAML_NODE_UNDEFINED;
 }
 
 void yaml_node::do_array() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_ARRAY;
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_ARRAY;
   } else {
     throw std::runtime_error(TAG + ": Element already defined as '" + this->getNodeTypeAsString() + "'");
   }
 }
 
 void yaml_node::do_map() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_MAP;
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_MAP;
   } else {
     throw std::runtime_error(TAG + ": Element already defined as '" + this->getNodeTypeAsString() + "'");
   }
 }
 
 void yaml_node::do_value() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_VALUE;
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_VALUE;
   } else {
     throw std::runtime_error(TAG + ": Element already defined as '" + this->getNodeTypeAsString() + "'");
   }
 }
 
 bool yaml_node::is_map() {
-  return m_nItemType == WSJCPP_YAML_NODE_MAP;
+  return m_nItemType == SEA5KG_YAML_NODE_MAP;
 }
 
 bool yaml_node::has_element(const std::string &sName) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": has_element('" + sName + "'): Element must be map");
   }
   return m_mapIndex.find(sName) != m_mapIndex.end();
 }
 
 yaml_node *yaml_node::get_element(const std::string &sName) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": get_element (" + sName + "): Element must be map " + this->getForLogFormat());
   }
   std::unordered_map<std::string, size_t>::iterator it = m_mapIndex.find(sName);
@@ -563,7 +563,7 @@ yaml_node *yaml_node::get_element(const std::string &sName) {
 }
 
 yaml_node *yaml_node::find_element(const std::string &sName) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     return WSJCPP_NULL;
   }
   std::unordered_map<std::string, size_t>::iterator it = m_mapIndex.find(sName);
@@ -580,10 +580,10 @@ void yaml_node::rebuildIndex() {
 }
 
 bool yaml_node::is_null() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
     return true;
   }
-  if (m_nItemType != WSJCPP_YAML_NODE_VALUE || m_nValueQuotes != WSJCPP_YAML_QUOTES_NONE) {
+  if (m_nItemType != SEA5KG_YAML_NODE_VALUE || m_nValueQuotes != SEA5KG_YAML_QUOTES_NONE) {
     return false;
   }
   // null is written as null, Null or NULL (and as ~)
@@ -597,7 +597,7 @@ bool yaml_node::is_int64() {
 
 bool yaml_node::val_int64(long long &nValue) {
   nValue = 0;
-  if (m_nItemType != WSJCPP_YAML_NODE_VALUE || m_nValueQuotes != WSJCPP_YAML_QUOTES_NONE || m_sValue.empty()) {
+  if (m_nItemType != SEA5KG_YAML_NODE_VALUE || m_nValueQuotes != SEA5KG_YAML_QUOTES_NONE || m_sValue.empty()) {
     return false;
   }
   size_t n = (m_sValue[0] == '-' || m_sValue[0] == '+') ? 1 : 0;
@@ -637,7 +637,7 @@ yaml_node *yaml_node::clone(yaml_node *pParent) {
   pCopy->m_nNameQuotes = m_nNameQuotes;
   pCopy->m_sValue = m_sValue;
   pCopy->m_nValueQuotes = m_nValueQuotes;
-  pCopy->m_sComment = m_sComment;
+  pCopy->m_comment = m_comment;
   pCopy->m_sSpacesBeforeComment = m_sSpacesBeforeComment;
   pCopy->m_nNodeDiffIndent = m_nNodeDiffIndent;
   pCopy->m_sNodeDiffIndent = m_sNodeDiffIndent;
@@ -651,11 +651,11 @@ yaml_node *yaml_node::clone(yaml_node *pParent) {
 }
 
 bool yaml_node::setElement(const std::string &sName, yaml_node *pItem) {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_MAP; // change item type to map on first element
   }
 
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": setElement, Element must be 'map' for " + pItem->get_place_in_file().getForLogFormat()
     );
@@ -703,7 +703,7 @@ void yaml_node::default_indent() {
 }
 
 bool yaml_node::remove_element(const std::string &sName) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": remove_element: Element must be map");
   }
   std::unordered_map<std::string, size_t>::iterator itIndex = m_mapIndex.find(sName);
@@ -718,7 +718,7 @@ bool yaml_node::remove_element(const std::string &sName) {
 }
 
 std::vector<std::string> yaml_node::getKeys() {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(TAG + ": getKeys: Element must be map");
   }
   std::vector<std::string> vKeys;
@@ -738,11 +738,11 @@ bool yaml_node::setElementValue(
   yaml_quotes nNameQuotes,
   yaml_quotes nValueQuotes
 ) {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
-    m_nItemType = WSJCPP_YAML_NODE_MAP; // change item type to map on first element
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
+    m_nItemType = SEA5KG_YAML_NODE_MAP; // change item type to map on first element
   }
 
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": setElement, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
@@ -753,7 +753,7 @@ bool yaml_node::setElementValue(
     pItem->setValue(sValue, nValueQuotes);
   } else {
     yaml_place_in_file pl;
-    yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
+    yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_VALUE);
     pNewItem->set_name(sName, nNameQuotes);
     pNewItem->setValue(sValue, nValueQuotes);
     this->setElement(sName, pNewItem);
@@ -762,7 +762,7 @@ bool yaml_node::setElementValue(
 }
 
 bool yaml_node::createElementMap(const std::string &sName, yaml_quotes nNameQuotes) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": createElementMap, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
@@ -771,7 +771,7 @@ bool yaml_node::createElementMap(const std::string &sName, yaml_quotes nNameQuot
     return false; // already exists
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_MAP);
   pNewItem->set_name(sName, nNameQuotes);
   // pNewItem->setNodeIndents({2});
   this->setElement(sName, pNewItem);
@@ -779,19 +779,19 @@ bool yaml_node::createElementMap(const std::string &sName, yaml_quotes nNameQuot
 }
 
 yaml_node *yaml_node::createElementMap() {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(
       TAG + ": createElementMap, Element must be 'array' for " + this->get_place_in_file().getForLogFormat()
     );
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_MAP);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
 bool yaml_node::createElementArray(const std::string &sName, yaml_quotes nNameQuotes) {
-  if (m_nItemType != WSJCPP_YAML_NODE_MAP) {
+  if (m_nItemType != SEA5KG_YAML_NODE_MAP) {
     throw std::runtime_error(
       TAG + ": createElementArray, Element must be 'map' for " + this->get_place_in_file().getForLogFormat()
     );
@@ -800,18 +800,18 @@ bool yaml_node::createElementArray(const std::string &sName, yaml_quotes nNameQu
     return false;
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_ARRAY);
   pNewItem->set_name(sName, nNameQuotes);
   this->setElement(sName, pNewItem);
   return true;
 }
 
 bool yaml_node::is_array() {
-  return m_nItemType == WSJCPP_YAML_NODE_ARRAY;
+  return m_nItemType == SEA5KG_YAML_NODE_ARRAY;
 }
 
 int yaml_node::getLength() {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": getLength, Element must be array for " + this->getForLogFormat());
   }
   int nCount = 0;
@@ -824,7 +824,7 @@ int yaml_node::getLength() {
 }
 
 yaml_node *yaml_node::get_element(int i) {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": get_element, Element must be array");
   }
   int nCounter = -1;
@@ -852,7 +852,7 @@ bool yaml_node::appendElement(yaml_node *pNode) {
     m_vObjects.push_back(pNode); // TODO clone object
     return true;
   }
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(
       TAG +
       ": appendElement, "
@@ -879,37 +879,37 @@ bool yaml_node::appendElement(yaml_node *pNode) {
 }
 
 bool yaml_node::appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes) {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": appendElementValue, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_VALUE);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_VALUE);
   pNewItem->setValue(sValue, nValueQuotes);
   return this->appendElement(pNewItem);
 }
 
 yaml_node *yaml_node::append_element_map() {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": append_element_map, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_MAP);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_MAP);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
 yaml_node *yaml_node::append_element_array() {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": append_element_array, Element must be array for " + this->getForLogFormat());
   }
   yaml_place_in_file pl;
-  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, WSJCPP_YAML_NODE_ARRAY);
+  yaml_node *pNewItem = new yaml_node(this, m_pLog, pl, SEA5KG_YAML_NODE_ARRAY);
   this->appendElement(pNewItem);
   return pNewItem;
 }
 
 bool yaml_node::remove_element(int i) {
-  if (m_nItemType != WSJCPP_YAML_NODE_ARRAY) {
+  if (m_nItemType != SEA5KG_YAML_NODE_ARRAY) {
     throw std::runtime_error(TAG + ": remove_element, Element must be array for " + this->getForLogFormat());
   }
   int nCounter = -1;
@@ -941,38 +941,38 @@ bool yaml_node::remove_element(int i) {
 }
 
 bool yaml_node::is_value() {
-  return m_nItemType == WSJCPP_YAML_NODE_VALUE;
+  return m_nItemType == SEA5KG_YAML_NODE_VALUE;
 }
 
 std::string yaml_node::get_value() {
-  if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
+  if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": get_value, Element must be value for " + this->getForLogFormat());
   }
   return m_sValue;
 }
 
 void yaml_node::setValue(const std::string &sValue, yaml_quotes nQuotes) {
-  if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
+  if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": setValue, Element must be value for " + this->getForLogFormat());
   }
-  if (nQuotes == WSJCPP_YAML_QUOTES_NONE && wsjcpp_yaml_needs_quotes(sValue)) {
+  if (nQuotes == SEA5KG_YAML_QUOTES_NONE && wsjcpp_yaml_needs_quotes(sValue)) {
     // a value made by code that would be read as something else - a number, null, a boolean -
     // or that can not be written as it is (a line break in it, a sign of YAML in front):
     // double quotes
-    nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+    nQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
   }
   m_nValueQuotes = nQuotes;
   m_sValue = sValue;
 }
 
 void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes) {
-  if (m_nItemType != WSJCPP_YAML_NODE_VALUE) {
+  if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value_with_quotes, Element must be value for " + this->getForLogFormat());
   }
-  if (nQuotes == WSJCPP_YAML_QUOTES_NONE && sValue.find('\n') != std::string::npos) {
+  if (nQuotes == SEA5KG_YAML_QUOTES_NONE && sValue.find('\n') != std::string::npos) {
     // a plain scalar can not hold a line break: a plain scalar read over several lines of the
     // file with an empty line in it is written in double quotes
-    nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+    nQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
   }
   m_nValueQuotes = nQuotes;
   m_sValue = sValue;
@@ -984,9 +984,9 @@ yaml_quotes yaml_node::get_value_quotes() {
 
 std::string yaml_node::getSerializedName() {
   std::string sRet = "";
-  if (this->get_name_quotes() == WSJCPP_YAML_QUOTES_DOUBLE) {
+  if (this->get_name_quotes() == SEA5KG_YAML_QUOTES_DOUBLE) {
     sRet += "\"" + escapingString(this->get_name()) + "\"";
-  } else if (this->get_name_quotes() == WSJCPP_YAML_QUOTES_SINGLE) {
+  } else if (this->get_name_quotes() == SEA5KG_YAML_QUOTES_SINGLE) {
     sRet += singleQuotedString(this->get_name());
   } else {
     sRet += this->get_name();
@@ -997,18 +997,18 @@ std::string yaml_node::getSerializedName() {
 std::string yaml_node::toString(std::string sIndent) {
   std::string sRet = "";
   if (this->is_value()) {
-    if (m_nValueQuotes == WSJCPP_YAML_QUOTES_DOUBLE) {
+    if (m_nValueQuotes == SEA5KG_YAML_QUOTES_DOUBLE) {
       sRet = "\"" + escapingString(m_sValue) + "\"";
-    } else if (m_nValueQuotes == WSJCPP_YAML_QUOTES_SINGLE) {
+    } else if (m_nValueQuotes == SEA5KG_YAML_QUOTES_SINGLE) {
       sRet = singleQuotedString(m_sValue);
     } else {
       sRet = m_sValue;
     }
-    if (m_sComment.length() > 0) {
+    if (m_comment.length() > 0) {
       if (sRet.length() > 0) {
         sRet += m_sSpacesBeforeComment;
       }
-      sRet += "# " + m_sComment;
+      sRet += "# " + m_comment;
     }
   } else if (this->is_undefined()) {
     for (unsigned int i = 0; i < m_vObjects.size(); i++) {
@@ -1023,8 +1023,8 @@ std::string yaml_node::toString(std::string sIndent) {
     }
     return sRet;
   } else if (this->isEmpty()) {
-    if (m_sComment.length() > 0) {
-      sRet += sIndent + m_sNodeDiffIndent + "# " + m_sComment;
+    if (m_comment.length() > 0) {
+      sRet += sIndent + m_sNodeDiffIndent + "# " + m_comment;
     }
     return sRet;
   } else if (this->is_array()) {
@@ -1120,13 +1120,13 @@ std::string yaml_node::toString(std::string sIndent) {
 }
 
 std::string yaml_node::getNodeTypeAsString() {
-  if (m_nItemType == WSJCPP_YAML_NODE_UNDEFINED) {
+  if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
     return "undefined";
-  } else if (m_nItemType == WSJCPP_YAML_NODE_ARRAY) {
+  } else if (m_nItemType == SEA5KG_YAML_NODE_ARRAY) {
     return "array";
-  } else if (m_nItemType == WSJCPP_YAML_NODE_MAP) {
+  } else if (m_nItemType == SEA5KG_YAML_NODE_MAP) {
     return "map";
-  } else if (m_nItemType == WSJCPP_YAML_NODE_VALUE) {
+  } else if (m_nItemType == SEA5KG_YAML_NODE_VALUE) {
     return "value";
   }
   return "unknown";
@@ -1244,102 +1244,102 @@ bool yaml_node::hasObjects() {
 }
 
 // ---------------------------------------------------------------------
-// wsjcpp_yaml_parseble_line
+// yaml_parseble_line_impl
 
-wsjcpp_yaml_parseble_line::wsjcpp_yaml_parseble_line(int nLine) {
-  initInstance(nLine);
+yaml_parseble_line_impl::yaml_parseble_line_impl(int nLine) {
+  init_instance(nLine);
 }
 
-wsjcpp_yaml_parseble_line::wsjcpp_yaml_parseble_line() {
-  initInstance(-1);
+yaml_parseble_line_impl::yaml_parseble_line_impl() {
+  init_instance(-1);
 }
 
-void wsjcpp_yaml_parseble_line::initInstance(int nLine) {
-  TAG = "wsjcpp_yaml_parseble_line(line:" + WSJCPP_INT_TO_STR(nLine) + ")";
+void yaml_parseble_line_impl::init_instance(int nLine) {
+  TAG = "yaml_parseble_line_impl(line:" + WSJCPP_INT_TO_STR(nLine) + ")";
   m_nLineNumber = nLine;
   m_sPrefix = "";
   m_bArrayItem = false;
-  m_sComment = "";
+  m_comment = "";
   m_sTagName = "";
   m_sValue = "";
-  m_nNameQuotes = WSJCPP_YAML_QUOTES_NONE;
-  m_nValueQuotes = WSJCPP_YAML_QUOTES_NONE;
+  m_nNameQuotes = SEA5KG_YAML_QUOTES_NONE;
+  m_nValueQuotes = SEA5KG_YAML_QUOTES_NONE;
   m_bHasComment = false;
   m_bEmptyLine = false;
 }
 
-int wsjcpp_yaml_parseble_line::get_line_number() {
+int yaml_parseble_line_impl::get_line_number() {
   return m_nLineNumber;
 }
 
-std::string wsjcpp_yaml_parseble_line::get_prefix() {
+std::string yaml_parseble_line_impl::get_prefix() {
   return m_sPrefix;
 }
 
-int wsjcpp_yaml_parseble_line::get_indent() {
+int yaml_parseble_line_impl::get_indent() {
   return int(m_sPrefix.length());
 }
 
-bool wsjcpp_yaml_parseble_line::is_array_item() {
+bool yaml_parseble_line_impl::is_array_item() {
   return m_bArrayItem;
 }
 
-std::string wsjcpp_yaml_parseble_line::get_comment() {
-  return m_sComment;
+std::string yaml_parseble_line_impl::get_comment() {
+  return m_comment;
 }
 
-bool wsjcpp_yaml_parseble_line::has_comment() {
+bool yaml_parseble_line_impl::has_comment() {
   return m_bHasComment;
 }
 
-std::string wsjcpp_yaml_parseble_line::get_name() {
+std::string yaml_parseble_line_impl::get_name() {
   return m_sTagName;
 }
 
-yaml_quotes wsjcpp_yaml_parseble_line::get_name_quotes() {
+yaml_quotes yaml_parseble_line_impl::get_name_quotes() {
   return m_nNameQuotes;
 }
 
-bool wsjcpp_yaml_parseble_line::is_empty_name() {
+bool yaml_parseble_line_impl::is_empty_name() {
   return m_sTagName.length() == 0;
 }
 
-std::string wsjcpp_yaml_parseble_line::get_value() {
+std::string yaml_parseble_line_impl::get_value() {
   return m_sValue;
 }
 
-yaml_quotes wsjcpp_yaml_parseble_line::get_value_quotes() {
+yaml_quotes yaml_parseble_line_impl::get_value_quotes() {
   return m_nValueQuotes;
 }
 
-bool wsjcpp_yaml_parseble_line::is_empty_value() {
+bool yaml_parseble_line_impl::is_empty_value() {
   return m_sValue.length() == 0;
 }
 
-bool wsjcpp_yaml_parseble_line::is_empty_line() {
+bool yaml_parseble_line_impl::is_empty_line() {
   return m_bEmptyLine;
 }
 
 enum WsjcppYamlParserLineStates {
-  WSJCPP_YAML_PARSER_LINE_STATE_NO,
-  WSJCPP_YAML_PARSER_LINE_STATE_VALUE,
-  WSJCPP_YAML_PARSER_LINE_STATE_COMMENT,
-  WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES,
-  WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES,
-  WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES,
-  WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES
+  SEA5KG_YAML_PARSER_LINE_STATE_NO,
+  SEA5KG_YAML_PARSER_LINE_STATE_VALUE,
+  SEA5KG_YAML_PARSER_LINE_STATE_COMMENT,
+  SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES,
+  SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES,
+  SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES,
+  SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES
 };
 
-bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string &sError) {
+bool yaml_parseble_line_impl::parse_line(const std::string &sLine, std::string &sError) {
   // reset variables
   m_bArrayItem = false;
   m_sPrefix = "";
-  m_sComment = "";
+  m_comment = "";
   m_sTagName = "";
   m_sValue = "";
   m_bHasComment = false;
-  m_nNameQuotes = WSJCPP_YAML_QUOTES_NONE;
-  m_nValueQuotes = WSJCPP_YAML_QUOTES_NONE;
+  m_nNameQuotes = SEA5KG_YAML_QUOTES_NONE;
+  m_nValueQuotes = SEA5KG_YAML_QUOTES_NONE;
   m_bEmptyLine = false;
   std::string sLineTrim = sLine;
   sLineTrim = yaml::trim(sLineTrim);
@@ -1348,85 +1348,85 @@ bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string
     return true;
   }
 
-  WsjcppYamlParserLineStates state = WSJCPP_YAML_PARSER_LINE_STATE_NO;
+  WsjcppYamlParserLineStates state = SEA5KG_YAML_PARSER_LINE_STATE_NO;
   char cPrev = ' ';
   bool bQuotedClosed = false; // a quoted scalar of the line is over: only ' ', ':' or a comment may follow
   for (unsigned int i = 0; i < sLine.length(); i++) {
     char c = sLine[i];
-    if (bQuotedClosed && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE && c != ' ' && c != '\t' && c != ':' &&
+    if (bQuotedClosed && state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE && c != ' ' && c != '\t' && c != ':' &&
         c != '#') {
       sError = "Line has wrong format: a text after a quoted string (line: " + sLine + ")";
       return false;
     }
-    if ((c == ' ' || c == '\t') && state == WSJCPP_YAML_PARSER_LINE_STATE_NO) {
+    if ((c == ' ' || c == '\t') && state == SEA5KG_YAML_PARSER_LINE_STATE_NO) {
       m_sPrefix += c;
-    } else if (c == '#' && (state == WSJCPP_YAML_PARSER_LINE_STATE_NO ||
-                            (state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE && (cPrev == ' ' || cPrev == '\t')))) {
+    } else if (c == '#' && (state == SEA5KG_YAML_PARSER_LINE_STATE_NO ||
+                            (state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE && (cPrev == ' ' || cPrev == '\t')))) {
       // a comment starts with '#' at the beginning of the line or after a space;
       // 'abc#def' is a value with the '#' in it
-      state = WSJCPP_YAML_PARSER_LINE_STATE_COMMENT;
+      state = SEA5KG_YAML_PARSER_LINE_STATE_COMMENT;
       m_bHasComment = true;
-    } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_COMMENT) {
+    } else if (state == SEA5KG_YAML_PARSER_LINE_STATE_COMMENT) {
       if (c != '\r') {
-        m_sComment += c;
+        m_comment += c;
       }
-    } else if (c == '-' && state == WSJCPP_YAML_PARSER_LINE_STATE_NO) {
+    } else if (c == '-' && state == SEA5KG_YAML_PARSER_LINE_STATE_NO) {
       m_bArrayItem = true;
-      state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
-    } else if ((c != ' ' && c != '\t') && state == WSJCPP_YAML_PARSER_LINE_STATE_NO) {
-      state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
+      state = SEA5KG_YAML_PARSER_LINE_STATE_VALUE;
+    } else if ((c != ' ' && c != '\t') && state == SEA5KG_YAML_PARSER_LINE_STATE_NO) {
+      state = SEA5KG_YAML_PARSER_LINE_STATE_VALUE;
       m_sValue += c;
       if (c == '"') {
-        state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
+        state = SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
       }
       if (c == '\'') {
-        state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
+        state = SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
       }
-    } else if (c == '"' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
+    } else if (c == '"' && state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE) {
       // a quote opens a quoted string only where the value starts; inside a plain value
       // it is a character of it ('echo "hello"', "it's")
       if (wsjcpp_yaml_onlySpaces(m_sValue)) {
-        state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
+        state = SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
       }
       m_sValue += c;
-    } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
+    } else if (c == '\'' && state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE) {
       if (wsjcpp_yaml_onlySpaces(m_sValue)) {
-        state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
+        state = SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES;
       }
       m_sValue += c;
-    } else if (c == '\\' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
-      state = WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES;
+    } else if (c == '\\' && state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
+      state = SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES;
       m_sValue += c;
-    } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES) {
-      state = WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
+    } else if (state == SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES) {
+      state = SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES;
       m_sValue += c;
-    } else if (c == '"' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
-      state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
+    } else if (c == '"' && state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES) {
+      state = SEA5KG_YAML_PARSER_LINE_STATE_VALUE;
       bQuotedClosed = true;
       m_sValue += c;
-    } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES && i + 1 < sLine.length() &&
+    } else if (c == '\'' && state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES && i + 1 < sLine.length() &&
                sLine[i + 1] == '\'') {
       // '' is a quote inside a single quoted string, not the end of it: both are taken
       m_sValue += c;
       i++;
       m_sValue += sLine[i];
       cPrev = sLine[i];
-    } else if (c == '\'' && state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
-      state = WSJCPP_YAML_PARSER_LINE_STATE_VALUE;
+    } else if (c == '\'' && state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
+      state = SEA5KG_YAML_PARSER_LINE_STATE_VALUE;
       bQuotedClosed = true;
       m_sValue += c;
-    } else if (c == ':' && state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
-      if (m_sTagName.length() == 0 && this->canTagName(m_sValue)) {
+    } else if (c == ':' && state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE) {
+      if (m_sTagName.length() == 0 && this->can_tag_name(m_sValue)) {
         m_sTagName = m_sValue;
         m_sValue = "";         // reset value it was param name
         bQuotedClosed = false; // the value of the name starts
       } else {
         m_sValue += c;
       }
-    } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES ||
-               state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
+    } else if (state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES ||
+               state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES) {
       m_sValue += c;
-    } else if (state == WSJCPP_YAML_PARSER_LINE_STATE_VALUE) {
+    } else if (state == SEA5KG_YAML_PARSER_LINE_STATE_VALUE) {
       m_sValue += c;
     } else {
       // skip
@@ -1434,10 +1434,10 @@ bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string
     cPrev = c;
   }
 
-  if (state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES ||
-      state == WSJCPP_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES ||
-      state == WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES ||
-      state == WSJCPP_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES) {
+  if (state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_DOUBLE_QUOTES ||
+      state == SEA5KG_YAML_PARSER_LINE_STATE_STRING_SINGLE_QUOTES ||
+      state == SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_DOUBLE_QUOTES ||
+      state == SEA5KG_YAML_PARSER_LINE_STATE_ESCAPING_SINGLE_QUOTES) {
     sError = "Line has wrong format.";
     return false;
   }
@@ -1455,35 +1455,35 @@ bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string
 
   m_sTagName = yaml::trim(m_sTagName);
   if (m_sTagName.length() > 0 && m_sTagName[0] == '"') {
-    m_nNameQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+    m_nNameQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
     std::string sName;
-    if (!this->removeStringDoubleQuotes(m_sTagName, sName, sError)) {
+    if (!this->remove_string_double_quotes(m_sTagName, sName, sError)) {
       sError += " (line: " + sLine + ")";
       return false;
     }
     m_sTagName = sName;
   }
   if (m_sTagName.length() > 0 && m_sTagName[0] == '\'') {
-    m_nNameQuotes = WSJCPP_YAML_QUOTES_SINGLE;
-    m_sTagName = removeStringSingleQuotes(m_sTagName);
+    m_nNameQuotes = SEA5KG_YAML_QUOTES_SINGLE;
+    m_sTagName = remove_string_single_quotes(m_sTagName);
   }
 
   m_sValue = yaml::trim(m_sValue);
   if (m_sValue.length() > 0 && m_sValue[0] == '"') {
-    m_nValueQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+    m_nValueQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
     std::string sValue;
-    if (!this->removeStringDoubleQuotes(m_sValue, sValue, sError)) {
+    if (!this->remove_string_double_quotes(m_sValue, sValue, sError)) {
       sError += " (line: " + sLine + ")";
       return false;
     }
     m_sValue = sValue;
   }
   if (m_sValue.length() > 0 && m_sValue[0] == '\'') {
-    m_nValueQuotes = WSJCPP_YAML_QUOTES_SINGLE;
-    m_sValue = removeStringSingleQuotes(m_sValue);
+    m_nValueQuotes = SEA5KG_YAML_QUOTES_SINGLE;
+    m_sValue = remove_string_single_quotes(m_sValue);
   }
 
-  m_sComment = yaml::trim(m_sComment);
+  m_comment = yaml::trim(m_comment);
 
   if (m_bArrayItem == false && m_sTagName.length() == 0 && m_sValue.length() > 0) {
     sError = "Value of name can be empty only for array-item (line: " + sLine + ")";
@@ -1492,7 +1492,7 @@ bool wsjcpp_yaml_parseble_line::parse_line(const std::string &sLine, std::string
   return true;
 }
 
-bool wsjcpp_yaml_parseble_line::canTagName(const std::string &sVal) {
+bool yaml_parseble_line_impl::can_tag_name(const std::string &sVal) {
   std::string sTrim = sVal;
   sTrim = yaml::trim(sTrim);
   size_t nLen = sTrim.length();
@@ -1635,13 +1635,13 @@ std::string wsjcpp_yaml_decodeSingleQuoted(const std::string &sRaw) {
 
 } // namespace
 
-bool wsjcpp_yaml_parseble_line::removeStringDoubleQuotes(
+bool yaml_parseble_line_impl::remove_string_double_quotes(
   const std::string &sValue, std::string &sRet, std::string &sError
 ) {
   return wsjcpp_yaml_decodeDoubleQuoted(sValue, sRet, sError);
 }
 
-std::string wsjcpp_yaml_parseble_line::removeStringSingleQuotes(const std::string &sValue) {
+std::string yaml_parseble_line_impl::remove_string_single_quotes(const std::string &sValue) {
   return wsjcpp_yaml_decodeSingleQuoted(sValue);
 }
 
@@ -1649,18 +1649,18 @@ std::string wsjcpp_yaml_parseble_line::removeStringSingleQuotes(const std::strin
 // yaml_cursor
 
 yaml_cursor::yaml_cursor(yaml_node *pCurrentNode) {
-  initInstance(pCurrentNode);
+  init_instance(pCurrentNode);
 }
 
 yaml_cursor::yaml_cursor() {
-  initInstance(WSJCPP_NULL);
+  init_instance(WSJCPP_NULL);
 }
 
 yaml_cursor::~yaml_cursor() {
   // do nothing
 }
 
-void yaml_cursor::initInstance(yaml_node *pCurrentNode) {
+void yaml_cursor::init_instance(yaml_node *pCurrentNode) {
   m_pCurrentNode = pCurrentNode;
   m_bPending = false;
   m_pParentForNew = WSJCPP_NULL;
@@ -1691,7 +1691,7 @@ yaml_node *yaml_cursor::makePending(bool bAsArray) {
   m_bPending = false;
   yaml_place_in_file pl;
   yaml_node *pItem =
-    new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, bAsArray ? WSJCPP_YAML_NODE_ARRAY : WSJCPP_YAML_NODE_MAP);
+    new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, bAsArray ? SEA5KG_YAML_NODE_ARRAY : SEA5KG_YAML_NODE_MAP);
   if (m_nIndexForNew >= 0) {
     m_pParentForNew->appendElement(pItem); // a new item of the array
   } else {
@@ -1707,7 +1707,7 @@ yaml_node *yaml_cursor::nodeForValue() {
   }
   m_bPending = false;
   yaml_place_in_file pl;
-  yaml_node *pItem = new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, WSJCPP_YAML_NODE_VALUE);
+  yaml_node *pItem = new yaml_node(m_pParentForNew, WSJCPP_NULL, pl, SEA5KG_YAML_NODE_VALUE);
   if (m_nIndexForNew >= 0) {
     m_pParentForNew->appendElement(pItem); // a new item of the array
   } else {
@@ -1723,7 +1723,7 @@ bool yaml_cursor::is_int() const {
 
 bool yaml_cursor::is_float() const {
   if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->is_value() || this->is_int() ||
-      m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE) {
+      m_pCurrentNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE) {
     return false;
   }
   // a number with a point or an exponent, made of digits, a sign, a point and an exponent
@@ -1750,7 +1750,7 @@ bool yaml_cursor::is_float() const {
 
 bool yaml_cursor::is_bool() const {
   if (m_pCurrentNode == WSJCPP_NULL || !m_pCurrentNode->is_value() ||
-      m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE) {
+      m_pCurrentNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE) {
     return false;
   }
   std::string sValue = yaml::toLower(m_pCurrentNode->get_value());
@@ -1760,7 +1760,7 @@ bool yaml_cursor::is_bool() const {
 
 bool yaml_cursor::is_string() const {
   return m_pCurrentNode != WSJCPP_NULL && m_pCurrentNode->is_value() && !m_pCurrentNode->is_null() &&
-         (m_pCurrentNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE ||
+         (m_pCurrentNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE ||
           (!this->is_int() && !this->is_float() && !this->is_bool()));
 }
 
@@ -1891,7 +1891,7 @@ double yaml_cursor::val_double() const {
 yaml_cursor &yaml_cursor::val(float nValue) {
   yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
-    pNode->set_value_with_quotes(WSJCPP_FLOAT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+    pNode->set_value_with_quotes(WSJCPP_FLOAT_TO_STR(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
@@ -1899,7 +1899,7 @@ yaml_cursor &yaml_cursor::val(float nValue) {
 yaml_cursor &yaml_cursor::val(double nValue) {
   yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
-    pNode->set_value_with_quotes(WSJCPP_DOUBLE_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+    pNode->set_value_with_quotes(WSJCPP_DOUBLE_TO_STR(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
@@ -1907,7 +1907,7 @@ yaml_cursor &yaml_cursor::val(double nValue) {
 yaml_cursor &yaml_cursor::val(int nValue) {
   yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
-    pNode->set_value_with_quotes(WSJCPP_INT_TO_STR(nValue), WSJCPP_YAML_QUOTES_NONE); // a number
+    pNode->set_value_with_quotes(WSJCPP_INT_TO_STR(nValue), SEA5KG_YAML_QUOTES_NONE); // a number
   }
   return *this;
 }
@@ -1929,7 +1929,7 @@ bool yaml_cursor::val_bool() const {
 yaml_cursor &yaml_cursor::val(bool bValue) {
   yaml_node *pNode = this->nodeForValue();
   if (pNode != WSJCPP_NULL) {
-    pNode->set_value_with_quotes((bValue ? "yes" : "no"), WSJCPP_YAML_QUOTES_NONE); // a boolean
+    pNode->set_value_with_quotes((bValue ? "yes" : "no"), SEA5KG_YAML_QUOTES_NONE); // a boolean
   }
   return *this;
 }
@@ -1988,7 +1988,7 @@ yaml_cursor &yaml_cursor::operator=(const bool &bVal) {
 // yaml
 
 yaml::yaml() {
-  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
+  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), SEA5KG_YAML_NODE_MAP);
   TAG = "yaml";
   m_pLog = WSJCPP_NULL;
   m_bStartMarker = false;
@@ -2005,7 +2005,7 @@ void yaml::set_logger(yaml_logger *pLog) {
 
 void yaml::clear() {
   delete m_pRoot;
-  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_MAP);
+  m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), SEA5KG_YAML_NODE_MAP);
   m_bStartMarker = false;
   m_bEndMarker = false;
 }
@@ -2741,13 +2741,13 @@ private:
 
   void setScalar(yaml_node *pNode, const WsjcppYamlSourceLine &line) {
     std::string sValue = line.sValue;
-    yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE;
+    yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE;
     std::string sError;
     if (!line.sValue.empty() && line.sValue[0] == '"') {
-      nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+      nQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
       wsjcpp_yaml_decodeDoubleQuoted(line.sValue, sValue, sError);
     } else if (!line.sValue.empty() && line.sValue[0] == '\'') {
-      nQuotes = WSJCPP_YAML_QUOTES_SINGLE;
+      nQuotes = SEA5KG_YAML_QUOTES_SINGLE;
       sValue = wsjcpp_yaml_decodeSingleQuoted(line.sValue);
     }
     pNode->set_value_with_quotes(sValue, nQuotes); // as it was written in the file
@@ -2756,14 +2756,14 @@ private:
 
   // The name of the key of the line, and the quotes it was written with
   static std::string keyName(const WsjcppYamlSourceLine &line, yaml_quotes &nQuotes) {
-    nQuotes = WSJCPP_YAML_QUOTES_NONE;
+    nQuotes = SEA5KG_YAML_QUOTES_NONE;
     std::string sName = line.sKey;
     std::string sError;
     if (!line.sKey.empty() && line.sKey[0] == '"') {
-      nQuotes = WSJCPP_YAML_QUOTES_DOUBLE;
+      nQuotes = SEA5KG_YAML_QUOTES_DOUBLE;
       wsjcpp_yaml_decodeDoubleQuoted(line.sKey, sName, sError);
     } else if (!line.sKey.empty() && line.sKey[0] == '\'') {
-      nQuotes = WSJCPP_YAML_QUOTES_SINGLE;
+      nQuotes = SEA5KG_YAML_QUOTES_SINGLE;
       sName = wsjcpp_yaml_decodeSingleQuoted(line.sKey);
     }
     return sName;
@@ -2773,7 +2773,7 @@ private:
   // the empty lines and the comment lines
 
   void addEmptyNode(yaml_node *pContainer, const WsjcppYamlSourceLine &line, const std::vector<int> &vIndents) {
-    yaml_node *pNode = new yaml_node(pContainer, m_pYaml, this->place(line), WSJCPP_YAML_NODE_EMPTY);
+    yaml_node *pNode = new yaml_node(pContainer, m_pYaml, this->place(line), SEA5KG_YAML_NODE_EMPTY);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
     pContainer->appendElement(pNode);
@@ -2829,7 +2829,7 @@ private:
       );
       return false;
     }
-    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(line), SEA5KG_YAML_NODE_UNDEFINED);
     pNode->set_name(sName, nNameQuotes);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
@@ -2865,7 +2865,7 @@ private:
       return false;
     }
     // the value is a scalar, or a mapping (an array) that begins on the line of the ':'
-    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(keyLine), WSJCPP_YAML_NODE_UNDEFINED);
+    yaml_node *pNode = new yaml_node(pMap, m_pYaml, this->place(keyLine), SEA5KG_YAML_NODE_UNDEFINED);
     pNode->set_name(sName, nNameQuotes);
     this->commentFromLine(pNode, line);
     pNode->setNodeIndents(vIndents);
@@ -2939,7 +2939,7 @@ private:
       }
       this->flushPending(pArray, vItems);
       m_nPos++;
-      yaml_node *pItem = new yaml_node(pArray, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+      yaml_node *pItem = new yaml_node(pArray, m_pYaml, this->place(line), SEA5KG_YAML_NODE_UNDEFINED);
       pItem->setNodeIndents(vItems);
       pArray->appendElement(pItem);
       // an item takes a block on the following lines only when it is deeper than its '-':
@@ -2951,7 +2951,7 @@ private:
         // '-' alone (maybe with a comment): the item is an empty value, the way it
         // always was in the library
         pItem->do_value();
-        pItem->set_value_with_quotes("", WSJCPP_YAML_QUOTES_NONE);
+        pItem->set_value_with_quotes("", SEA5KG_YAML_QUOTES_NONE);
       }
     }
   }
@@ -3009,7 +3009,7 @@ private:
     pNode->do_array();
     int nItemColumn = line.vDashes[nDash];
     std::vector<int> vItems = this->deeper(vIndents, nItemColumn - nNodeColumn);
-    yaml_node *pItem = new yaml_node(pNode, m_pYaml, this->place(line), WSJCPP_YAML_NODE_UNDEFINED);
+    yaml_node *pItem = new yaml_node(pNode, m_pYaml, this->place(line), SEA5KG_YAML_NODE_UNDEFINED);
     pItem->setNodeIndents(vItems);
     pNode->appendElement(pItem);
     if (!this->fillFromLine(pItem, line, nItemColumn, vItems, nDash, false)) {
@@ -3062,7 +3062,7 @@ bool yaml::parse(const std::string &sFileName, const std::string &sBuffer, std::
   sError = "";
   try {
     delete m_pRoot; // the empty mapping clear() made: the document is built from an undefined root
-    m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), WSJCPP_YAML_NODE_UNDEFINED);
+    m_pRoot = new yaml_node(WSJCPP_NULL, this, yaml_place_in_file(), SEA5KG_YAML_NODE_UNDEFINED);
     m_pRoot->set_place_in_file(yaml_place_in_file(sFileName, 0, ""));
     // the byte order mark at the beginning of the file (editors on windows add it) is not
     // a part of the first name
@@ -3298,7 +3298,7 @@ static void wsjcpp_yaml_node_to_value(yaml_node *pNode, yaml_value &value) {
   if (pNode->is_value()) {
     value.type = yaml_value::SCALAR;
     value.scalar = pNode->get_value();
-    value.quoted = pNode->get_value_quotes() != WSJCPP_YAML_QUOTES_NONE;
+    value.quoted = pNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE;
     return;
   }
   if (pNode->is_array()) {

@@ -36,14 +36,14 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 
 #include "helpers.h"
 
-using sea5kg::WSJCPP_YAML_NODE_VALUE;
-using sea5kg::WSJCPP_YAML_QUOTES_DOUBLE;
-using sea5kg::WSJCPP_YAML_QUOTES_SINGLE;
+using sea5kg::SEA5KG_YAML_NODE_VALUE;
+using sea5kg::SEA5KG_YAML_QUOTES_DOUBLE;
+using sea5kg::SEA5KG_YAML_QUOTES_SINGLE;
 
 // a value node with a name, not attached to anything yet
 static sea5kg::yaml_node *makeValue(const std::string &sName, const std::string &sValue) {
   sea5kg::yaml_place_in_file pl;
-  sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
+  sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, SEA5KG_YAML_NODE_VALUE);
   pNode->set_name(sName);
   pNode->setValue(sValue);
   return pNode;
@@ -82,11 +82,11 @@ int main() {
   {
     sea5kg::yaml yaml;
     sea5kg::yaml_place_in_file pl;
-    sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, WSJCPP_YAML_NODE_VALUE);
-    pNode->set_name("it's", WSJCPP_YAML_QUOTES_SINGLE);
+    sea5kg::yaml_node *pNode = new sea5kg::yaml_node(NULL, NULL, pl, SEA5KG_YAML_NODE_VALUE);
+    pNode->set_name("it's", SEA5KG_YAML_QUOTES_SINGLE);
     pNode->setValue("x");
     yaml.getRoot()->setElement("it's", pNode);
-    check(pNode->get_name_quotes() == WSJCPP_YAML_QUOTES_SINGLE, "setElement keeps the quotes the element was made with");
+    check(pNode->get_name_quotes() == SEA5KG_YAML_QUOTES_SINGLE, "setElement keeps the quotes the element was made with");
   }
   // the index of the map: after a removal, after a rename
   {
@@ -109,7 +109,7 @@ int main() {
       !pRoot->has_element("c") && pRoot->get_element("renamed")->get_value() == "3",
       "a renamed element is found under its new name only"
     );
-    pRoot->get_element("d")->set_name("d", WSJCPP_YAML_QUOTES_DOUBLE);
+    pRoot->get_element("d")->set_name("d", SEA5KG_YAML_QUOTES_DOUBLE);
     check(pRoot->has_element("d"), "the same name in other quotes: the element is found");
   }
   // find_element does not throw
@@ -150,7 +150,7 @@ int main() {
     check(
       pCopy != pMap && pCopy->getParent() == yaml.getRoot() && pCopy->getKeys().size() == 3 &&
         pCopy->get_element("list")->get_element(1)->get_value() == "two" &&
-        pCopy->get_element("b")->get_value_quotes() == WSJCPP_YAML_QUOTES_DOUBLE,
+        pCopy->get_element("b")->get_value_quotes() == SEA5KG_YAML_QUOTES_DOUBLE,
       "clone: the node with its children, their values and quotes"
     );
     pCopy->get_element("a")->setValue("changed");

@@ -224,7 +224,7 @@ int main() {
   // the quotes asked for are kept
   {
     sea5kg::yaml yaml;
-    yaml.getRoot()->setElementValue("a", "1234", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
+    yaml.getRoot()->setElementValue("a", "1234", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
@@ -305,7 +305,7 @@ int main() {
     pDirs->appendElementValue("/tmp");
     // a map made by hand, without a parent at first, and attached with setElement
     sea5kg::yaml_place_in_file place;
-    sea5kg::yaml_node *pUser = new sea5kg::yaml_node(NULL, &yaml, place, sea5kg::WSJCPP_YAML_NODE_MAP);
+    sea5kg::yaml_node *pUser = new sea5kg::yaml_node(NULL, &yaml, place, sea5kg::SEA5KG_YAML_NODE_MAP);
     pUser->setElementValue("login", "1234");
     pUser->setElementValue("password", "a b #c");
     pServer->setElement("user", pUser);

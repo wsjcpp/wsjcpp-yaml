@@ -82,9 +82,9 @@ int main() {
     "",
     false, // array node
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // value
     "Some comment 1"                 // comment
   ));
   vTestLines.push_back(LineTest(
@@ -93,9 +93,9 @@ int main() {
     "  ",
     false, // array node
     "test2",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "t\"wo",
-    sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_DOUBLE, // value
     "some comment 2"                   // comment
   ));
   vTestLines.push_back(LineTest(
@@ -104,9 +104,9 @@ int main() {
     "  ",
     false, // array node
     "test3",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -115,9 +115,9 @@ int main() {
     "  ",
     true, // array node
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "test4",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -126,9 +126,9 @@ int main() {
     "",
     false, // array node
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
   vTestLines.push_back(LineTest(
@@ -137,9 +137,9 @@ int main() {
     "  ",
     true, // array node
     "",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "test4:111",
-    sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_DOUBLE, // value
     ""                                 // comment
   ));
   vTestLines.push_back(LineTest(
@@ -148,9 +148,9 @@ int main() {
     "",
     false, // array node
     "issues",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // name
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // name
     "https://github.com/sea5kg/sea5kg-yaml/issues",
-    sea5kg::WSJCPP_YAML_QUOTES_NONE, // value
+    sea5kg::SEA5KG_YAML_QUOTES_NONE, // value
     ""                               // comment
   ));
 
@@ -160,7 +160,7 @@ int main() {
     LineTest test = vTestLines[i];
     std::string tagline = "{line:" + test_line_parser_WSJCPP_INT_TO_STR(test.nNumberOfTest) + ": '" + test.sLine + "'}";
 
-    sea5kg::wsjcpp_yaml_parseble_line line(test.nNumberOfTest);
+    sea5kg::yaml_parseble_line_impl line(test.nNumberOfTest);
     std::string sError;
     // compare(tagline + ", parse_line",
     if (!line.parse_line(test.sLine, sError)) {

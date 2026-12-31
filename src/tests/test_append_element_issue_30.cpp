@@ -50,7 +50,7 @@ int main() {
   sea5kg::yaml_place_in_file placeInFile;
 
   sea5kg::yaml_node *pItemMap =
-    new sea5kg::yaml_node(pSome, &yaml, placeInFile, sea5kg::WSJCPP_YAML_NODE_MAP);
+    new sea5kg::yaml_node(pSome, &yaml, placeInFile, sea5kg::SEA5KG_YAML_NODE_MAP);
   pSome->appendElement(pItemMap);
   pItemMap->setElementValue("p4", "val4");
   pItemMap->setElementValue("p5", "val5");

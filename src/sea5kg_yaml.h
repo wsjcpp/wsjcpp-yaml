@@ -24,8 +24,8 @@ SOFTWARE.
 Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
-#ifndef WSJCPP_YAML_H
-#define WSJCPP_YAML_H
+#ifndef SEA5KG_YAML_H
+#define SEA5KG_YAML_H
 
 #include <cstddef>
 #include <iostream>
@@ -40,14 +40,14 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 namespace sea5kg {
 
 enum yaml_node_type {
-  WSJCPP_YAML_NODE_UNDEFINED = 0,
-  WSJCPP_YAML_NODE_EMPTY = 1,
-  WSJCPP_YAML_NODE_ARRAY = 2,
-  WSJCPP_YAML_NODE_MAP = 3,
-  WSJCPP_YAML_NODE_VALUE = 4
+  SEA5KG_YAML_NODE_UNDEFINED = 0,
+  SEA5KG_YAML_NODE_EMPTY = 1,
+  SEA5KG_YAML_NODE_ARRAY = 2,
+  SEA5KG_YAML_NODE_MAP = 3,
+  SEA5KG_YAML_NODE_VALUE = 4
 };
 
-enum yaml_quotes { WSJCPP_YAML_QUOTES_NONE, WSJCPP_YAML_QUOTES_DOUBLE, WSJCPP_YAML_QUOTES_SINGLE };
+enum yaml_quotes { SEA5KG_YAML_QUOTES_NONE, SEA5KG_YAML_QUOTES_DOUBLE, SEA5KG_YAML_QUOTES_SINGLE };
 
 class yaml_place_in_file {
 public:
@@ -106,7 +106,7 @@ public:
   // stand in a YAML file as it is - it looks like a number or like null or a boolean, it starts
   // with a sign of YAML, it holds ': ' or ' #' - is written in double quotes: the quotes are
   // chosen here. A name read from a file keeps the way it was written
-  void set_name(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  void set_name(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
   std::string get_name();
   yaml_quotes get_name_quotes();
 
@@ -148,19 +148,19 @@ public:
   bool setElementValue(
     const std::string &sName,
     const std::string &sValue,
-    yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE,
-    yaml_quotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE
+    yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE,
+    yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE
   );
 
-  bool createElementMap(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool createElementMap(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
   yaml_node *createElementMap();
-  bool createElementArray(const std::string &sName, yaml_quotes nNameQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool createElementArray(const std::string &sName, yaml_quotes nNameQuotes = SEA5KG_YAML_QUOTES_NONE);
 
   bool is_array();
   int getLength();
   yaml_node *get_element(int i);
   bool appendElement(yaml_node *pItem);
-  bool appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes = WSJCPP_YAML_QUOTES_NONE);
+  bool appendElementValue(const std::string &sValue, yaml_quotes nValueQuotes = SEA5KG_YAML_QUOTES_NONE);
   // a new mapping (a new array) as the last item of the array
   yaml_node *append_element_map();
   yaml_node *append_element_array();
@@ -175,7 +175,7 @@ public:
   // and y, n count as booleans in YAML 1.1) - or that can not be written as it is (a line
   // break in it, a sign of YAML in front, ': ' or ' #' in it) is written in double quotes,
   // when no quotes were asked for
-  void setValue(const std::string &sValue, yaml_quotes nQuotes = WSJCPP_YAML_QUOTES_NONE);
+  void setValue(const std::string &sValue, yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE);
   // The value is written exactly with these quotes, none chosen for it: for the parser of the
   // library (a value as it was written in the file, even when it looks like a number), and for
   // a number or a boolean set by code as what it is (yaml_cursor::val(int) and the like)
@@ -227,7 +227,7 @@ private:
   yaml_quotes m_nValueQuotes;
   std::string m_sName;
   yaml_quotes m_nNameQuotes;
-  std::string m_sComment;
+  std::string m_comment;
   std::string m_sSpacesBeforeComment;
   int m_nNodeDiffIndent;
   std::string m_sNodeDiffIndent;
@@ -236,10 +236,10 @@ private:
 
 // ---------------------------------------------------------------------
 
-class wsjcpp_yaml_parseble_line {
+class yaml_parseble_line_impl {
 public:
-  wsjcpp_yaml_parseble_line(int nLine);
-  wsjcpp_yaml_parseble_line();
+  yaml_parseble_line_impl(int nLine);
+  yaml_parseble_line_impl();
   int get_line_number();
 
   std::string get_prefix();
@@ -258,14 +258,14 @@ public:
   bool parse_line(const std::string &sLine, std::string &sError);
 
 private:
-  void initInstance(int nLine);
+  void init_instance(int nLine);
 
   std::string TAG;
   int m_nLineNumber;
 
   std::string m_sPrefix;
   bool m_bArrayItem;
-  std::string m_sComment;
+  std::string m_comment;
   std::string m_sTagName;
   std::string m_sValue;
   yaml_quotes m_nNameQuotes;
@@ -273,12 +273,10 @@ private:
   bool m_bHasComment;
   bool m_bEmptyLine;
 
-  bool canTagName(const std::string &sVal);
-  bool removeStringDoubleQuotes(const std::string &sValue, std::string &sRet, std::string &sError);
-  std::string removeStringSingleQuotes(const std::string &sValue);
+  bool can_tag_name(const std::string &sVal);
+  bool remove_string_double_quotes(const std::string &sValue, std::string &sRet, std::string &sError);
+  std::string remove_string_single_quotes(const std::string &sValue);
 };
-
-// ---------------------------------------------------------------------
 
 class yaml_cursor {
 public:
@@ -361,7 +359,7 @@ public:
   yaml_cursor &operator=(const bool &bVal);
 
 private:
-  void initInstance(yaml_node *pCurrentNode);
+  void init_instance(yaml_node *pCurrentNode);
   // a cursor for the element sName of the mapping pParent (the item idx of the array pParent)
   // that is not there yet
   yaml_cursor pendingElement(yaml_node *pParent, const std::string &sName) const;
@@ -513,4 +511,4 @@ std::string quote(const std::string &sValue);
 
 } // namespace sea5kg
 
-#endif // WSJCPP_YAML_H
+#endif // SEA5KG_YAML_H

@@ -25,7 +25,7 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
 // The corpus of YAML files against the library: every file of src/tests/data/corpus is read
-// and written back, the results go to WSJCPP_YAML_CORPUS_RESULTS_DIR (the directory of the
+// and written back, the results go to SEA5KG_YAML_CORPUS_RESULTS_DIR (the directory of the
 // build), where oracle.py compares them with what PyYAML reads in the originals and keeps the
 // score (score.txt) — the score may only grow.
 //
@@ -49,7 +49,7 @@ static std::string spaces(int n) {
 }
 
 static std::string quotes(sea5kg::yaml_quotes q) {
-  return q == sea5kg::WSJCPP_YAML_QUOTES_DOUBLE ? "dq" : q == sea5kg::WSJCPP_YAML_QUOTES_SINGLE ? "sq" : "none";
+  return q == sea5kg::SEA5KG_YAML_QUOTES_DOUBLE ? "dq" : q == sea5kg::SEA5KG_YAML_QUOTES_SINGLE ? "sq" : "none";
 }
 
 // the tree as the library made it (for a human: the oracle reads the written back file)
@@ -105,7 +105,7 @@ static std::string stemOf(const std::string &sRelativePath) {
 
 int main() {
   std::string sCorpusDir = get_tests_source_dir() + "/data/corpus";
-  std::string sResultsDir = WSJCPP_YAML_CORPUS_RESULTS_DIR;
+  std::string sResultsDir = SEA5KG_YAML_CORPUS_RESULTS_DIR;
   std::ofstream indexFile((sResultsDir + "/index.txt").c_str());
   if (!indexFile) {
     std::cerr << "FAILED could not create " << sResultsDir << "/index.txt" << std::endl;

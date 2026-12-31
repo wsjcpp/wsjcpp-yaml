@@ -83,7 +83,7 @@ static void mustRefuse(const std::string &sLine) {
 // The value written in the quotes and read back must be the value again
 static void mustWriteBack(sea5kg::yaml_quotes nQuotes, const std::string &sValue) {
   sea5kg::yaml yaml;
-  yaml.getRoot()->setElementValue("a", sValue, sea5kg::WSJCPP_YAML_QUOTES_NONE, nQuotes);
+  yaml.getRoot()->setElementValue("a", sValue, sea5kg::SEA5KG_YAML_QUOTES_NONE, nQuotes);
   std::string sWritten;
   std::string sError;
   if (!yaml.saveToString(sWritten, sError)) {
@@ -219,20 +219,20 @@ int main() {
     "- not a list",
   };
   for (unsigned int i = 0; i < sizeof(vValues) / sizeof(vValues[0]); i++) {
-    mustWriteBack(sea5kg::WSJCPP_YAML_QUOTES_DOUBLE, vValues[i]);
+    mustWriteBack(sea5kg::SEA5KG_YAML_QUOTES_DOUBLE, vValues[i]);
   }
   // ... in single quotes (no escapes there, a quote is written twice)
   std::string vSingle[] = {"simple", "", "it's", "it''s", "C:\\dir", "a \"b\" value", "# not a comment"};
   for (unsigned int i = 0; i < sizeof(vSingle) / sizeof(vSingle[0]); i++) {
-    mustWriteBack(sea5kg::WSJCPP_YAML_QUOTES_SINGLE, vSingle[i]);
+    mustWriteBack(sea5kg::SEA5KG_YAML_QUOTES_SINGLE, vSingle[i]);
   }
   {
     // the text itself: the escapes are in it, not the control characters; the quote is doubled
     sea5kg::yaml yaml;
     yaml.getRoot()->setElementValue(
-      "d", "tab\there\n\"q\"", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_DOUBLE
+      "d", "tab\there\n\"q\"", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_DOUBLE
     );
-    yaml.getRoot()->setElementValue("s", "it's", sea5kg::WSJCPP_YAML_QUOTES_NONE, sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
+    yaml.getRoot()->setElementValue("s", "it's", sea5kg::SEA5KG_YAML_QUOTES_NONE, sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
     std::string sWritten;
     std::string sError;
     bool bSaved = yaml.saveToString(sWritten, sError);
@@ -242,15 +242,15 @@ int main() {
     // names with quotes
     sea5kg::yaml yaml;
     sea5kg::yaml_node *pNode1 = new sea5kg::yaml_node(
-      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::WSJCPP_YAML_NODE_VALUE
+      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
     );
-    pNode1->set_name("a \"quoted\" name", sea5kg::WSJCPP_YAML_QUOTES_DOUBLE);
+    pNode1->set_name("a \"quoted\" name", sea5kg::SEA5KG_YAML_QUOTES_DOUBLE);
     pNode1->setValue("one");
     yaml.getRoot()->setElement("a \"quoted\" name", pNode1);
     sea5kg::yaml_node *pNode2 = new sea5kg::yaml_node(
-      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::WSJCPP_YAML_NODE_VALUE
+      yaml.getRoot(), &yaml, sea5kg::yaml_place_in_file(), sea5kg::SEA5KG_YAML_NODE_VALUE
     );
-    pNode2->set_name("it's", sea5kg::WSJCPP_YAML_QUOTES_SINGLE);
+    pNode2->set_name("it's", sea5kg::SEA5KG_YAML_QUOTES_SINGLE);
     pNode2->setValue("two");
     yaml.getRoot()->setElement("it's", pNode2);
     std::string sWritten;

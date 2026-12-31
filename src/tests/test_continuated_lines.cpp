@@ -118,12 +118,12 @@ int main() {
     );
     check(
       file.getRoot()->get_element("quoted")->get_value().length() == 198 &&
-        file.getRoot()->get_element("quoted")->get_value_quotes() == sea5kg::WSJCPP_YAML_QUOTES_SINGLE,
+        file.getRoot()->get_element("quoted")->get_value_quotes() == sea5kg::SEA5KG_YAML_QUOTES_SINGLE,
       "wrapped.yml: a single quoted scalar wrapped by PyYAML"
     );
     check(
       file.getRoot()->get_element("dq_long")->get_value().length() == 236 &&
-        file.getRoot()->get_element("dq_long")->get_value_quotes() == sea5kg::WSJCPP_YAML_QUOTES_SINGLE,
+        file.getRoot()->get_element("dq_long")->get_value_quotes() == sea5kg::SEA5KG_YAML_QUOTES_SINGLE,
       "wrapped.yml: a scalar with quotes in it, written in single quotes and wrapped by PyYAML"
     );
   }
