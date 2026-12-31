@@ -24,10 +24,11 @@ SOFTWARE.
 Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 */
 
-// A collection written in one line (issue #17): 'ports: ["6379"]', '{a: 1}', '[a, {b: 1}]',
+// A collection in brackets (issues #17, #44): 'ports: ["6379"]', '{a: 1}', '[a, {b: 1}]',
 // with the scalars plain, in single and in double quotes, and a mapping of one pair inside
-// an array. It is read as an array (a mapping) with its elements, and written back the way it
-// was written — until something in it is changed by code: then it is written the block way
+// an array; in one line or over several lines of the file (PyYAML wraps a long one). It is
+// read as an array (a mapping) with its elements, and written back the way it was written —
+// until something in it is changed by code: then it is written the block way
 
 #include <iostream>
 #include <sea5kg_yaml.h>
@@ -287,6 +288,121 @@ int main() {
     check(sText == "x: \"[a]\"\n", "a string that looks like a collection in one line (got " + shown(sText) + ")");
   }
 
+  // over several lines of the file (PyYAML wraps a long collection past 80 columns): a line
+  // break is a space outside the scalars and inside a plain one, a comment may stand between
+  // the elements; written back the way it was written
+  {
+    const std::string S_WRAPPED =
+      ""
+      "{game: {id: test, name: Test First Game, start: '2023-11-12 16:00:00', end: '2030-11-12\n"
+      "    22:00:00', coffee_break_start: '2023-11-12 20:00:00', coffee_break_end: '2023-11-12\n"
+      "    21:00:00', flag_timelive_in_min: 1, basic_costs_stolen_flag_in_points: 1, cost_defence_flag_in_points: "
+      "1.0},\n"
+      "  scoreboard: {port: 8080, htmlfolder: ./html, random: false}, checkers: [{id: test_service1,\n"
+      "    service_name: Service1, enabled: true, script_path: ./checker.py, script_wait_in_sec: 5,\n"
+      "    time_sleep_between_run_scripts_in_sec: 15}], teams: [{id: t01, name: 'Team #1',\n"
+      "    active: true, logo: ./html/images/teams/team01.png, ip_address: 127.0.1.1},\n"
+      "    {id: t02, name: 'Team #2', active: true, logo: ./html/images/teams/team02.png,\n"
+      "    ip_address: 127.0.2.1}, {id: t03, name: 'Team #3', active: true, logo: ./html/images/teams/team03.png,\n"
+      "    ip_address: 127.0.3.1}]}\n";
+    sea5kg::yaml yaml;
+    std::string sError;
+    bool bLoaded = yaml.load_from_string("game.yml", S_WRAPPED, sError);
+    check(bLoaded, "the document of issue #44, as yaml.dump wraps it, is read: " + sError);
+    if (bLoaded) {
+      sea5kg::yaml_node *pRoot = yaml.get_root();
+      check(pRoot->is_map() && pRoot->is_flow(), "the root is a mapping in brackets, over several lines");
+      sea5kg::yaml_node *pGame = pRoot->get_element("game");
+      check(
+        pGame != NULL && pGame->is_map() && pGame->get_element("end") != NULL &&
+          pGame->get_element("end")->get_value() == "2030-11-12 22:00:00",
+        "a single quoted scalar that goes over two lines is one (got '" +
+          (pGame != NULL && pGame->get_element("end") != NULL ? pGame->get_element("end")->get_value() : "<none>") +
+          "')"
+      );
+      check(
+        pGame != NULL && pGame->get_element("cost_defence_flag_in_points") != NULL &&
+          pGame->get_element("cost_defence_flag_in_points")->get_value() == "1.0",
+        "the last pair of the first line is read"
+      );
+      sea5kg::yaml_node *pTeams = pRoot->get_element("teams");
+      check(
+        pTeams != NULL && pTeams->is_array() && pTeams->get_length() == 3 &&
+          pTeams->get_element(2)->get_element("ip_address")->get_value() == "127.0.3.1",
+        "the array of the mappings in brackets: three teams"
+      );
+      check(
+        pRoot->get_element("checkers") != NULL && pRoot->get_element("checkers")->get_element(0) != NULL &&
+          pRoot->get_element("checkers")->get_element(0)->get_element("script_wait_in_sec")->is_int64(),
+        "the array of one mapping in brackets"
+      );
+      std::string sText = textOf(yaml);
+      check(sText == S_WRAPPED, "written back as it was:\n" + sText);
+    }
+  }
+  {
+    sea5kg::yaml yaml;
+    std::string sDocument = ""
+                            "b: 0\n"
+                            "a: [1, # one\n"
+                            "    2,   # two\n"
+                            "   'three\n"
+                            "        four', one\n"
+                            "   two]   # the end\n"
+                            "c: {x: 1,\n"
+                            "    y: [2,\n"
+                            "        3]}\n"
+                            "items:\n"
+                            "  - {k: v,\n"
+                            "     l: w}\n"
+                            "  - x\n";
+    if (loadYaml(yaml, sDocument, "collections in brackets over several lines")) {
+      sea5kg::yaml_node *pA = yaml.get_root()->get_element("a");
+      check(pA != NULL && pA->is_array() && pA->get_length() == 4, "'a' is an array of 4 elements");
+      check(
+        isValue(item(pA, 0), "1") && isValue(item(pA, 1), "2") && isValue(item(pA, 2), "three four") &&
+          isValue(item(pA, 3), "one two"),
+        "the comments between the elements are passed over; a scalar in quotes over two lines and a plain one are one "
+        "line"
+      );
+      check(pA != NULL && pA->get_comment() == "the end", "the comment after the collection, on its last line");
+      sea5kg::yaml_node *pY = yaml.get_root()->get_element("c")->get_element("y");
+      check(
+        pY != NULL && pY->is_array() && pY->get_length() == 2 && isValue(item(pY, 1), "3"),
+        "a collection in brackets inside one, over the lines"
+      );
+      check(
+        yaml["items"][0]["l"].val_str() == "w" && yaml["items"][1].val_str() == "x",
+        "an item of an array, in brackets over two lines"
+      );
+      std::string sText = textOf(yaml);
+      check(sText == sDocument, "written back as it was:\n" + sText);
+      // changed by code: the block way
+      yaml.get_root()->get_element("a")->append_element_value("five");
+      std::string sChanged = textOf(yaml);
+      check(
+        sChanged.find("a:   # the end\n  - 1\n  - 2\n  - 'three four'\n  - one two\n  - five\n") != std::string::npos &&
+          sChanged.find("c: {x: 1,\n    y: [2,\n        3]}\n") != std::string::npos,
+        "changed by code: the collection is written the block way, the others as they were:\n" + sChanged
+      );
+    }
+  }
+  {
+    // what is not closed is an error that names the line the collection begins on
+    sea5kg::yaml yaml;
+    std::string sError;
+    bool bLoaded = yaml.load_from_string("open.yml", "b: 0\na: [1,\n   2,\n   3\n", sError);
+    check(
+      !bLoaded && sError.find("line 2") != std::string::npos && sError.find("not closed") != std::string::npos,
+      "a collection in brackets that is never closed (got: " + sError + ")"
+    );
+    bLoaded = yaml.load_from_string("open.yml", "a: {b: 1,\n c: ['x\n", sError);
+    check(
+      !bLoaded && sError.find("line 1") != std::string::npos && sError.find("not closed") != std::string::npos,
+      "a quoted scalar in brackets that is never closed (got: " + sError + ")"
+    );
+  }
+
   // the errors name the line
   {
     struct Case {
@@ -296,7 +412,6 @@ int main() {
     Case aCases[] = {
       {"a: [1, 2\n", "not closed"},
       {"a: {a: 1\n", "not closed"},
-      {"b: 0\na: [1,\n  2]\n", "not closed"},
       {"a: [1, 2]]\n", "a text stands after"},
       {"? [a, b]\n: value\n", "as a key"},
       {"[a, b]: 1\n", "a text stands after"},

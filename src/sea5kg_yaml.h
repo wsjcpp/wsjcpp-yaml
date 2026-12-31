@@ -187,17 +187,17 @@ public:
   void set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes);
   yaml_quotes get_value_quotes();
 
-  // The node was read as a collection written in one line ('["6379"]', '{a: 1}'): it is an
-  // array (a mapping) with its elements, and it is written back the way it was written — as
-  // long as nothing in it is changed by code; then it is written the block way, like a
-  // collection made by code
+  // The node was read as a collection in brackets ('["6379"]', '{a: 1}', maybe over several
+  // lines of the file): it is an array (a mapping) with its elements, and it is written back
+  // the way it was written — as long as nothing in it is changed by code; then it is written
+  // the block way, like a collection made by code
   bool is_flow() const {
     return m_bFlow && !m_bFlowDirty;
   }
   const std::string &flow_text() const {
     return m_sFlowText;
   }
-  // For the parser of the library: the text of the collection in one line the node was read as
+  // For the parser of the library: the text of the collection in brackets the node was read as
   void set_flow_from_file(const std::string &sFlowText);
 
   std::string get_serialized_name();
@@ -234,8 +234,8 @@ private:
   // (m_b_indent_set), they are kept
   void default_indent();
   bool m_b_indent_set;
-  // the collection in one line the node was read as, and whether it was changed by code since
-  // (then every collection in one line it is a part of is changed too)
+  // the collection in brackets the node was read as, and whether it was changed by code since
+  // (then every collection in brackets it is a part of is changed too)
   void mark_flow_dirty();
   bool m_bFlow;
   bool m_bFlowDirty;

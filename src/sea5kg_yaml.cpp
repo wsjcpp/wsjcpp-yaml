@@ -740,7 +740,7 @@ std::string yaml_node::get_comment() {
 }
 
 void yaml_node::set_name(const std::string &sName, yaml_quotes nNameQuotes) {
-  this->mark_flow_dirty(); // a collection in one line that holds this node changed
+  this->mark_flow_dirty(); // a collection in brackets that holds this node changed
   if (nNameQuotes == SEA5KG_YAML_QUOTES_NONE && this->made_by_code() && yaml_helpers::needs_quotes(sName)) {
     nNameQuotes = SEA5KG_YAML_QUOTES_DOUBLE; // a name made by code that can not stand as it is
   }
@@ -1237,7 +1237,7 @@ std::string yaml_node::get_value() {
 }
 
 void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
-  this->mark_flow_dirty(); // a collection in one line that holds this node changed
+  this->mark_flow_dirty(); // a collection in brackets that holds this node changed
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value, Element must be value for " + this->get_for_log_format());
   }
@@ -1252,7 +1252,7 @@ void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
 }
 
 void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes) {
-  this->mark_flow_dirty(); // a collection in one line that holds this node changed
+  this->mark_flow_dirty(); // a collection in brackets that holds this node changed
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value_with_quotes, Element must be value for " + this->get_for_log_format());
   }
@@ -1272,7 +1272,7 @@ void yaml_node::set_flow_from_file(const std::string &sFlowText) {
 }
 
 void yaml_node::mark_flow_dirty() {
-  // this node and every node it is in: the text of a collection in one line that holds a
+  // this node and every node it is in: the text of a collection in brackets that holds a
   // changed node does not describe it any more
   for (yaml_node *pNode = this; pNode != YAML_NULL; pNode = pNode->get_parent()) {
     pNode->m_bFlowDirty = true;
@@ -1298,7 +1298,7 @@ std::string yaml_node::get_serialized_name() {
 std::string yaml_node::toString(std::string sIndent) {
   std::string sRet = "";
   if (this->is_flow()) {
-    // a collection in one line, not changed by code: as it was written (the comment of the
+    // a collection in brackets, not changed by code: as it was written (the comment of the
     // line stands after it, when the node is the root)
     sRet = m_sFlowText;
     if (m_pParent == YAML_NULL && m_comment.length() > 0) {
@@ -1345,7 +1345,7 @@ std::string yaml_node::toString(std::string sIndent) {
         std::string sVal = pNode->toString(sIndent);
         sRet += sVal;
       } else if (pNode->is_flow()) {
-        // an item that is a collection in one line, not changed by code
+        // an item that is a collection in brackets, not changed by code
         sRet += sIndent + pNode->get_string_node_last_indent() + "- " + pNode->flow_text();
         if (pNode->get_comment().length() > 0) {
           sRet += pNode->comment_spacing() + "# " + pNode->get_comment();
@@ -1395,7 +1395,7 @@ std::string yaml_node::toString(std::string sIndent) {
             remove_last_char_new_line(sRet);
           }
         } else if (pNode->is_flow()) {
-          // the value is a collection in one line, not changed by code: as it was written,
+          // the value is a collection in brackets, not changed by code: as it was written,
           // the comment of the line after it
           sRet += sIndent + pNode->get_string_node_last_indent() + pNode->get_serialized_name() + ":" + " " +
                   pNode->flow_text();
@@ -2137,23 +2137,26 @@ struct yaml_source_line {
   bool bHasKey;                     // the line is 'key: …' (or an array item holds a mapping: '- key: …')
   std::string sValue; // the value as written, with the quotes when it is quoted; a scalar over several lines holds '\n'
   bool bHasValue;     // there is a scalar on the line: after the key, or the line is a scalar
-  bool bFlow; // the value on the line is a collection in one line: sValue is its text, from the bracket to its pair
+  bool bFlow; // the value on the line is a collection in brackets: sValue is its text, from the bracket to its pair
+              // (maybe over several lines)
 
   yaml_source_line()
       : nLine(0), nIndent(0), bEmpty(true), bExplicitKey(false), bExplicitValue(false), nContentColumn(0),
         bHasKey(false), bHasValue(false), bFlow(false) {
   }
 
-  // the line holds a value: a scalar, or a collection in one line
+  // the line holds a value: a scalar, or a collection in brackets
   bool hasValue() const {
     return bHasValue;
   }
 };
 
-// A collection written in one line (issue #17): '["6379"]', '{a: 1}', '[a, {b: 1}]', with the
+// A collection in brackets (issues #17, #44): '["6379"]', '{a: 1}', '[a, {b: 1}]', with the
 // scalars plain, in single and in double quotes, and a mapping of one pair inside an array
-// ('[a: 1, b: 2]'). The text is taken apart from the bracket to its pair. pParent is NULL when
-// the text is only checked (the reader does it, to name the line of an error); else the
+// ('[a: 1, b: 2]'). It may go over several lines of the file (PyYAML wraps a long one): a
+// line break is a space outside the scalars and inside a plain one, and a comment may stand
+// between the elements. The text is taken apart from the bracket to its pair. pParent is NULL
+// when the text is only checked (the reader does it, to name the line of an error); else the
 // collection becomes an array (a mapping) with its elements, as the node pParent
 class yaml_flow_parser {
 public:
@@ -2175,8 +2178,25 @@ public:
 
 private:
   void skipSpaces() {
-    while (m_nPos < m_sText.length() && (m_sText[m_nPos] == ' ' || m_sText[m_nPos] == '\t')) {
+    while (m_nPos < m_sText.length() &&
+           (m_sText[m_nPos] == ' ' || m_sText[m_nPos] == '\t' || m_sText[m_nPos] == '\n' || m_sText[m_nPos] == '\r')) {
       m_nPos++;
+    }
+  }
+
+  // The spaces, the line breaks and the comments between the elements: a '#' begins a comment
+  // when a space or a line break stands before it (else it is a part of a plain scalar)
+  void skipSpacesAndComments() {
+    for (;;) {
+      size_t nBefore = m_nPos;
+      this->skipSpaces();
+      bool bAfterSpace = m_nPos > nBefore || m_nPos == 0 || m_sText[m_nPos - 1] == '\n';
+      if (!bAfterSpace || m_nPos >= m_sText.length() || m_sText[m_nPos] != '#') {
+        return;
+      }
+      while (m_nPos < m_sText.length() && m_sText[m_nPos] != '\n') {
+        m_nPos++; // the comment goes to the end of the line
+      }
     }
   }
 
@@ -2184,7 +2204,32 @@ private:
     return c == ',' || c == '[' || c == ']' || c == '{' || c == '}';
   }
 
-  // A new node of the collection in one line, on the line of it (so it is not a node made by
+  // A plain scalar over several lines of the file is one line: the line breaks are spaces
+  static std::string foldPlain(const std::string &sValue) {
+    std::string sRet;
+    size_t n = 0;
+    while (n < sValue.length()) {
+      unsigned char c = static_cast<unsigned char>(sValue[n]);
+      if (c == ' ' || c == '\t' || c == '\n' || c == '\r') {
+        n++;
+        continue;
+      }
+      if (!sRet.empty()) {
+        sRet += " ";
+      }
+      while (n < sValue.length()) {
+        unsigned char d = static_cast<unsigned char>(sValue[n]);
+        if (d == ' ' || d == '\t' || d == '\n' || d == '\r') {
+          break;
+        }
+        sRet += sValue[n];
+        n++;
+      }
+    }
+    return sRet;
+  }
+
+  // A new node of the collection in brackets, on the line of it (so it is not a node made by
   // code: the way it was written is kept)
   yaml_node *newNode(yaml_node *pParent, yaml_node_type nType) const {
     return new yaml_node(pParent, m_pLog, m_placeInFile, nType);
@@ -2208,7 +2253,6 @@ private:
     size_t nStart = m_nPos;
     char cOpen = m_sText[m_nPos];
     char cClose = (cOpen == '[') ? ']' : '}';
-    std::vector<std::string> vKeys; // the keys read so far: a key twice is an error
     m_nPos++;
     if (pNode != YAML_NULL) {
       if (cOpen == '[') {
@@ -2217,15 +2261,16 @@ private:
         pNode->do_map();
       }
     }
-    this->skipSpaces();
+    this->skipSpacesAndComments();
     if (m_nPos < m_sText.length() && m_sText[m_nPos] == cClose) {
       m_nPos++; // nothing between the brackets: an array (a mapping) without elements
       return this->nodeRead(pNode, nStart);
     }
+    std::vector<std::string> vKeys; // the keys read so far: a key twice is an error
     for (;;) {
-      this->skipSpaces();
+      this->skipSpacesAndComments();
       if (m_nPos >= m_sText.length()) {
-        sWhat = std::string("a collection in one line is not closed: '") + cClose + "' is missing";
+        sWhat = std::string("a collection in brackets is not closed: '") + cClose + "' is missing";
         return false;
       }
       if (m_sText[m_nPos] == cClose) {
@@ -2236,9 +2281,9 @@ private:
       if (!bOk) {
         return false;
       }
-      this->skipSpaces();
+      this->skipSpacesAndComments();
       if (m_nPos >= m_sText.length()) {
-        sWhat = std::string("a collection in one line is not closed: '") + cClose + "' is missing";
+        sWhat = std::string("a collection in brackets is not closed: '") + cClose + "' is missing";
         return false;
       }
       char c = m_sText[m_nPos];
@@ -2250,7 +2295,7 @@ private:
         m_nPos++;
         break;
       }
-      sWhat = std::string("expected ',' or '") + cClose + "' in the collection in one line, but found '" + c + "'";
+      sWhat = std::string("expected ',' or '") + cClose + "' in the collection in brackets, but found '" + c + "'";
       return false;
     }
     return this->nodeRead(pNode, nStart);
@@ -2280,7 +2325,8 @@ private:
     }
     this->skipSpaces();
     if (m_nPos < m_sText.length() && m_sText[m_nPos] == ':' &&
-        (m_nPos + 1 >= m_sText.length() || m_sText[m_nPos + 1] == ' ' || isFlowIndicator(m_sText[m_nPos + 1]))) {
+        (m_nPos + 1 >= m_sText.length() || m_sText[m_nPos + 1] == ' ' || m_sText[m_nPos + 1] == '\n' ||
+         m_sText[m_nPos + 1] == '\t' || isFlowIndicator(m_sText[m_nPos + 1]))) {
       // 'key: value': the element is a mapping of one pair
       m_nPos++;
       yaml_node *pItem = YAML_NULL;
@@ -2299,12 +2345,12 @@ private:
     return true;
   }
 
-  // 'key: value' of a mapping in one line: the key is a scalar (a collection as a key is not
+  // 'key: value' of a mapping in brackets: the key is a scalar (a collection as a key is not
   // read), the value is a scalar, a collection, or nothing (null)
   bool parsePair(yaml_node *pMap, std::vector<std::string> &vKeys, std::string &sWhat) {
     char c = m_sText[m_nPos];
     if (c == '[' || c == '{') {
-      sWhat = "a key of a mapping in one line must be a scalar, not a collection";
+      sWhat = "a key of a mapping in brackets must be a scalar, not a collection";
       return false;
     }
     std::string sKey;
@@ -2313,13 +2359,13 @@ private:
       return false;
     }
     if (std::find(vKeys.begin(), vKeys.end(), sKey) != vKeys.end()) {
-      sWhat = "the key '" + sKey + "' is already there in the mapping in one line";
+      sWhat = "the key '" + sKey + "' is already there in the mapping in brackets";
       return false;
     }
     vKeys.push_back(sKey);
     this->skipSpaces();
     if (m_nPos >= m_sText.length() || m_sText[m_nPos] != ':') {
-      sWhat = "expected ': value' in the mapping in one line";
+      sWhat = "expected ': value' in the mapping in brackets";
       return false;
     }
     m_nPos++;
@@ -2328,7 +2374,7 @@ private:
 
   // What stands after 'key:' — the value is attached to pMap (NULL: only checked)
   bool parsePairValue(yaml_node *pMap, const std::string &sKey, yaml_quotes nKeyQuotes, std::string &sWhat) {
-    this->skipSpaces();
+    this->skipSpacesAndComments();
     if (m_nPos < m_sText.length() && (m_sText[m_nPos] == '[' || m_sText[m_nPos] == '{')) {
       yaml_node *pValue = YAML_NULL;
       if (pMap != YAML_NULL) {
@@ -2359,8 +2405,9 @@ private:
     return true;
   }
 
-  // A scalar of a collection in one line: in double quotes (with the escapes), in single
-  // quotes (with '' for a quote), or plain — up to a comma, a bracket, ': ' or ' #'
+  // A scalar of a collection in brackets: in double quotes (with the escapes), in single
+  // quotes (with '' for a quote) — both may go over several lines, a line break in them is a
+  // space — or plain: up to a comma, a bracket, ': ' or ' #'; over several lines it is one line
   bool parseScalar(std::string &sValue, yaml_quotes &nQuotes, std::string &sWhat) {
     char c = m_sText[m_nPos];
     if (c == '"' || c == '\'') {
@@ -2383,8 +2430,8 @@ private:
         }
       }
       if (!bClosed) {
-        sWhat = (c == '"') ? "a double quoted scalar in the collection in one line is not closed"
-                           : "a single quoted scalar in the collection in one line is not closed";
+        sWhat = (c == '"') ? "a double quoted scalar in the collection in brackets is not closed"
+                           : "a single quoted scalar in the collection in brackets is not closed";
         return false;
       }
       std::string sRaw = m_sText.substr(m_nPos, nEnd - m_nPos);
@@ -2414,18 +2461,17 @@ private:
       if (isFlowIndicator(d)) {
         break;
       }
-      if (d == ':' &&
-          (nEnd + 1 >= m_sText.length() || m_sText[nEnd + 1] == ' ' || isFlowIndicator(m_sText[nEnd + 1]))) {
+      if (d == ':' && (nEnd + 1 >= m_sText.length() || m_sText[nEnd + 1] == ' ' || m_sText[nEnd + 1] == '\n' ||
+                       m_sText[nEnd + 1] == '\t' || isFlowIndicator(m_sText[nEnd + 1]))) {
         break; // the ':' after a key
       }
-      if (d == '#' && nEnd > m_nPos && m_sText[nEnd - 1] == ' ') {
-        sWhat = "a comment inside a collection in one line is not read: the collection has to end on its line";
-        return false;
+      if (d == '#' && nEnd > m_nPos &&
+          (m_sText[nEnd - 1] == ' ' || m_sText[nEnd - 1] == '\n' || m_sText[nEnd - 1] == '\t')) {
+        break; // a comment begins here
       }
       nEnd++;
     }
-    std::string sPlain = m_sText.substr(m_nPos, nEnd - m_nPos);
-    sValue = yaml::trim(sPlain);
+    sValue = foldPlain(m_sText.substr(m_nPos, nEnd - m_nPos));
     nQuotes = SEA5KG_YAML_QUOTES_NONE;
     m_nPos = nEnd;
     return true;
@@ -2548,7 +2594,7 @@ public:
       if (line.bExplicitKey) {
         if (m_sRest[0] == '[' || m_sRest[0] == '{') {
           sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) +
-                   ": a collection in one line as a key ('? [a, b]') is not read: the key has to be a scalar";
+                   ": a collection in brackets as a key ('? [a, b]') is not read: the key has to be a scalar";
           return false;
         }
         // the key takes the rest of the line
@@ -2592,7 +2638,7 @@ public:
         line.bHasValue = true;
         return true;
       }
-      // a collection in one line as the root of the document (or as an item of an array): the
+      // a collection in brackets as the root of the document (or as an item of an array): the
       // colons inside it are not the colons of keys
       if (m_sRest[0] == '[' || m_sRest[0] == '{') {
         return this->readValuePart(line, sError);
@@ -2758,18 +2804,34 @@ public:
       return true;
     }
     if (m_sRest[0] == '[' || m_sRest[0] == '{') {
-      // a collection in one line ('["6379"]', '{a: 1}'): from the bracket to its pair; the
-      // tree builder takes it apart. Here it is checked, to name the line of an error
+      // a collection in brackets ('["6379"]', '{a: 1}'), maybe over several lines of the file
+      // (PyYAML wraps a long one): from the bracket to its pair; the tree builder takes it
+      // apart. Here it is checked, to name the line of an error: while the brackets do not
+      // close, the next line of the file is a part of the collection
+      std::string sFlow = m_sRest;
       std::string sWhat;
-      yaml_flow_parser parser(m_sRest, YAML_NULL, YAML_NULL, yaml_place_in_file());
-      if (!parser.parse(sWhat)) {
-        sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": " + sWhat;
-        return false;
+      size_t nEnd = 0;
+      for (;;) {
+        yaml_flow_parser parser(sFlow, YAML_NULL, YAML_NULL, yaml_place_in_file());
+        if (parser.parse(sWhat)) {
+          nEnd = parser.pos();
+          break;
+        }
+        if (m_nPos >= m_vLines.size()) {
+          sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": " + sWhat;
+          return false;
+        }
+        sFlow += "\n";
+        std::string sNext = m_vLines[m_nPos];
+        this->stripCr(sNext);
+        yaml::rtrim(sNext);
+        sFlow += sNext;
+        m_nPos++;
       }
-      line.sValue = m_sRest.substr(0, parser.pos());
+      line.sValue = sFlow.substr(0, nEnd);
       line.bHasValue = true;
       line.bFlow = true;
-      m_sRest = m_sRest.substr(parser.pos());
+      m_sRest = sFlow.substr(nEnd); // what stands after the collection, on its last line
       return this->skipSpacesAndComment(line, sError);
     }
     if ((m_sRest[0] == '|' || m_sRest[0] == '>') && m_sRest.find_first_not_of("|>0123456789+- ") == std::string::npos) {
@@ -2954,7 +3016,7 @@ private:
 
   // The scalar of the line (it has one) as the value of pNode
   // The value the line holds becomes the value of pNode (a fresh undefined node): a scalar,
-  // or a collection in one line — an array (a mapping) with its elements, which keeps the text
+  // or a collection in brackets — an array (a mapping) with its elements, which keeps the text
   // of the collection to be written back the way it was (it was checked by the reader)
   void applyScalar(yaml_node *pNode, const yaml_source_line &line) {
     if (line.bFlow) {

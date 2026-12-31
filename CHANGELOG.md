@@ -7,15 +7,17 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [v0.3.0] - 2026-12-?? (2026 Dec ??)
 
-- A collection written in one line is read (closes #17): `ports: ["6379"]`, `{a: 1, "b c": [x,
+- A collection in brackets is read (closes #17, #44): `ports: ["6379"]`, `{a: 1, "b c": [x,
   {d: e}]}`, `[a: 1, b: 2]` — an array (a mapping) with its elements, nested, with the scalars
   plain, in single and in double quotes; as the value of a key, as an item of an array, as the
-  root of the document. It is written back the way it was written as long as nothing in it is
-  changed by code (`is_flow()`, `flow_text()`); then it is written the block way. A key that is
-  there twice in a collection in one line is an error, like in the block structure. Not read
-  yet: a collection in one line over several lines of the file, and a collection as a key. The
-  new test: test_flow_collections; `compose_flow.yml` and `flow_style_one_line.yml` came to
-  `fixed/`.
+  root of the document. It may go over several lines of the file, the way `yaml.dump` of PyYAML
+  writes a long one (`default_flow_style=True`): a line break is a space, a quoted scalar may be
+  wrapped too, a comment may stand between the elements. It is written back the way it was
+  written as long as nothing in it is changed by code (`is_flow()`, `flow_text()`); then it is
+  written the block way. A key that is there twice in a collection in brackets is an error, like
+  in the block structure; a collection that is never closed names the line it begins on. Not
+  read yet: a collection as a key. The new test: test_flow_collections; `compose_flow.yml`,
+  `flow_style_one_line.yml` and `flow_style_wrapped.yml` came to `fixed/`.
 
 - The cursor: `get_current_node_path()` — the way from the root of the document to the node
   (`server/ports[1]`, `list[3]/name`). The method was declared as `getCurrentNodePath()` since
