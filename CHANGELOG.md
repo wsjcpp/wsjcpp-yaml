@@ -5,39 +5,13 @@ All notable changes to sea5kg-yaml project will be documented in this file.
 The format is based on [Keep a Changelog](http://keepachangelog.com/)
 and this project adheres to [Semantic Versioning](http://semver.org/).
 
-## [v0.3.0] - 2026-12-?? (2026 Dec ??)
+## [v0.3.0] - 2027-01-01 (2027 Jan 1)
 
-- The difference of two documents (closes #21): `yaml1.diff(yaml0)` gives the changes from
-  yaml0 to yaml1 — every element added, removed, changed, down to the values; the mappings by
-  their keys, the arrays item by item from the end to the beginning (or by a key
-  `sequence_key`, or as sets `sequences_as_sets`), with cursors into both documents (`before`,
-  `after`, `parent_in_new`) and `to_string()` ('~ server/ports[1]: 6379 -> 6380'). A diff with an
-  empty document is the whole document, added. `yaml0.apply(change)` makes a change in the old
-  document by the way to the element — all of them, or the ones a user picked. New in the nodes:
-  `insert_element(i, node)`. The new test: test_diff.
-- Block scalars are read (closes #6): `|` keeps the line breaks of the block, `>` folds them into
-  spaces; `-` / `+` is the chomping (one line break at the end without it), a digit is the
-  indentation of the block — the values are the ones PyYAML reads. As the value of a key, an item
-  of an array, the root of the document. A block scalar is written back the way it was written —
-  the blank lines that closed its block too — until its value is set by code: then it is a double
-  quoted scalar (`is_block()`). The new test: test_block_scalars; `block_scalar.yml` and
-  `pyyaml/block_style.yml` (the `default_style='|'` of `yaml.dump`) came to `fixed/`.
-
-- A collection in brackets is read (closes #17, #44): `ports: ["6379"]`, `{a: 1, "b c": [x,
-  {d: e}]}`, `[a: 1, b: 2]` — an array (a mapping) with its elements, nested, with the scalars
-  plain, in single and in double quotes; as the value of a key, as an item of an array, as the
-  root of the document. It may go over several lines of the file, the way `yaml.dump` of PyYAML
-  writes a long one (`default_flow_style=True`): a line break is a space, a quoted scalar may be
-  wrapped too, a comment may stand between the elements. It is written back the way it was
-  written as long as nothing in it is changed by code (`is_flow()`, `flow_text()`); then it is
-  written the block way. A key that is there twice in a collection in brackets is an error, like
-  in the block structure; a collection that is never closed names the line it begins on. Not
-  read yet: a collection as a key. The new test: test_flow_collections; `compose_flow.yml`,
-  `flow_style_one_line.yml` and `flow_style_wrapped.yml` came to `fixed/`.
-
-- The cursor: `get_current_node_path()` — the way from the root of the document to the node
-  (`server/ports[1]`, `list[3]/name`). The method was declared as `getCurrentNodePath()` since
-  the first version and was never implemented. The new test: test_cursor_path.
+- Moved from wsjcpp-yaml to sea5kg-yaml and renamed all.
+- Document diff & patch (closes #21): Added yaml1.diff(yaml0) to compute granular changes (by key, index, sequence_key, or as sets) with human-readable output (to_string()). Added yaml0.apply(change) to apply all or selected changes, along with insert_element(i, node).
+- Block scalars support (closes #6): Added parsing for literal (|) and folded (>) block scalars, including chomping indicators (-/+) and explicit indentation. Original formatting is preserved on write until modified programmatically (checked via is_block()).
+- Flow collections support (closes #17, #44): Added parsing for nested bracketed sequences and mappings ([...], {...}), including multiline wrapping, comments, and duplicate key detection. Original formatting is preserved until modified (is_flow(), flow_text()). Note: collections as mapping keys are not supported yet.
+- Cursor node path: Implemented get_current_node_path() to return the path from the root to the current node (e.g., server/ports[1]).
 
 ## [v0.2.0] - 2026-12-29 (2026 Dec 29)
 
