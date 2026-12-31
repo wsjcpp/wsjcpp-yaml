@@ -37,6 +37,10 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 #include <utility>
 #include <vector>
 
+#if defined(__CODEGEARC__) && !defined(_WIN64)
+#define override
+#endif
+
 namespace sea5kg {
 
 enum yaml_node_type {
@@ -388,18 +392,11 @@ public:
   static std::string &trim(std::string &str, const std::string &chars = "\t\n\v\f\r ");
   static std::string toLower(const std::string &str);
 
-// yaml_logger
-#if defined(__CODEGEARC__) && !defined(_WIN64)
-  virtual void err(const std::string &TAG, const std::string &sMessage);
-  virtual void throw_err(const std::string &TAG, const std::string &sMessage);
-  virtual void warn(const std::string &TAG, const std::string &sMessage);
-  virtual void info(const std::string &TAG, const std::string &sMessage);
-#else
+  // yaml_logger
   virtual void err(const std::string &TAG, const std::string &sMessage) override;
   virtual void throw_err(const std::string &TAG, const std::string &sMessage) override;
   virtual void warn(const std::string &TAG, const std::string &sMessage) override;
   virtual void info(const std::string &TAG, const std::string &sMessage) override;
-#endif
 
 private:
   std::string TAG;
