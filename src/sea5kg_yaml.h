@@ -234,50 +234,6 @@ private:
   int m_nNodeIndent;
 };
 
-// ---------------------------------------------------------------------
-
-class yaml_parseble_line_impl {
-public:
-  yaml_parseble_line_impl(int nLine);
-  yaml_parseble_line_impl();
-  int get_line_number();
-
-  std::string get_prefix();
-  int get_indent(); // prefix length
-  bool is_array_item();
-  std::string get_comment();
-  bool has_comment();
-  std::string get_name();
-  yaml_quotes get_name_quotes();
-  bool is_empty_name();
-  std::string get_value();
-  yaml_quotes get_value_quotes();
-  bool is_empty_value();
-  bool is_empty_line();
-
-  bool parse_line(const std::string &sLine, std::string &sError);
-
-private:
-  void init_instance(int nLine);
-
-  std::string TAG;
-  int m_nLineNumber;
-
-  std::string m_sPrefix;
-  bool m_bArrayItem;
-  std::string m_comment;
-  std::string m_sTagName;
-  std::string m_sValue;
-  yaml_quotes m_nNameQuotes;
-  yaml_quotes m_nValueQuotes;
-  bool m_bHasComment;
-  bool m_bEmptyLine;
-
-  bool can_tag_name(const std::string &sVal);
-  bool remove_string_double_quotes(const std::string &sValue, std::string &sRet, std::string &sError);
-  std::string remove_string_single_quotes(const std::string &sValue);
-};
-
 class yaml_cursor {
 public:
   yaml_cursor(yaml_node *pCurrentNode);
