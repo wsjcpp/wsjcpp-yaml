@@ -200,6 +200,18 @@ public:
   // For the parser of the library: the text of the collection in brackets the node was read as
   void set_flow_from_file(const std::string &sFlowText);
 
+  // The node was read as a block scalar ('|', '>', with '-' or '+' and maybe an indentation
+  // indicator): it is a value (with the line breaks of the block in it, or folded into spaces)
+  // and it is written back the way it was written — as long as its value is not set by code;
+  // then it is written as a double quoted scalar, like any value with a line break in it
+  bool is_block() const {
+    return m_bBlock;
+  }
+  // For the parser of the library: the header of the block scalar ('|', '>-', '|2+'…), the
+  // lines of its block as they were in the file (joined with '\n') and the blank lines that
+  // closed the block, as they were
+  void set_block_from_file(const std::string &sHeader, const std::string &sBody, const std::string &sTrailing);
+
   std::string get_serialized_name();
   std::string toString(std::string sIndent = "");
   std::string get_node_type_as_string();
@@ -216,6 +228,7 @@ public:
 private:
   void throw_error(const std::string &sError);
   void remove_last_char_new_line(std::string &sLine);
+  bool ends_with_block_scalar();
   std::string escaping_string(const std::string &sVal);
   std::string single_quoted_string(const std::string &sVal);
   bool has_content(const std::string &sVal);
@@ -240,6 +253,12 @@ private:
   bool m_bFlow;
   bool m_bFlowDirty;
   std::string m_sFlowText;
+  // the block scalar the node was read as (a value): its header and its lines as they were
+  // written, or nothing when the value was set by code
+  bool m_bBlock;
+  std::string m_sBlockHeader;
+  std::string m_sBlockBody;
+  std::string m_sBlockTrailing;
   std::string TAG;
   yaml_logger *m_pLog;
   yaml_node *m_pParent;

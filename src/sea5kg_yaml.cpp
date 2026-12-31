@@ -533,13 +533,12 @@ static size_t utf8_sequence_length(const std::string &s, size_t nPos, unsigned i
   return nLength;
 }
 
-
 // The tree of nodes as plain values; the lines that hold nothing are left out
 static void node_to_value(yaml_node *pNode, yaml_value &value) {
   if (pNode->is_value()) {
     value.type = yaml_value::SCALAR;
     value.scalar = pNode->get_value();
-    value.quoted = pNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE;
+    value.quoted = pNode->get_value_quotes() != SEA5KG_YAML_QUOTES_NONE || pNode->is_block();
     return;
   }
   if (pNode->is_array()) {
@@ -700,6 +699,8 @@ yaml_node::yaml_node(
   m_b_indent_set = false;
   m_bFlow = false;
   m_bFlowDirty = false;
+  m_bBlock = false;
+  m_sBlockTrailing = "";
   this->default_indent(); // a node made by code: two spaces deeper than the node it is attached to
   // TODO get child indent
 
@@ -851,6 +852,9 @@ bool yaml_node::is_null() {
   if (m_nItemType == SEA5KG_YAML_NODE_UNDEFINED) {
     return true;
   }
+  if (m_bBlock) {
+    return false; // a block scalar is a string, even when its block is empty
+  }
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE || m_nValueQuotes != SEA5KG_YAML_QUOTES_NONE) {
     return false;
   }
@@ -914,6 +918,10 @@ yaml_node *yaml_node::clone(yaml_node *pParent) {
   pCopy->m_bFlow = m_bFlow;
   pCopy->m_bFlowDirty = m_bFlowDirty;
   pCopy->m_sFlowText = m_sFlowText;
+  pCopy->m_bBlock = m_bBlock;
+  pCopy->m_sBlockHeader = m_sBlockHeader;
+  pCopy->m_sBlockBody = m_sBlockBody;
+  pCopy->m_sBlockTrailing = m_sBlockTrailing;
   for (size_t i = 0; i < m_vObjects.size(); i++) {
     pCopy->m_vObjects.push_back(m_vObjects[i]->clone(pCopy));
   }
@@ -1238,6 +1246,7 @@ std::string yaml_node::get_value() {
 
 void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
   this->mark_flow_dirty(); // a collection in brackets that holds this node changed
+  m_bBlock = false;        // the value is made by code now: it is not the block scalar of the file
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value, Element must be value for " + this->get_for_log_format());
   }
@@ -1253,6 +1262,7 @@ void yaml_node::set_value(const std::string &sValue, yaml_quotes nQuotes) {
 
 void yaml_node::set_value_with_quotes(const std::string &sValue, yaml_quotes nQuotes) {
   this->mark_flow_dirty(); // a collection in brackets that holds this node changed
+  m_bBlock = false;        // the value is made by code now — or the parser sets the block right after it
   if (m_nItemType != SEA5KG_YAML_NODE_VALUE) {
     throw std::runtime_error(TAG + ": set_value_with_quotes, Element must be value for " + this->get_for_log_format());
   }
@@ -1269,6 +1279,15 @@ void yaml_node::set_flow_from_file(const std::string &sFlowText) {
   m_bFlow = true;
   m_bFlowDirty = false;
   m_sFlowText = sFlowText;
+}
+
+void yaml_node::set_block_from_file(
+  const std::string &sHeader, const std::string &sBody, const std::string &sTrailing
+) {
+  m_bBlock = true;
+  m_sBlockHeader = sHeader;
+  m_sBlockBody = sBody;
+  m_sBlockTrailing = sTrailing;
 }
 
 void yaml_node::mark_flow_dirty() {
@@ -1307,6 +1326,20 @@ std::string yaml_node::toString(std::string sIndent) {
     return sRet;
   }
   if (this->is_value()) {
+    if (m_bBlock) {
+      // the block scalar of the file, not changed by code: the header (with the comment of its
+      // line after it), then the lines of the block as they were, then the blank lines that
+      // closed the block in the file (the line break of the caller ends the last line)
+      sRet = m_sBlockHeader;
+      if (m_comment.length() > 0) {
+        sRet += m_sSpacesBeforeComment + "# " + m_comment;
+      }
+      if (!m_sBlockBody.empty()) {
+        sRet += "\n" + m_sBlockBody;
+      }
+      sRet += m_sBlockTrailing;
+      return sRet;
+    }
     if (m_nValueQuotes == SEA5KG_YAML_QUOTES_DOUBLE) {
       sRet = "\"" + escaping_string(m_sValue) + "\"";
     } else if (m_nValueQuotes == SEA5KG_YAML_QUOTES_SINGLE) {
@@ -1422,7 +1455,9 @@ std::string yaml_node::toString(std::string sIndent) {
           if (sVal_.length() > 0) {
             sVal = " " + sVal;
           }
-          yaml::rtrim(sVal);
+          if (!pNode->is_block()) {
+            yaml::rtrim(sVal); // the lines of a block scalar are kept to their end
+          }
           sRet += sIndent + pNode->get_string_node_last_indent() + pNode->get_serialized_name() + ":" + sVal;
         }
         sRet += "\n";
@@ -1436,7 +1471,7 @@ std::string yaml_node::toString(std::string sIndent) {
     sRet = ""; // undefined element must be empty
   }
 
-  if (m_pParent == YAML_NULL) {
+  if (m_pParent == YAML_NULL && !this->ends_with_block_scalar()) {
     remove_last_char_new_line(sRet);
   }
   return sRet;
@@ -1494,6 +1529,23 @@ void yaml_node::set_line_number(int line_number) {
 
 void yaml_node::throw_error(const std::string &sError) {
   throw std::runtime_error(sError.c_str());
+}
+
+// Whether the last element of the node is a block scalar: the line breaks at the end of the
+// text are its own then (the blank lines that closed its block), and the last one is not
+// removed by the root
+bool yaml_node::ends_with_block_scalar() {
+  if (this->is_value()) {
+    return m_bBlock;
+  }
+  if ((this->is_map() || this->is_array()) && !m_vObjects.empty()) {
+    yaml_node *pLast = m_vObjects[m_vObjects.size() - 1];
+    if (pLast->is_empty()) {
+      return false; // the empty line after it: its own
+    }
+    return pLast->is_value() ? pLast->is_block() : pLast->ends_with_block_scalar();
+  }
+  return false;
 }
 
 void yaml_node::remove_last_char_new_line(std::string &sLine) {
@@ -1718,7 +1770,7 @@ bool yaml_cursor::is_map() const {
 
 std::vector<std::string> yaml_cursor::keys() const {
   return m_pCurrentNode != YAML_NULL && m_pCurrentNode->is_map() ? m_pCurrentNode->get_keys()
-                                                                  : std::vector<std::string>();
+                                                                 : std::vector<std::string>();
 }
 
 bool yaml_cursor::has_key(const std::string &sKey) const {
@@ -2142,8 +2194,15 @@ struct yaml_source_line {
 
   yaml_source_line()
       : nLine(0), nIndent(0), bEmpty(true), bExplicitKey(false), bExplicitValue(false), nContentColumn(0),
-        bHasKey(false), bHasValue(false), bFlow(false) {
+        bHasKey(false), bHasValue(false), bFlow(false), bBlock(false) {
   }
+
+  // the value on the line is a block scalar ('|', '>'): sValue is the value, sBlockHeader and
+  // sBlockBody the way it was written
+  bool bBlock;
+  std::string sBlockHeader;
+  std::string sBlockBody;
+  std::string sBlockTrailing; // the blank lines that closed the block in the file, as they were
 
   // the line holds a value: a scalar, or a collection in brackets
   bool hasValue() const {
@@ -2529,7 +2588,8 @@ public:
           return false;
         }
         if (m_bContentSeen) {
-          sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a second document in the file is not supported";
+          sError =
+            "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a second document in the file is not supported";
           return false;
         }
         if (sContent == "---") {
@@ -2780,6 +2840,163 @@ public:
 
   // The value of the line: what stands after 'key:' (or after '-' or ':'): a scalar —
   // plain, quoted, maybe over several lines — or nothing; and the comment of the line
+  // A block scalar (issue #6): '|' keeps the line breaks of the block, '>' folds them into
+  // spaces; '-' / '+' after it is the chomping (without it one line break is kept at the end),
+  // a digit is the indentation of the block. The lines of the block are the lines after this
+  // one that are at least as deep as the indentation (guessed from the first line of the block
+  // when the digit is not there) — it must be deeper than the line of the key; blank lines are
+  // a part of the block. line.sValue is the value; the header and the lines of the block are
+  // kept as they were written, to write them back that way
+  bool readBlockScalar(yaml_source_line &line, std::string &sError) {
+    std::string sHeader = m_sRest.substr(0, m_sRest.find_first_of(" \t"));
+    char cStyle = sHeader[0];
+    char cChomping = ' ';     // ' ': one line break at the end (clip); '-': none; '+': all of them
+    int nIndentIndicator = 0; // 0: guessed from the first line of the block
+    for (size_t n = 1; n < sHeader.length(); n++) {
+      char c = sHeader[n];
+      if ((c == '-' || c == '+') && cChomping == ' ') {
+        cChomping = c;
+      } else if (c >= '1' && c <= '9' && nIndentIndicator == 0) {
+        nIndentIndicator = c - '0';
+      } else {
+        sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": '" + sHeader +
+                 "' is not a block scalar header (expected '|' or '>', '-' or '+', a digit)";
+        return false;
+      }
+    }
+    m_sRest = m_sRest.substr(sHeader.length());
+    // a comment may stand after the header — nothing else
+    size_t nSpaces = 0;
+    while (nSpaces < m_sRest.length() && (m_sRest[nSpaces] == ' ' || m_sRest[nSpaces] == '\t')) {
+      nSpaces++;
+    }
+    if (nSpaces < m_sRest.length()) {
+      if (m_sRest[nSpaces] != '#') {
+        sError =
+          "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a text stands after the header of a block scalar";
+        return false;
+      }
+      std::string sComment = m_sRest.substr(nSpaces + 1);
+      line.sComment = yaml::trim(sComment);
+      line.sSpacesBeforeComment = m_sRest.substr(0, nSpaces);
+    }
+    m_sRest = "";
+    // the lines of the block
+    int nBlockIndent = nIndentIndicator > 0 ? line.nIndent + nIndentIndicator : -1;
+    std::vector<std::string> vLines;
+    size_t nLook = m_nPos;
+    while (nLook < m_vLines.size()) {
+      std::string sNext = m_vLines[nLook];
+      this->stripCr(sNext);
+      size_t nSpaces = 0;
+      while (nSpaces < sNext.length() && sNext[nSpaces] == ' ') {
+        nSpaces++;
+      }
+      bool bBlank = nSpaces == sNext.length();
+      if (nBlockIndent < 0) {
+        if (bBlank) {
+          vLines.push_back(sNext); // a blank line before the first line of the block
+          nLook++;
+          continue;
+        }
+        nBlockIndent = static_cast<int>(nSpaces); // the indentation of the block
+        if (nBlockIndent <= line.nIndent) {
+          break; // the line is not a part of the block: the block is empty
+        }
+        vLines.push_back(sNext);
+        nLook++;
+        continue;
+      }
+      if (bBlank || static_cast<int>(nSpaces) >= nBlockIndent) {
+        vLines.push_back(sNext);
+        nLook++;
+        continue;
+      }
+      break;
+    }
+    m_nPos = nLook;
+    // the lines without the indentation of the block (a line of spaces only keeps the spaces
+    // beyond it, the way PyYAML reads it; nothing remains of a shorter one)
+    std::vector<std::string> vContent;
+    for (size_t i = 0; i < vLines.size(); i++) {
+      if (static_cast<int>(vLines[i].length()) <= nBlockIndent) {
+        vContent.push_back("");
+      } else {
+        vContent.push_back(vLines[i].substr(nBlockIndent));
+      }
+    }
+    // the trailing blank lines are not a part of the value: the chomping says what is kept
+    size_t nBody = vContent.size();
+    while (nBody > 0 && vContent[nBody - 1].empty()) {
+      nBody--;
+    }
+    size_t nTrailing = vContent.size() - nBody;
+    std::string sValue;
+    if (cStyle == '|') {
+      for (size_t i = 0; i < nBody; i++) {
+        sValue += vContent[i];
+        if (i + 1 < nBody) {
+          sValue += "\n";
+        }
+      }
+    } else {
+      // folded: the line break between two lines of the block is a space — except next to a
+      // blank line (a line break) or next to a more indented line (kept), and the breaks
+      // before the first line are kept
+      size_t nPendingEmpty = 0;
+      bool bHaveContent = false;
+      bool bPrevMoreIndented = false;
+      for (size_t i = 0; i < nBody; i++) {
+        const std::string &sLine = vContent[i];
+        if (sLine.empty()) {
+          nPendingEmpty++;
+          continue;
+        }
+        bool bMoreIndented = sLine[0] == ' ' || sLine[0] == '\t';
+        if (!bHaveContent || nPendingEmpty > 0) {
+          sValue += std::string(nPendingEmpty, '\n');
+        } else if (bMoreIndented || bPrevMoreIndented) {
+          sValue += "\n";
+        } else {
+          sValue += " ";
+        }
+        sValue += sLine;
+        nPendingEmpty = 0;
+        bPrevMoreIndented = bMoreIndented;
+        bHaveContent = true;
+      }
+    }
+    // the end of the block: the chomping
+    if (nBody > 0) {
+      if (cChomping == '-') {
+        // nothing: no line break at the end
+      } else if (cChomping == '+') {
+        sValue += "\n" + std::string(nTrailing, '\n');
+      } else {
+        sValue += "\n";
+      }
+    } else if (cChomping == '+') {
+      sValue += std::string(nTrailing, '\n'); // only blank lines: their breaks are kept
+    }
+    // the lines of the block without the blank lines that closed it (they are kept apart: they
+    // are written back as they were, after the block)
+    std::string sBody;
+    for (size_t i = 0; i < nBody; i++) {
+      sBody += (i > 0 ? "\n" : "") + vLines[i];
+    }
+    std::string sTrailing; // every line of it begins with its line break: '' is no line
+    for (size_t i = nBody; i < vLines.size(); i++) {
+      sTrailing += "\n" + vLines[i];
+    }
+    line.sValue = sValue;
+    line.bHasValue = true;
+    line.bBlock = true;
+    line.sBlockHeader = sHeader;
+    line.sBlockBody = sBody;
+    line.sBlockTrailing = sTrailing;
+    return true;
+  }
+
   bool readValuePart(yaml_source_line &line, std::string &sError) {
     if (m_sRest.empty()) {
       return true;
@@ -2834,9 +3051,8 @@ public:
       m_sRest = sFlow.substr(nEnd); // what stands after the collection, on its last line
       return this->skipSpacesAndComment(line, sError);
     }
-    if ((m_sRest[0] == '|' || m_sRest[0] == '>') && m_sRest.find_first_not_of("|>0123456789+- ") == std::string::npos) {
-      sError = "line " + yaml_helpers::int_to_str(line.nLine + 1) + ": a block scalar (| or >) is not supported yet";
-      return false;
+    if (m_sRest[0] == '|' || m_sRest[0] == '>') {
+      return this->readBlockScalar(line, sError);
     }
     // a plain scalar: up to ' #', maybe over several lines of the file
     std::string sValue = m_sRest;
@@ -2993,7 +3209,7 @@ private:
   yaml *m_pYaml;
   std::string m_sFileName;
   const std::vector<yaml_source_line> &m_vLines;
-  size_t m_nPos;                                // the next line to build in
+  size_t m_nPos;                            // the next line to build in
   std::vector<yaml_source_line> m_vPending; // empty lines waiting for the line after them
   std::string m_sError;
 
@@ -3040,6 +3256,12 @@ private:
   }
 
   void setScalar(yaml_node *pNode, const yaml_source_line &line) {
+    if (line.bBlock) {
+      pNode->set_value_with_quotes(line.sValue, SEA5KG_YAML_QUOTES_NONE);
+      pNode->set_block_from_file(line.sBlockHeader, line.sBlockBody, line.sBlockTrailing); // to write it back as it was
+      this->commentFromLine(pNode, line);
+      return;
+    }
     std::string sValue = line.sValue;
     yaml_quotes nQuotes = SEA5KG_YAML_QUOTES_NONE;
     std::string sError;
@@ -3143,9 +3365,8 @@ private:
 
   // The entry written as '? key' on one line and ': value' on the next one (PyYAML
   // writes a key longer than 128 characters this way)
-  bool addExplicitEntry(
-    yaml_node *pMap, const yaml_source_line &keyLine, int nIndent, const std::vector<int> &vIndents
-  ) {
+  bool
+  addExplicitEntry(yaml_node *pMap, const yaml_source_line &keyLine, int nIndent, const std::vector<int> &vIndents) {
     this->takeEmptyLines(pMap, vIndents);
     if (m_nPos >= m_vLines.size() || !m_vLines[m_nPos].bExplicitValue || m_vLines[m_nPos].nIndent != nIndent) {
       this->fail(keyLine, "expected ': value' on the next line after '? key'");

@@ -30,9 +30,9 @@ Official Source Code: https://github.com/sea5kg/sea5kg-yaml
 // indentation, '? key' without ': value', ': value' without '? key', what is not supported yet
 
 #include <iostream>
+#include <sea5kg_yaml.h>
 #include <sstream>
 #include <string>
-#include <sea5kg_yaml.h>
 
 #include "helpers.h"
 
@@ -109,12 +109,9 @@ int main() {
   // what is not a line of a mapping
   mustBeRefused("a: 1\njust text\n", 2, "a scalar among the lines of a mapping", "expected 'key: value'");
 
-  // what is not supported yet
-  mustBeRefused("a: |\n  text\n", 1, "a block scalar", "a block scalar (| or >) is not supported yet");
-  mustBeRefused("a: >\n  text\n", 1, "a folded block scalar", "a block scalar (| or >) is not supported yet");
-  mustBeRefused(
-    "a: |-\n  text\n", 1, "a block scalar with a chomping indicator", "a block scalar (| or >) is not supported yet"
-  );
+  // a block scalar with a wrong header (the block scalars themselves are read: test_block_scalars)
+  mustBeRefused("a: |x\n  text\n", 1, "a wrong header of a block scalar", "is not a block scalar header");
+  mustBeRefused("a: >2--\n  text\n", 1, "two chomping indicators", "is not a block scalar header");
 
   // the name of the file is a part of the error
   {
@@ -133,7 +130,9 @@ int main() {
     std::string sError;
     bool bRefused = !yaml.load_from_string("bad.yml", "a: \"unterminated\n", sError);
     bool bLoaded = yaml.load_from_string("good.yml", "a: 1\n", sError);
-    check(bRefused && bLoaded && yaml.get_root()->get_element("a")->get_value() == "1", "a good document after a bad one");
+    check(
+      bRefused && bLoaded && yaml.get_root()->get_element("a")->get_value() == "1", "a good document after a bad one"
+    );
   }
 
   return testResult();

@@ -483,7 +483,15 @@ inside a plain one, a quoted scalar may be wrapped too, a comment may stand betw
 A key that is there already is an error (in brackets too), and every error of a file names its
 line — a collection that is never closed names the line it begins on.
 
-What is not read yet: a block scalar (`|`, `>`); a collection as a key (`? [a, b]`, `{[a]: 1}`).
+A block scalar (closes #6): `|` keeps the line breaks of the block, `>` folds them into spaces
+(a blank line is a line break, a more indented line is kept as it is); `-` or `+` after it is the
+chomping (without it one line break is kept at the end), a digit is the indentation of the block.
+The values are the ones PyYAML reads in the same file. A block scalar is written back the way it
+was written — until its value is set by code: then it is a double quoted scalar, like any value
+with a line break in it. `is_block()` says whether a node is still a block scalar.
+
+What is not read yet: a collection as a key (`? [a, b]`, `{[a]: 1}`); several documents in one
+file.
 
 ## What is written
 

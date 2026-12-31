@@ -150,7 +150,7 @@ int main() {
     ": value\n",
     "a: 1\n  b: 2\n",
     "a: 1\njust text\n",
-    "a: |\n  text\n",
+    "a: |x\n  text\n",
     "list:\n- a: 1\n  a: 2\n",
     "a: 1\n---\nb: 2\n",
     "a: [1, 2\n",

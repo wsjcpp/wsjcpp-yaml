@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 
 ## [v0.3.0] - 2026-12-?? (2026 Dec ??)
 
+- Block scalars are read (closes #6): `|` keeps the line breaks of the block, `>` folds them into
+  spaces; `-` / `+` is the chomping (one line break at the end without it), a digit is the
+  indentation of the block — the values are the ones PyYAML reads. As the value of a key, an item
+  of an array, the root of the document. A block scalar is written back the way it was written —
+  the blank lines that closed its block too — until its value is set by code: then it is a double
+  quoted scalar (`is_block()`). The new test: test_block_scalars; `block_scalar.yml` and
+  `pyyaml/block_style.yml` (the `default_style='|'` of `yaml.dump`) came to `fixed/`.
+
 - A collection in brackets is read (closes #17, #44): `ports: ["6379"]`, `{a: 1, "b c": [x,
   {d: e}]}`, `[a: 1, b: 2]` — an array (a mapping) with its elements, nested, with the scalars
   plain, in single and in double quotes; as the value of a key, as an item of an array, as the

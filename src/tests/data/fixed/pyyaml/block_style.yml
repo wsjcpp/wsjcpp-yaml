@@ -1,0 +1,23 @@
+"chomped": |-
+  no newline at the end
+"folded": |
+  a
+  b
+"indented": |2
+    two spaces before
+      four
+"list":
+- |
+  one
+  two
+- |-
+  x
+"map":
+  "k": |+
+    v
+
+"plain": |-
+  x
+"script": |
+  line1
+  line2
